@@ -4,9 +4,20 @@ Serwer działa tylko przez stdio i tylko czyta. Uruchamia go `lexscope.py mcp` (
 
 ```sh
 P=.venv/bin/python
+$P lexscope.py --target "$D" mcp     # instalacja: aktywne wydanie z $D/releases/ACTIVE przy starcie
 $P lexscope.py --release "$R" --model "$M" mcp --judgments "$J" --sources "$SRC"
 $P lexscope.py mcp            # bez wydania: tylko search_law i get_article na próbce
 ```
+
+Od beta.2 wpis klienta wskazuje **target instalacji**, a nie folder wydania. Ma postać `command`: Python z `.venv`, `args`: `[".../lexscope.py", "--target", D, "mcp"]`. Serwer rozwiązuje `D/releases/ACTIVE` przy każdym starcie, a wybór semantyczny bierze z ustawień instalacji. Po aktualizacji danych wpis zostaje bez zmian. Po nowej wersji kodu (nowy katalog `lexscope-WERSJA`) trzeba go zapisać ponownie przez `mcp-config KLIENT --target D --write`. Stary wpis z `--release` (beta.1) zostaje wtedy zamieniony, bez duplikatu.
+
+Trzy poziomy sprawdzenia warto nazywać osobno:
+
+1. **CLI działa**: `selftest --target D` (część `cli`) albo `find`, `unit` z terminala.
+2. **Serwer odpowiada przez stdio**: `selftest` (część `mcp_stdio`: `list_tools`, `find_units` „czas pracy”, `get_unit` art. 1 Konstytucji) i `mcp-config ... --write --check`, który uruchamia serwer z zapisanego wpisu.
+3. **Narzędzie widoczne w aplikacji**: tego nie da się sprawdzić z terminala (`client.visible_verified: false`). Potwierdza je pytanie w nowej rozmowie po ponownym uruchomieniu aplikacji.
+
+Zwykły czat w przeglądarce nie ma dostępu do lokalnych procesów i nie uruchomi serwera stdio. Do instalacji i używania LexScope potrzebny jest klient działający na komputerze użytkownika.
 
 Wpis dla klienta (Codex, Claude Desktop, Antigravity, Claude Code, inny klient stdio) pokazuje i na żądanie dopisuje `lexscope.py mcp-config` ([agents/clients.md](agents/clients.md), [SETUP.md](SETUP.md#konfiguracja-klienta-mcp-n07)). Domyślnie tylko podgląd. `--write` scala wpis bez naruszania innych serwerów, z kopią zapasową. Synchronizacja i instalacja danych działają wyłącznie w CLI, poza narzędziami serwera.
 

@@ -77,10 +77,18 @@ class ConfigRefused(Exception):
 # The entry ---------------------------------------------------------------------------
 
 
-def server_entry(python=None, release=None, db=None, model=None, embeddings=None):
-    """The stdio server as a client starts it: this interpreter, lexscope.py, mcp."""
+def server_entry(
+    python=None, release=None, db=None, model=None, embeddings=None, target=None
+):
+    """The stdio server as a client starts it: this interpreter, lexscope.py, mcp.
+
+    target (B06): the data directory of lexscope setup; the server reads its active
+    release at every start, so the entry survives an update. release: a fixed folder
+    (development, tests); db: the bundled sample."""
     args = [str(ROOT / "lexscope.py")]
-    if release:
+    if target:
+        args += ["--target", str(Path(target).expanduser().absolute())]
+    elif release:
         args += ["--release", str(Path(release).absolute())]
     elif db:
         args += ["--db", str(Path(db).absolute())]
@@ -91,6 +99,43 @@ def server_entry(python=None, release=None, db=None, model=None, embeddings=None
     args.append("mcp")
     # sys.executable, not resolved: a venv interpreter is a link to the base Python
     return {"command": str(python or sys.executable), "args": args}
+
+
+def is_lexscope(entry):
+    """A stdio entry that starts some LexScope's lexscope.py mcp (any name, any path)."""
+    if not isinstance(entry, dict):
+        return False
+    args = entry.get("args")
+    if not isinstance(args, list) or not all(isinstance(x, str) for x in args):
+        return False
+    script = any(re.search(r"(^|[\\/])lexscope\.py$", x) for x in args)
+    return script and "mcp" in args
+
+
+def describe_entry(entry):
+    """What an existing LexScope entry points at, and whether it still starts."""
+    args = entry.get("args", [])
+    out = {"command": entry.get("command"), "args": args}
+    for flag, key in (("--target", "target"), ("--release", "release"), ("--db", "db")):
+        if flag in args and args.index(flag) + 1 < len(args):
+            out[key] = args[args.index(flag) + 1]
+    script = next((x for x in args if re.search(r"(^|[\\/])lexscope\.py$", x)), None)
+    out["code"] = str(Path(script).parent) if script else None
+    problems = []
+    cmd = entry.get("command")
+    if cmd and (os.sep in cmd or "/" in cmd) and not Path(cmd).exists():
+        problems.append("interpreter_missing")
+    if script and not Path(script).is_file():
+        problems.append("code_missing")
+    if "release" in out:
+        problems.append("fixed_release")  # beta.1 entries: break after an update
+        if not (Path(out["release"]) / "acts.sqlite").is_file():
+            problems.append("release_missing")
+    if "target" in out and not (Path(out["target"]) / "releases" / "ACTIVE").is_file():
+        problems.append("target_not_installed")
+    out["problems"] = problems
+    out["ok"] = not [x for x in problems if x != "fixed_release"]
+    return out
 
 
 def home(environ=None):
@@ -277,6 +322,170 @@ def _merge_json(text, entry, name):
     return result + "\n", sorted(set(new) - set(entry))
 
 
+# Existing entries, the name, removal (B06) ------------------------------------------------
+
+
+def servers_in(client, text):
+    """The server table of a config text ({} for an empty file). Raises ConfigRefused."""
+    if not text.strip():
+        return {}
+    if FORMATS[client] == "toml":
+        try:
+            doc = tomllib.loads(text)
+        except tomllib.TOMLDecodeError as e:
+            raise ConfigRefused(
+                "unparsable", f"Plik nie jest poprawnym TOML: {e}"
+            ) from e
+        servers = doc.get("mcp_servers", {})
+    else:
+        try:
+            doc = json.loads(text)
+        except ValueError as e:
+            raise ConfigRefused(
+                "unparsable", f"Plik nie jest poprawnym JSON: {e}"
+            ) from e
+        servers = doc.get("mcpServers", {}) if isinstance(doc, dict) else None
+    if not isinstance(servers, dict):
+        raise ConfigRefused(
+            "unexpected_shape", "Lista serwerów MCP ma nieznany kształt."
+        )
+    return servers
+
+
+def lexscope_entries(client, text):
+    """{name: entry} of every LexScope server in a config text."""
+    return {n: e for n, e in servers_in(client, text).items() if is_lexscope(e)}
+
+
+def choose_name(client, text, name=NAME, explicit=False):
+    """The entry name to write: never a second LexScope entry next to an existing one
+    under another name, never over a different server that happens to use the name.
+    Returns (name, note or None, other LexScope entry names)."""
+    servers = servers_in(client, text)
+    found = [n for n, e in servers.items() if is_lexscope(e)]
+    if name in servers and not is_lexscope(servers[name]):
+        raise ConfigRefused(
+            "name_taken",
+            f"W pliku jest już inny serwer o nazwie {name}. Nic nie zmieniono. "
+            "Podaj inną nazwę przez --name.",
+        )
+    if name in servers or explicit or len(found) != 1:
+        return name, None, [n for n in found if n != name]
+    return (
+        found[0],
+        f"Zaktualizowano istniejący wpis LexScope {found[0]} zamiast dodawać drugi.",
+        [],
+    )
+
+
+def _remove_toml(text, name):
+    doc = tomllib.loads(text)
+    found = list(_header(name).finditer(text))
+    if len(found) != 1:
+        raise ConfigRefused(
+            "unsupported_layout",
+            f"Wpis mcp_servers.{name} nie jest osobną tabelą. Usuń go ręcznie.",
+        )
+    start = found[0].start()
+    nxt = _ANY_HEADER.search(text, found[0].end())
+    end = nxt.start() if nxt else len(text)
+    lines = text[start:end].splitlines(keepends=True)
+    while len(lines) > 1 and _TRAILER.fullmatch(lines[-1].rstrip("\r\n")):
+        lines.pop()
+    result = text[:start] + text[start + len("".join(lines)) :]
+    expected = copy.deepcopy(doc)
+    del expected["mcp_servers"][name]
+    if not expected["mcp_servers"]:
+        del expected["mcp_servers"]
+    try:
+        got = tomllib.loads(result)
+    except tomllib.TOMLDecodeError:
+        got = None
+    if got is not None and "mcp_servers" in got and not got["mcp_servers"]:
+        del got["mcp_servers"]
+    if got != expected:
+        raise ConfigRefused(
+            "unsupported_layout",
+            f"Bezpieczne usunięcie wpisu {name} się nie udało. Plik pozostał bez zmian.",
+        )
+    return result
+
+
+def _remove_json(text, name):
+    doc = json.loads(text)
+    del doc["mcpServers"][name]
+    return json.dumps(doc, ensure_ascii=False, indent=2) + "\n"
+
+
+def remove(client, path, name, stamp=None):
+    """Delete one server entry; a backup of the file stays next to it."""
+    target = _target(path)
+    original, text = _read(target)
+    if original is None or name not in servers_in(client, text):
+        return {"client": client, "name": name, "status": "absent",
+                "config_path": str(path), "backup": None}  # fmt: skip
+    if FORMATS[client] == "toml":
+        new = _remove_toml(text, name)
+    else:
+        new = _remove_json(text, name)
+    backup = _backup_path(target, stamp)
+    shutil.copy2(target, backup)
+    _atomic_write(target, new.encode("utf-8"), target.stat().st_mode & 0o777, original)
+    return {"client": client, "name": name, "status": "removed",
+            "config_path": str(path), "backup": str(backup)}  # fmt: skip
+
+
+DETECTED_CLIENTS = ("codex", "claude-desktop", "antigravity", "claude")
+
+
+def signals(client, environ=None, system=None):
+    """Hints that a client is installed for this user (folders, commands on PATH)."""
+    environ = os.environ if environ is None else environ
+    h = home(environ)
+    found = []
+    path = default_path(client, environ, system)
+    if path is not None and path.is_file():
+        found.append(f"config:{path}")
+    folders = {
+        "codex": [Path(environ["CODEX_HOME"])] if environ.get("CODEX_HOME") else [h / ".codex"],
+        "claude": [h / ".claude"],
+        "antigravity": [h / ".gemini"],
+        "claude-desktop": [path.parent] if path is not None else [],
+    }[client]  # fmt: skip
+    found += [f"folder:{f}" for f in folders if f.is_dir()]
+    command = {"codex": "codex", "claude": "claude", "antigravity": "antigravity"}
+    if client in command and shutil.which(command[client]):
+        found.append(f"command:{shutil.which(command[client])}")
+    return found
+
+
+def scan(environ=None, system=None):
+    """Every known client of this user: its config file and the LexScope entries in it."""
+    out = []
+    for client in DETECTED_CLIENTS:
+        path = default_path(client, environ, system)
+        rec = {
+            "client": client,
+            "config_path": str(path) if path else None,
+            "config_location": LOCATIONS[client],
+            "config_exists": bool(path and path.is_file()),
+            "signals": signals(client, environ, system),
+            "entries": {},
+        }
+        rec["detected"] = bool(rec["signals"])
+        if rec["config_exists"]:
+            try:
+                _data, text = _read(_target(path))
+                rec["entries"] = {
+                    n: describe_entry(e)
+                    for n, e in lexscope_entries(client, text).items()
+                }
+            except (ConfigRefused, OSError) as e:
+                rec["error"] = {"code": getattr(e, "code", "error"), "message": str(e)}
+        out.append(rec)
+    return out
+
+
 # Reading, preview and the write -----------------------------------------------------------
 
 
@@ -442,6 +651,36 @@ def check_server(entry, timeout=60):
     return {"ok": bool(names), "tools": names, "count": len(names)}
 
 
+APP_NAMES = {
+    "codex": "Codex",
+    "claude": "Claude Code",
+    "claude-desktop": "Claude Desktop",
+    "antigravity": "Antigravity",
+    "generic": "klient MCP",
+}
+
+
+def client_app_note(client, written=None):
+    """B06: a working server (check) is not a tool visible in the app; only the user
+    sees the app. Said plainly in every mcp-config result."""
+    app = APP_NAMES.get(client, client)
+    changed = bool(written and written.get("status") == "written")
+    return {
+        "app": app,
+        "visible_verified": False,
+        "restart_needed": changed,
+        "note": (
+            f"Wpis zapisany. {app} wczyta LexScope dopiero po ponownym uruchomieniu "
+            "(zamknij aplikację całkowicie i otwórz ją ponownie, potem nowa rozmowa). "
+            if changed
+            else f"{app}: "
+        )
+        + "Z terminala można sprawdzić tylko serwer (check). Czy narzędzie jest "
+        "widoczne w aplikacji, potwierdza dopiero pytanie w nowej rozmowie, np. "
+        "„Użyj LexScope. Co mówi art. 1 Konstytucji?”.",
+    }
+
+
 # CLI ------------------------------------------------------------------------------------
 
 
@@ -480,21 +719,26 @@ def options(p):
 
 
 def resolve_server(a, default_db):
-    """--release, else the active release of --target, else an explicit --db, else
-    data/releases/ACTIVE, else the sample. The release path is fixed in the entry: after
-    an update run mcp-config --write again (agents/update.md)."""
+    """--target (B06: the entry names the installation and the server reads its active
+    release at every start, so it survives updates), else --release, else an explicit
+    --db, else data/releases/ACTIVE of this folder, else the sample."""
     from tools import pipeline
 
     release = a.release
     db = a.db if a.db and Path(a.db).absolute() != Path(default_db).absolute() else None
     warnings = []
-    target = getattr(a, "target", None)
-    if not release and target:
-        marker = Path(target).expanduser() / "releases" / "ACTIVE"
-        release = pipeline.active(marker) if marker.is_file() else None
-        if not release:
-            raise FileNotFoundError(f"Brak aktywnego wydania w {marker}.")
-    if not release and not db:
+    target = getattr(a, "target", None) or getattr(a, "install_target", None)
+    if target:
+        target = Path(target).expanduser().absolute()
+        marker = target / "releases" / "ACTIVE"
+        active = pipeline.active(marker)
+        if active is None or not (active / "acts.sqlite").is_file():
+            warnings.append(
+                f"Brak aktywnego wydania w {target}: serwer wystartuje dopiero po "
+                "instalacji danych (lexscope.py setup --target ...)."
+            )
+        release = db = None
+    elif not release and not db:
         release = pipeline.active()
         if not release:
             db = default_db
@@ -511,7 +755,8 @@ def resolve_server(a, default_db):
         release,
         db,
         model,
-        getattr(a, "embeddings_mode", None) if release else None,
+        getattr(a, "embeddings_mode", None) if (release or target) else None,
+        target,
     )
     return entry, warnings
 
@@ -540,11 +785,30 @@ def main(a, default_db):
                 "podaj --write PLIK albo --config PLIK.",
             )
         entry, warnings = resolve_server(a, default_db)
-        body = {"mcp": preview(a.client, entry, path, a.name), "warnings": warnings}
+        name, others = a.name, []
+        if path is not None:  # B06: never a second LexScope entry under another name
+            try:
+                _data, text = _read(_target(path))
+                name, note, others = choose_name(
+                    a.client, text, a.name, explicit=a.name != NAME
+                )
+                if note:
+                    warnings.append(note)
+            except ConfigRefused:
+                pass  # preview and write report it
+        if others:
+            warnings.append(
+                "W pliku są też inne wpisy LexScope: " + ", ".join(others) + ". "
+                "Klient pokaże narzędzia kilka razy; usuń zbędne (lexscope.py uninstall "
+                "--dry-run pokaże, które wskazują tę instalację)."
+            )
+        body = {"mcp": preview(a.client, entry, path, name), "warnings": warnings}
+        body["mcp"]["other_lexscope_entries"] = others
         exit_name = "ok"
         if a.write:
             try:
-                body["write"] = write(a.client, entry, path, a.name)
+                choose_name(a.client, _read(_target(path))[1], name, explicit=True)
+                body["write"] = write(a.client, entry, path, name)
                 body["mcp"]["writes_config"] = True
             except ConfigRefused as e:
                 body["write"] = {
@@ -554,6 +818,7 @@ def main(a, default_db):
                     "config_path": str(path),
                 }
                 exit_name = "blocked"
+        body["client_app"] = client_app_note(a.client, body.get("write"))
         if a.check:
             body["check"] = check_server(entry)
             if not body["check"]["ok"] and exit_name == "ok":
@@ -607,10 +872,12 @@ def render(r):
         )
     lines += ["    " + x for x in m["snippet"].splitlines()]
     lines += ["Uwaga: " + x for x in r.get("warnings", [])]
+    if r.get("client_app"):
+        lines.append(r["client_app"]["note"])
     if "check" in r:
         c = r["check"]
         lines.append(
-            f"Serwer działa, liczba narzędzi: {c['count']}."
+            f"Serwer działa (sprawdzone z terminala), liczba narzędzi: {c['count']}."
             if c["ok"]
             else f"Serwer: {c}"
         )

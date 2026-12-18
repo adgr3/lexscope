@@ -55,6 +55,9 @@ class Gate(unittest.TestCase):
         self.code.mkdir()
         (self.code / "README.md").write_text("# Public\n", encoding="utf-8")
         (self.code / ".gitignore").write_text("data/\n", encoding="utf-8")
+        (self.code / ".gitattributes").write_text(
+            "*.sh text eol=lf\n", encoding="utf-8"
+        )
         self.dist = self.tmp / "dist"
         self.dist.mkdir()
         self.pkg = self.dist / "findings-1.tar.xz"
@@ -120,6 +123,7 @@ class Gate(unittest.TestCase):
         self.assertIn(("code/.CLAUDE.md", "hidden_file"), kinds)
         self.assertIn(("code/ids.txt", "held_id"), kinds)
         self.assertNotIn(("code/.gitignore", "hidden_file"), kinds)
+        self.assertNotIn(("code/.gitattributes", "hidden_file"), kinds)
 
     def test_case_number_inside_a_packaged_database(self):
         db = findings_db(self.tmp / "h.sqlite", text=f"wyrok {CASE}")

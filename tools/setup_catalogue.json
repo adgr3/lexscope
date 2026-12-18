@@ -28,6 +28,21 @@
     "peak_update": {"bytes": null, "reason": "Szczyt = shipped_bytes z manifestu paczki obok zachowanej poprzedniej wersji (PACKAGES.md). Znany z manifestu wydania (--release-tag, --package-dir) albo lokalnej paczki (--package)."}
    }
   },
+  "lookup": {
+   "title": "Gotowy indeks wyszukiwania tekstowego (FTS5) zamiast lokalnej budowy",
+   "indexes": ["lookup"],
+   "requires": ["acts"],
+   "prebuilt_text_index": true,
+   "licence": "Indeks słów jednostek aktów (bez tekstu, content=''). Opracowanie LexScope: CC BY 4.0, w zakresie praw przysługujących autorowi; teksty aktów normatywnych nie są przedmiotem prawa autorskiego. Oznaczenie: pole attribution manifestu, tools/project.json (SOURCES.md).",
+   "licence_status": "cc_by_4_0",
+   "provenance": "python -m tools.retrieval na acts.sqlite i units.sqlite tego samego wydania, raz przy budowie wydania (PACKAGES.md, B03).",
+   "source": {"status": "github_release", "url": null, "url_from": "tools/project.json repository_url", "reason": "Opcjonalna paczka wydania. Bez niej (wydanie bez indeksu, --text-index local albo niezgodna wersja) setup buduje lookup.sqlite lokalnie."},
+   "sizes": {
+    "transfer": {"bytes": null, "reason": "Znany dopiero z manifestu wydania albo lokalnej paczki."},
+    "unpacked": {"bytes": null, "reason": "Znany dopiero z manifestu wydania albo lokalnej paczki."},
+    "peak_update": {"bytes": null, "reason": "Szczyt = shipped_bytes z manifestu paczki obok zachowanej poprzedniej wersji."}
+   }
+  },
   "findings": {
    "title": "Znaleziska z wcześniejszego badania prawa",
    "indexes": ["findings"],

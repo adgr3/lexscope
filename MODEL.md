@@ -118,7 +118,7 @@ miejsce ok. 958 MB. Po Ctrl+C kod 6, w `models\.mmlw-download` zostaje `*.part`.
 wznawia, a log ma `SHA-256 zgodne` dla każdego pliku. Bez środowiska z torch krok
 `install_model` ma stan `manual` z poleceniem eksportu i kod 4. Po eksporcie
 (`--model-python` ze środowiskiem z torch) kod 0 i `verify_model --full` przechodzi.
-Wydanie 0.1.0-beta.1 nie ma paczki wektorów, więc `embeddings_check.state` to `skipped`
+Wydania 0.1.0-beta.1 i 0.1.0-beta.2 nie mają paczki wektorów MMLW, więc `embeddings_check.state` to `skipped`
 („Aktywne wydanie nie ma wektorów”), a `find` offline zwraca wyszukiwanie tekstowe
 z powodem na stderr (`This release has no vector index`). `"resolved": "hybrid"` pojawi się
 dopiero z paczką `vectors` zgodną z aktami wydania. Profil `extended` kończy się kodem 4,
@@ -235,22 +235,64 @@ LEXSCOPE_RELEASE=data/releases/2026-12-15 LEXSCOPE_MODEL=data/models/mmlw \
   .venv/bin/python -m unittest -v test_model
 ```
 
-## Qwen3 Embedding
+## Qwen3 Embedding (gotowy indeks, B04 i B05)
 
-Eksperymentalna opcja dla aktów. Potrzebujesz lokalnego [Ollama](https://ollama.com/library/qwen3-embedding/tags) i działającego serwera na 127.0.0.1:11434. Użyj środowiska projektu. Po instalacji podstawowej w katalogu projektu wykonaj:
+Wydanie 0.1.0-beta.2 ma jeden opcjonalny indeks: **qwen-small** dla
+`qwen3-embedding:0.6b` (Ollama, Q8_0, 1024 wymiary, 693 414 fragmentów). Indeks liczy
+autor na GPU. U użytkownika nie powstaje żaden wektor korpusu. Liczony jest tylko wektor
+zapytania przez lokalne Ollama.
+
+Jedna opcja dla agenta i kreatora, także po instalacji. Wymaga numpy w `.venv`: bootstrap
+z `--semantic` (PowerShell `-Semantic`) dodaje lekki extra `qwen`. Bez numpy plan oznacza
+krok jako niedostępny (`semantic_unavailable`) z tą wskazówką i niczego nie pobiera.
+Ollamę użytkownik instaluje z oficjalnego instalatora ollama.com, po zgodzie. Gotowe
+polecenia PowerShell i POSIX: agents/install.md, aneks, krok K.
 
 ```sh
-uv sync --locked --extra audit --extra semantic
-ollama pull qwen3-embedding:0.6b
+P=.venv/bin/python   # środowisko z extra qwen (numpy): bootstrap --semantic (PowerShell -Semantic)
+$P lexscope.py setup --target T --semantic small --release-tag TAG --release-download [--ollama-pull] --dev --dev-trust-key KLUCZ --json
+$P lexscope.py setup --target T --semantic small --package-dir KATALOG_WYDANIA ...   # bez sieci
+$P lexscope.py setup --target T --semantic none     # wyłączenie, pliki zostają
+$P lexscope.py setup --target T --semantic small    # ponowne włączenie bez pobierania
 ```
 
-Wybierz katalog konkretnego wydania zawierający units.sqlite (w instalacji domyślnej sprawdź data/releases/ACTIVE). Podstaw go za RELEASE. Poniżej próba na Konstytucji.
+- Bez `--profile` na istniejącej instalacji setup zachowuje zainstalowane komponenty
+  i zajmuje się tylko indeksem. Profil basic nigdy sam nie wybiera indeksu.
+- Wybór trafia do `<target>/lexscope-config.json`. `find`, `web` i `mcp` uruchomione na
+  wydaniu tej instalacji (także przez wpis z `mcp-config`) czytają go same. Nie trzeba
+  podawać ścieżek, digestów ani nazwy modelu. Kolejne `setup` bez `--semantic` zachowują
+  wybór (`plan.semantic.selected_by: config`) i przy aktualizacji pobierają pasujący indeks.
+- Model sprawdzany jest dopiero po wyborze, w lokalnym Ollama: `OLLAMA_HOST` (domyślnie
+  127.0.0.1:11434), tylko adres pętli zwrotnej, inny adres jest odrzucany. Model musi mieć
+  dokładnie digest z manifestu indeksu (`index.json`, manifest wydania). Brakujący model
+  pobiera wyłącznie `--ollama-pull` przez API lokalnego Ollama od dostawcy. Po pobraniu
+  digest jest sprawdzany ponownie: przesunięty tag oznacza odmowę. Model o tej samej nazwie
+  i innym digeście nigdy nie jest nadpisywany ani zastępowany. LexScope nie uruchamia,
+  nie konfiguruje i nie otwiera portu Ollama.
+- Brak modelu, serwera, plików albo niezgodny indeks: tryb `hybrid` działa na tekście
+  (FTS5 z odmianą, `mode: inflected`) z powodem w polu `fallback`, `semantic` kończy się
+  czytelnym błędem. Start CLI i MCP czyta tylko pliki. Pierwsze zapytanie wykonuje jedno
+  `/api/tags` (potem co 5 minut i po błędzie) i każde zapytanie jedno `/api/embed` (test).
+- Wyszukiwanie mapuje `vectors.f16` z dysku i liczy blokami po 64 MB, więc pamięć
+  procesu pozostaje ograniczona. Pełne skanowanie małego indeksu czyta 1,4 GB na zapytanie
+  (z pamięci podręcznej systemu, gdy RAM wystarcza).
+
+Format i dystrybucja: [tools/qwen_blocks.py](tools/qwen_blocks.py) (`lexscope-qwen-blocks-1`),
+[tools/semantic.py](tools/semantic.py) i PACKAGES.md (części do 1 GiB). Licencja:
+[licenses/semantic.md](licenses/semantic.md).
+
+### Budowa indeksu (autor wydania)
+
+Wymaga lokalnego Ollama albo serwera llama.cpp z tym samym plikiem GGUF i środowiska
+z extra semantic.
 
 ```sh
-python -m tools.qwen --release RELEASE --model qwen3-embedding:0.6b --eli DU/1997/483 --out test-small.sqlite
-python lexscope.py --release RELEASE --qwen-index test-small.sqlite find "ochrona życia prywatnego" --mode semantic
+python -m tools.qwen --release RELEASE --model qwen3-embedding:0.6b --out small.sqlite   # wznawiane
+python -m tools.qwen_blocks export small.sqlite --release RELEASE --out blocks/qwen-small --gguf-sha S --quant Q8_0
+python -m tools.semantic parts blocks/qwen-small --release RELEASE --version V --out KATALOG_WYDANIA
 ```
 
-Dla większego modelu zamień w obu poleceniach z nazwą modelu 0.6b na 8b i wybierz inny plik indeksu. Do pełnej indeksacji pomiń --eli i podaj nowy plik. Pełny przebieg może potrwać wiele godzin i zająć wiele GB. Każdy fragment to ok. 2 lub 8 KiB samych wektorów. Wznawiaj tym samym poleceniem. Po zmianie bazy lub modelu zbuduj nowy indeks. Wyszukiwanie skanuje indeks liniowo.
-
-Tryb --mode hybrid łączy wyniki z tekstowymi z całej bazy. Pole semantic_scope_eli wskazuje ograniczenie części wektorowej. W MCP wstaw --release RELEASE --qwen-index PLIK przed mcp i wybierz tryb semantic lub hybrid. Użyj ścieżek bezwzględnych. Model i indeks zostają na komputerze użytkownika. Nie używaj serwera Ollama przekierowanego do zewnętrznej usługi.
+Stary sposób z plikiem SQLite nadal działa: `lexscope.py --release RELEASE --qwen-index
+PLIK.sqlite find … --mode semantic`. `--qwen-index` przyjmuje też katalog bloków. Próba
+na jednym akcie: `--eli DU/1997/483`. `tools.qwen` łączy się z `OLLAMA_HOST` (tylko pętla
+zwrotna). Model i indeks zostają na komputerze użytkownika.

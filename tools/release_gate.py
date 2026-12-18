@@ -59,7 +59,7 @@ RULES_VERSION = "release-gate-1"
 CHUNK = 32 << 20
 OVERLAP = 4096
 DEPTH = 4
-HIDDEN_OK = {".gitignore", ".github"}
+HIDDEN_OK = {".gitignore", ".gitattributes", ".github"}
 # Private record fields, internal statuses and judgment-text markers: never in public data.
 MARKERS_DATA = (
     "needs_review",

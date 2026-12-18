@@ -48,7 +48,8 @@ status, ...}`, postęp idzie na stderr.
 | Paczka | Pliki (ścieżki w złożonym wydaniu) | Zależy od | Odtworzenie istniejącymi poleceniami |
 |---|---|---|---|
 | code | pliki śledzone przez git | | git lub ZIP repozytorium, `uv sync --locked` (N07) |
-| acts | `acts.sqlite`, `units.sqlite`, opcjonalnie `identity.sqlite`, `versions.sqlite`, `relations.sqlite`, `sync.json`, `lite.json`. `lookup.sqlite` nie jest wysyłany, setup buduje go lokalnie | | `release build` (SYNC.md), potem `python -m tools.lite build WYDANIE --out LITE` (format lite-1) |
+| acts | `acts.sqlite`, `units.sqlite`, opcjonalnie `identity.sqlite`, `versions.sqlite`, `relations.sqlite`, `sync.json`, `lite.json`. `lookup.sqlite` jest osobnym komponentem lookup albo powstaje lokalnie | |
+| lookup | `lookup.sqlite` (FTS5, B03) | acts (ściśle) | `python -m tools.retrieval WYDANIE`, potem `package build WYDANIE --component lookup` | `release build` (SYNC.md), potem `python -m tools.lite build WYDANIE --out LITE` (format lite-1) |
 | findings | `findings.sqlite` = publiczny plik z `--public-findings` (nigdy `findings.sqlite` wydania) | acts (luźno) | `python -m tools.public_findings build REKORDY.jsonl --approvals A.json --release NOWE --out PUBLIC.sqlite` (FINDINGS.md, P01) |
 | history | opcjonalnie `notices.sqlite`, `references.sqlite` | acts (ściśle) | `release build`, kroki notices, notice_index, references |
 | vectors | `vectors/<przestrzeń>/manifest.json`, `keys.npy`, bloki `*.npz` | acts (ściśle), model | `vecstore plan`, `release build --with-vectors` (VECTORS.md) |
@@ -225,7 +226,8 @@ i jego paczki podpisuje ten sam klucz Ed25519.
 | `key_id` | klucz podpisu wydania i każdej paczki |
 | `project` | `name`, `repository_url` z `tools/project.json`. Inne repozytorium oznacza odrzucenie. |
 | `code` | `min_version` (najstarszy kod, który zainstaluje wydanie), `built_with` |
-| `components{}` | dla `acts`, `findings`, `history`, `vectors`: `file`, `size`, `sha256` pliku, `manifest_sha256` manifestu paczki, `key_id`, `version`, `created`, `format`, `unpacked_bytes`, `shipped_bytes`, `licence_status`, `licence_id`. Model i code nie wchodzą do wydania. |
+| `semantic{}` | opcjonalne zestawy Qwen (B04), np. `qwen-small`: części, pliki, model, związanie (sekcja [Indeks semantyczny](#indeks-semantyczny-qwen-w-częściach-b04)). Brak pola = brak indeksu (beta.1). |
+| `components{}` | dla `acts`, `lookup`, `findings`, `history`, `vectors`: `file`, `size`, `sha256` pliku, `manifest_sha256` manifestu paczki, `key_id`, `version`, `created`, `format`, `unpacked_bytes`, `shipped_bytes`, `licence_status`, `licence_id`. Model i code nie wchodzą do wydania. |
 | `counts` | `acts`, `units` z manifestu paczki aktów, `findings` z `compat.public_findings.records` (`null` bez paczki) |
 | `licence` | kod MIT, dane CC BY 4.0 z zakresem, status każdego komponentu |
 | `totals` | `components`, `transfer_bytes`, `unpacked_bytes` |
@@ -289,7 +291,7 @@ Paczka aktów beta.1 powstaje z katalogu lite-1 (`python -m tools.lite build ŹR
 - `identity.sqlite` ma trwałe `unit_id` i `revision_id` tylko dla tego wydania. Rewizje wewnętrznych, nigdy nie udostępnionych wydań nie są dołączane. Identyfikatory i `units_sha256` są kopiowane, nigdy liczone na nowo.
 - `versions.sqlite`, `relations.sqlite` i `sync.json` są kopiowane, a `lite.json` opisuje format, skróty plików i liczniki.
 
-`lookup.sqlite` (FTS5, także tabela `words_current` dla wydań z historią) powstaje u odbiorcy. Buduje go `tools.packages.local_lookup`, raz na zainstalowaną wersję acts, w `packages/acts/<wersja>/local/`. Budowa idzie w świeżym katalogu `.build-PID`, a plik trafia na miejsce przez rename. Przerwana budowa nie zostawia częściowego indeksu, następne uruchomienie zaczyna od nowa i usuwa resztki. Każda kompozycja (acts, acts + findings, …) dostaje dowiązanie do tego samego pliku. Domyślne wyszukiwanie czyta `words_current`, `--history` tabelę `words`. Odesłania między jednostkami (`references.sqlite`) i obwieszczenia (`notices.sqlite`) są w opcjonalnej paczce history. Bez niej `refs` zwraca błąd z nazwą brakującej paczki, a `notice` zwraca `available: false`. Wyszukiwanie, odczyt i cytowanie działają.
+`lookup.sqlite` (FTS5, także tabela `words_current` dla wydań z historią) powstaje u odbiorcy, chyba że wybrano gotowy komponent lookup (sekcja niżej). Buduje go `tools.packages.local_lookup`, raz na zainstalowaną wersję acts, w `packages/acts/<wersja>/local/`. Budowa idzie w świeżym katalogu `.build-PID`, a plik trafia na miejsce przez rename. Przerwana budowa nie zostawia częściowego indeksu, następne uruchomienie zaczyna od nowa i usuwa resztki. Każda kompozycja (acts, acts + findings, …) dostaje dowiązanie do tego samego pliku. Domyślne wyszukiwanie czyta `words_current`, `--history` tabelę `words`. Odesłania między jednostkami (`references.sqlite`) i obwieszczenia (`notices.sqlite`) są w opcjonalnej paczce history. Bez niej `refs` zwraca błąd z nazwą brakującej paczki, a `notice` zwraca `available: false`. Wyszukiwanie, odczyt i cytowanie działają.
 
 Pomiar na kandydacie z 16.12 (20 937 aktów, 326 744 jednostki), 17.12.2026:
 
@@ -303,6 +305,87 @@ Pomiar na kandydacie z 16.12 (20 937 aktów, 326 744 jednostki), 17.12.2026:
 | Budowa paczki `tar.xz` (jeden wątek) | 3 min 14 s |
 
 Składowe transferu (xz -6): units 130 MB, identity 48 MB, relations 11 MB, acts 3 MB, versions 0,7 MB. Pełne `acts.sqlite` źródła miało 1,26 GB, w tym 0,9 GB drugiej kopii tekstu i 0,3 GB FTS. `lite check` porównuje wszystkie wiersze `acts` i `units` (SHA-256 strumienia wierszy), tożsamość każdej bieżącej jednostki i liczbę powtarzających się etykiet.
+
+## Gotowy indeks tekstowy (B03)
+
+Komponent `lookup` to zwykła podpisana paczka z jednym plikiem `lookup.sqlite`, zbudowanym raz
+przez `python -m tools.retrieval` na tych samych `acts.sqlite` i `units.sqlite`. Manifest ma
+`compat.requires.acts` (SHA-256 obu baz) i `compat.lookup.format` (`lexscope-lookup-1`,
+tokenizer `unicode61 remove_diacritics 2`). Budowniczy odmawia, gdy tabela `metadata`
+indeksu wskazuje inne bazy. Instalator w stagingu sprawdza związanie, schemat FTS5,
+`PRAGMA integrity_check` (od SQLite 3.44 obejmuje FTS5) i to, że „ustawą” i „ustawa”
+dają te same wiersze. Zły podpis lub suma: odmowa, nic nie jest aktywowane.
+
+- `setup --text-index local` (domyślnie, tryb oszczędny): bez pobierania, lokalna budowa
+  (`local_lookup`). `--text-index prebuilt`: komponent z wydania, gdy jest. Plan ma
+  `plan.text_index` (`requested`, `resolved`, `available`). Krok `install_lookup` idzie przed
+  aktami, więc złożenie aktów dowiązuje gotowy plik zamiast budować.
+- Paczka lookup bez pasujących aktów trafia tylko do magazynu. `pick_lookup` przy każdym
+  złożeniu bierze najnowszą zapisaną wersję zgodną z aktami i formatem kodu, a gdy jej nie
+  ma, buduje indeks lokalnie. Wydania bez komponentu (beta.1) działają bez zmian.
+- Budowa FTS nigdy nie uruchamia modelu ani embeddingów (test).
+
+Pomiary (20 937 aktów, 326 744 jednostki, Ryzen 9 9950X, NVMe):
+
+| | |
+|---|---:|
+| `lookup.sqlite` | 490 MB |
+| Paczka `tar.xz` (transfer) | 268 MB (xz -9: 259 MB, gzip: 301 MB) |
+| Lokalna budowa | 25,5 s, 220 MB RAM |
+| setup basic z katalogu wydania: lokalnie / gotowy | 45,7 s / 40,2 s |
+| Transfer basic: bez / z gotowym indeksem | 189 MB / 457 MB |
+| Parytet z lokalnym indeksem (20 zapytań × 2 tryby, top-20) | 40/40 |
+
+**Decyzja (B03):** domyślnie budowa lokalna. Gotowy indeks oszczędza kilka sekund CPU na
+szybkim komputerze (na słabym laptopie szacunkowo 30–90 s), ale zwiększa transfer basic
+2,4 raza (+268 MB, ok. 43 s przy 50 Mb/s). Komponent zostaje w wydaniu dla wolnych maszyn
+z szybkim łączem (`--text-index prebuilt`).
+
+## Indeks semantyczny Qwen w częściach (B04)
+
+Opcjonalne zestawy z własnymi adresami w GitHub Releases. Beta.2 ma jeden: `qwen-small`
+(`qwen3-embedding:0.6b`). Kod obsługuje dowolną nazwę `qwen-<wariant>`. Profil podstawowy
+nigdy ich nie pobiera. Instaluje je tylko `setup --semantic small` (MODEL.md).
+
+Budowa (autor): `python -m tools.semantic parts BLOKI --release WYDANIE --version V --out
+KATALOG` tnie katalog `lexscope-qwen-blocks-1` na surowe części (domyślnie 1 GiB, nigdy
+więcej; limit GitHub to 2 GiB na plik) o nazwach `lexscope-qwen-small-<V>-<plik>.NNN`
+i zapisuje `qwen-small.parts.json`. `package release-manifest` liczy SHA-256 każdej części
+i wpisuje deskryptor do `semantic` podpisanego manifestu wydania:
+
+| Pole zestawu | Znaczenie |
+|---|---|
+| `set`, `format`, `version`, `created` | `qwen-small`, `lexscope-qwen-blocks-1`, wersja wydania |
+| `files[]` | kolejno `index.json`, `keys.i32`, `vectors.f16`: `bytes`, `sha256` złożonego pliku i `parts[]` (`file`, `size` ≤ 1 GiB, `sha256`) w kolejności składania |
+| `model` | `name`, `ollama_digest`, `dim`, `quantization`, `gguf_sha256` |
+| `requires` | `units.sqlite` (SHA-256), `min_code_version` |
+| `totals` | `parts`, `transfer_bytes`, `installed_bytes`, `peak_bytes` |
+| `licence_status`, `licence_id`, `licence_notice` | CC BY 4.0, `licenses/semantic.md` |
+
+Instalacja (`tools/semantic.install`), każdy krok przed następnym:
+
+1. Schemat, format, `min_code_version`, związanie z `units.sqlite` zainstalowanych aktów
+   (obca baza: odmowa przed pobraniem czegokolwiek).
+2. Wolne miejsce szczytowe: pozostałe bajty plus największa część przy pobieraniu.
+3. Każda część z GitHub Releases (`release_dist.download_file`: tylko hosty GitHub, HTTP
+   Range, limit rozmiaru, SHA-256) albo z lokalnego katalogu wydania. Część z poprawnym
+   zakresem w uszkodzonej zainstalowanej kopii tej samej wersji jest kopiowana z niej
+   (naprawa pobiera tylko uszkodzone części). Bufor 1 MiB.
+4. Doklejenie do pliku w `semantic/<zestaw>/.staging-<klucz>/`, `fsync`, zapis postępu,
+   usunięcie pobranej części. Przerwanie: to samo polecenie wznawia od pierwszej
+   niedoklejonej części. Zamienione lub uszkodzone części: odmowa (SHA-256).
+5. SHA-256 złożonych plików, model w `index.json` wobec manifestu (zły model: odmowa),
+   `qwen_blocks.verify` z kluczami wobec pełnego iteratora fragmentów `units.sqlite`.
+6. `os.replace` do `semantic/<zestaw>/<wersja>-<sha12>/`, potem atomowy zapis
+   `semantic/<zestaw>/ACTIVE`. Poprzednie wersje zostają (czytnik może je mieć
+   zmapowane). Windows: rename i zapis wskaźnika są ponawiane przy `PermissionError`.
+
+`setup --verify` sprawdza aktywny zestaw (rozmiary, z sumami także SHA-256 i lista
+uszkodzonych części, `verify.semantic`). `setup --repair --package-dir KATALOG_WYDANIA`
+albo `setup --repair --release-tag TAG --release-download` (pobiera tylko uszkodzone części,
+paczki nadal wymagają katalogu wydania) składa nową kopię obok uszkodzonej. `status` pokazuje `installation.semantic`. Plan ma
+komponent `qwen-small` z `sizes.transfer`, `sizes.unpacked`, `sizes.peak_update` i krok
+`semantic_qwen-small`. Pobranie wymaga tej samej zgody co paczki (`--release-download`).
 
 ## Rozmiary w planie instalacji
 

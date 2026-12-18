@@ -35,6 +35,22 @@ Verification order (each step before anything relies on it):
 
 No network without --release-tag, never with --offline. Base URLs are built only from
 repository_url in tools/project.json; tests replace the origin through TEST_ORIGIN.
+
+Source (B06). GitHub builds "Source code (zip)" on request; its bytes are not part of the
+release and cannot be hashed in advance. The release therefore carries its own ZIP of the
+same tree, lexscope-<version>-source.zip (deterministic: sorted names, fixed times, one
+top folder lexscope-<version>/), and the signed manifest names it under "source": file,
+size, SHA-256 and a tree digest (SHA-256 over "<sha256>  <path>" lines of every file,
+sorted, without .git, .venv, data/ and __pycache__). The ZIP's SHA-256 can be compared
+with the manifest before anything is unpacked; after the bootstrap
+
+    python lexscope.py package source-verify --release-dir DIR [--zip FILE] \
+        [--dev --dev-trust-key HEX]
+
+checks the manifest signature, the ZIP (SHA-256, or the tree digest for GitHub's own
+ZIP) and the unpacked code folder against the tree digest.
+
+    python lexscope.py package source-zip SRC --version V --out FILE
 """
 
 import hashlib
@@ -43,9 +59,11 @@ import json
 import os
 import re
 import shutil
+import stat
 import urllib.error
 import urllib.request
-from pathlib import Path
+import zipfile
+from pathlib import Path, PurePosixPath
 from urllib.parse import quote, urlsplit
 
 from tools import packages as pk
@@ -63,7 +81,7 @@ MAX_PACKAGE = 64 * 1024**3
 SIGNING = ("dev", "production")
 # Components a data release may carry. The model is never redistributed (S08: producer
 # download) and code travels as git or ZIP.
-RELEASE_COMPONENTS = ("acts", "findings", "history", "vectors")
+RELEASE_COMPONENTS = ("acts", "lookup", "findings", "history", "vectors")
 ARCHIVES = (".tar", ".tar.gz", ".tgz", ".tar.xz")
 FILE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 TAG = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
@@ -177,6 +195,20 @@ def validate(m):
         for key in ("unpacked_bytes", "shipped_bytes"):
             if not isinstance(c.get(key), int) or c[key] < 0:
                 raise ReleaseRefused(f"invalid {key} of {name}")
+    sets = m.get("semantic", {})
+    if not isinstance(sets, dict):
+        raise ReleaseRefused("invalid semantic section")
+    from tools import semantic
+
+    for set_name, entry in sets.items():  # B04: optional Qwen sets, parts <= 1 GiB
+        try:
+            semantic.validate_set(set_name, entry)
+        except semantic.SemanticRefused as e:
+            raise ReleaseRefused(str(e)) from e
+        for _, _, part in semantic.parts_of(entry):
+            if part["file"].casefold() in seen or part["file"] in (MANIFEST, SIGNATURE):
+                raise ReleaseRefused(f"duplicate file name {part['file']!r}")
+            seen.add(part["file"].casefold())
     return m
 
 
@@ -461,6 +493,9 @@ def download_file(url, final, size, sha, log=print):
                         )
                 else:  # 200: the server ignored Range, start over
                     have, mode, how = 0, "wb", "downloaded"
+                from tools.progress import Meter
+
+                meter = Meter(final.name, size, have, log)  # B06: MB on stderr
                 with part.open(mode) as f:
                     while chunk := r.read(CHUNK):
                         if have + len(chunk) > size:
@@ -472,6 +507,8 @@ def download_file(url, final, size, sha, log=print):
                             )
                         f.write(chunk)
                         have += len(chunk)
+                        meter.add(len(chunk))
+                meter.done()
         except pipeline.NetworkBlocked as e:
             raise ReleaseError(str(e), "network_blocked") from e
         except urllib.error.HTTPError as e:
@@ -562,9 +599,166 @@ def _counts(by_comp):
     return out
 
 
+# Source ZIP (B06) --------------------------------------------------------------------------
+
+SOURCE_SKIP_TOP = {".git", ".venv", "data"}
+SOURCE_SKIP_ANY = {"__pycache__", ".pytest_cache", ".ruff_cache"}
+ZIP_TIME = (2026, 1, 1, 0, 0, 0)
+
+
+def _skip(rel):
+    parts = PurePosixPath(rel).parts
+    return (
+        not parts
+        or parts[0] in SOURCE_SKIP_TOP
+        or any(x in SOURCE_SKIP_ANY for x in parts)
+        or rel.endswith(".pyc")
+    )
+
+
+def tree_digest(pairs):
+    """{files, sha256} of (posix path, sha256) pairs, independent of archive bytes."""
+    lines = sorted(f"{sha}  {rel}\n" for rel, sha in pairs)
+    return {
+        "files": len(lines),
+        "sha256": hashlib.sha256("".join(lines).encode("utf-8")).hexdigest(),
+    }
+
+
+def _tree_files(root):
+    root = Path(root)
+    out = []
+    for folder, dirs, files in os.walk(root):
+        rel_dir = Path(folder).relative_to(root).as_posix()
+        dirs[:] = sorted(
+            d for d in dirs if not _skip(d if rel_dir == "." else f"{rel_dir}/{d}")
+        )
+        for f in sorted(files):
+            rel = f if rel_dir == "." else f"{rel_dir}/{f}"
+            p = Path(folder) / f
+            if not _skip(rel) and p.is_file() and not p.is_symlink():
+                out.append((rel, p))
+    return out
+
+
+def code_tree(root):
+    """Tree digest of an unpacked code folder (its .venv and data/ left out)."""
+    return tree_digest((rel, pk.sha_file(p)) for rel, p in _tree_files(root))
+
+
+def zip_tree(path):
+    """(top folder, tree digest) of a source ZIP with exactly one top folder."""
+    try:
+        return _zip_tree(path)
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, EOFError) as e:
+        raise ReleaseRefused(f"{Path(path).name}: damaged ZIP ({e})") from e
+
+
+def _zip_tree(path):
+    pairs, tops = [], set()
+    with zipfile.ZipFile(path) as z:
+        for info in z.infolist():
+            name = info.filename
+            parts = PurePosixPath(name).parts
+            if not parts or ".." in parts or name.startswith("/") or "\\" in name:
+                raise ReleaseRefused(f"{Path(path).name}: unsafe member {name!r}")
+            tops.add(parts[0])
+            rel = "/".join(parts[1:])
+            if info.is_dir() or not rel or _skip(rel):
+                continue
+            h = hashlib.sha256()
+            with z.open(info) as f:
+                while chunk := f.read(1 << 20):
+                    h.update(chunk)
+            pairs.append((rel, h.hexdigest()))
+    if len(tops) != 1:
+        raise ReleaseRefused(f"{Path(path).name}: expected one top folder, got {tops}")
+    return tops.pop(), tree_digest(pairs)
+
+
+def build_source_zip(src, version, out):
+    """Deterministic lexscope-<version>-source.zip of a clean code tree (the public
+    export). Returns the manifest entry."""
+    if not pk.VERSION.fullmatch(version or ""):
+        raise pk.PackageError(f"invalid version {version!r}")
+    src, out = Path(src).absolute(), Path(out).absolute()
+    for p in (out, out.with_name(out.name + ".sha256")):
+        if p.exists():
+            raise pk.PackageError(f"{p} exists: never overwritten")
+    if (src / ".git").exists() or not (src / "lexscope.py").is_file():
+        raise pk.PackageError(
+            f"{src} is not a clean code tree (release export, without .git)"
+        )
+    top = f"lexscope-{version}"
+    files = _tree_files(src)
+    tmp = out.with_name(f".{out.name}.{os.getpid()}.tmp")
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for rel, p in files:
+            info = zipfile.ZipInfo(f"{top}/{rel}", ZIP_TIME)
+            mode = 0o755 if p.stat().st_mode & stat.S_IXUSR else 0o644
+            info.external_attr = (stat.S_IFREG | mode) << 16
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, p.read_bytes())
+    os.replace(tmp, out)
+    entry = source_entry(out)
+    # sidecar for a check before any code runs: `sha256sum -c`, Get-FileHash
+    side = out.with_name(out.name + ".sha256")
+    side.write_text(f"{entry['sha256']}  {out.name}\n", encoding="ascii", newline="\n")
+    entry["sha256_file"] = side.name
+    return entry
+
+
+def source_entry(path):
+    top, tree = zip_tree(path)
+    return {
+        "file": Path(path).name,
+        "size": Path(path).stat().st_size,
+        "sha256": pk.sha_file(path),
+        "root": top,
+        "tree": tree,
+    }
+
+
+def source_verify(rel, zip_path=None, code_root=None):
+    """B06: the source entry of a verified release against a ZIP and a code folder."""
+    src = rel["manifest"].get("source")
+    if not src:
+        raise ReleaseError(
+            "the release manifest has no source entry (releases before beta.2)",
+            "source_not_listed",
+            "blocked",
+        )
+    out = {"source": src, "zip": None, "code": None}
+    if zip_path:
+        zip_path = Path(zip_path)
+        sha = pk.sha_file(zip_path)
+        top, tree = zip_tree(zip_path)
+        same_bytes = sha == src["sha256"] and zip_path.stat().st_size == src["size"]
+        out["zip"] = {
+            "path": str(zip_path),
+            "sha256": sha,
+            "root": top,
+            "tree": tree,
+            "same_bytes": same_bytes,
+            "same_tree": tree == src["tree"],
+            "ok": tree == src["tree"],
+        }
+    if code_root:
+        tree = code_tree(code_root)
+        out["code"] = {
+            "path": str(code_root),
+            "tree": tree,
+            "ok": tree == src["tree"],
+        }
+    checks = [x["ok"] for x in (out["zip"], out["code"]) if x]
+    out["ok"] = bool(checks) and all(checks)
+    return out
+
+
 def build_manifest(
-    folder, version, sign_key, out, tag=None, min_code=None, created=None
-):
+    folder, version, sign_key, out, tag=None, min_code=None, created=None,
+    source_zip=None,
+):  # fmt: skip
     """Signed lexscope-release.json for the packages in folder. Reads only.
 
     Every package must verify (signature by the same key, every file's SHA-256)."""
@@ -631,6 +825,12 @@ def build_manifest(
             }
         finally:
             pkg.close()
+    from tools import semantic
+
+    try:  # B04: optional Qwen sets (<set>.parts.json and their parts), every part hashed
+        sets = semantic.read_descriptors(folder)
+    except semantic.SemanticError as e:
+        raise pk.Refused(str(e)) from e
     cfg = project.load()
     comps = {c: by_comp[c]["entry"] for c in RELEASE_COMPONENTS if c in by_comp}
     code = code_version()
@@ -661,6 +861,18 @@ def build_manifest(
         },
         "builder": {"tool": "lexscope package release-manifest", "version": code},
     }
+    if sets:
+        manifest["semantic"] = sets
+        manifest["totals"]["semantic"] = {n: e["totals"] for n, e in sets.items()}
+    if source_zip:  # B06: the code ZIP of this release, checkable before unpacking
+        entry = source_entry(source_zip)
+        if not FILE.fullmatch(entry["file"]) or entry["root"] != f"lexscope-{version}":
+            raise pk.Refused(
+                f"source ZIP {entry['file']}: expected top folder lexscope-{version}"
+            )
+        if Path(source_zip).absolute().parent != folder:
+            raise pk.Refused("the source ZIP must lie in the release folder")
+        manifest["source"] = entry
     data = json.dumps(manifest, ensure_ascii=False, indent=1).encode() + b"\n"
     out.mkdir(parents=True, exist_ok=True)
     pipeline.write_atomic(out / MANIFEST, data)
@@ -674,6 +886,8 @@ def build_manifest(
         "signing": manifest["signing"],
         "key_id": kid,
         "components": {c: e["file"] for c, e in comps.items()},
+        "semantic": {n: e["totals"] for n, e in sets.items()},
+        "source": manifest.get("source"),
         "counts": manifest["counts"],
         "totals": manifest["totals"],
         "note": None
@@ -701,6 +915,35 @@ def verify_folder(folder, trust):
         finally:
             pkg.close()
     listed = {c["file"] for c in rel["manifest"]["components"].values()}
+    from tools import semantic
+
+    sets = {}
+    for set_name, entry in rel["manifest"].get("semantic", {}).items():
+        present = 0
+        for _, _, part in semantic.parts_of(entry):
+            path = Path(folder) / part["file"]
+            listed.add(part["file"])
+            if not path.is_file():
+                continue
+            if (
+                path.stat().st_size != part["size"]
+                or pk.sha_file(path) != part["sha256"]
+            ):
+                raise ReleaseRefused(f"{part['file']}: size or SHA-256 differs")
+            present += 1
+        listed.add(set_name + semantic.DESCRIPTOR)
+        sets[set_name] = {"parts": len(semantic.parts_of(entry)), "present": present}
+    source = rel["manifest"].get("source")
+    if source:
+        listed.add(source["file"])
+        zpath = Path(folder) / source["file"]
+        if zpath.is_file():
+            if (
+                zpath.stat().st_size != source["size"]
+                or pk.sha_file(zpath) != source["sha256"]
+            ):
+                raise ReleaseRefused(f"{zpath.name}: size or SHA-256 differs")
+            source = {**source, **source_verify(rel, zpath)["zip"]}
     extra = sorted(
         p.name
         for p in Path(folder).iterdir()
@@ -714,6 +957,8 @@ def verify_folder(folder, trust):
         "signature": rel["signature"],
         "manifest_sha256": rel["manifest_sha256"],
         "components": checked,
+        "semantic": sets,
+        "source": source,
         "counts": m["counts"],
         "not_in_release": extra,
         "warnings": rel["warnings"],
@@ -729,5 +974,31 @@ def cli(a):
             a.out,
             a.tag,
             a.min_code_version,
+            source_zip=getattr(a, "source_zip", None),
         )
+    if a.package_cmd == "source-zip":
+        return build_source_zip(a.source, a.release_version, a.out)
+    if a.package_cmd == "source-verify":
+        trust = pk.Trust.from_config(a.dev, a.dev_trust_key)
+        if a.release_tag:
+            import tempfile
+
+            with tempfile.TemporaryDirectory() as tmp:
+                rel = open_remote(a.release_tag, trust, tmp)
+        else:
+            rel = open_local(a.release_dir, trust)
+        code = None if a.no_code else Path(__file__).resolve().parent.parent
+        out = source_verify(rel, a.zip, code)
+        out.update(
+            tag=rel["manifest"]["tag"],
+            signing=rel["manifest"]["signing"],
+            signature=rel["signature"],
+            warnings=rel["warnings"],
+        )
+        if not out["ok"]:
+            raise ReleaseRefused(
+                "source differs from the signed release manifest: "
+                + json.dumps({k: out[k] and out[k].get("ok") for k in ("zip", "code")})
+            )
+        return out
     return verify_folder(a.folder, pk.Trust.from_config(a.dev, a.dev_trust_key))

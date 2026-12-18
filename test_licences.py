@@ -35,12 +35,13 @@ EXTRA = {
 STATUS = {
     "code": "verified",
     "acts": "cc_by_4_0",
+    "lookup": "cc_by_4_0",
     "history": "cc_by_4_0",
     "vectors": "cc_by_4_0",
     "findings": "cc_by_4_0",
     "model": "local_only",
 }
-CC_BY = {"acts", "history", "vectors", "findings"}
+CC_BY = {"acts", "lookup", "history", "vectors", "findings"}
 
 
 def setUpModule():

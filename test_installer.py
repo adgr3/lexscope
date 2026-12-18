@@ -203,7 +203,8 @@ class TestWizard(Base):
     def test_interactive_run_shows_plan_then_executes(self):
         a = installer.parse_setup(["--package-dir", str(FIX["pkgs"]), *self.dev])
         a.json = False
-        answers = iter([str(self.target), *self.ANSWERS[1:], "t"])
+        # the plan's consent, then the separate one for the client config: declined
+        answers = iter([str(self.target), *self.ANSWERS[1:], "t", "n"])
         said = []
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
@@ -216,6 +217,7 @@ class TestWizard(Base):
         self.assertIn("licencja", text)
         self.assertIn("transfer", text)
         self.assertIn("[mcp_servers.lexscope]", text)
+        self.assertIn("Nie zmieniono ustawień aplikacji.", text)
         self.assertIsNotNone(self.active())
 
     def test_declined_wizard_changes_nothing(self):
@@ -271,12 +273,13 @@ class TestAutomation(Base):
         self.assertEqual(p.returncode, 0, p.stderr)
         r = json.loads(p.stdout)  # exactly one JSON object
         self.assertNotIn("\x1b", p.stdout + p.stderr)  # no terminal control
-        self.assertIn("[1/3] acts", p.stderr)  # progress on stderr
+        self.assertIn("Etap 1/3: instaluję przepisy", p.stderr)  # progress on stderr
         ex = r["execution"]
         self.assertEqual(
             ex["components"],
             {
                 "acts": "installed",
+                "lookup": "not_selected",  # B03: built locally by default
                 "findings": "installed",
                 "history": "installed",
                 "model": "not_selected",
@@ -288,7 +291,8 @@ class TestAutomation(Base):
         self.assertEqual(r["plan"]["embeddings"]["resolved"], "off")  # no model
         mcp = ex["mcp"]
         self.assertFalse(mcp["writes_config"])
-        self.assertIn(ex["active_release"], mcp["preview"])
+        self.assertIn(str(self.target), mcp["preview"])  # B06: not a release folder
+        self.assertNotIn(ex["active_release"], mcp["preview"])
         step = {x["id"]: x for x in ex["steps"]}
         self.assertEqual(step["configure_mcp"]["status"], "preview")
         self.assertEqual(step["verify"]["status"], "done")
@@ -591,7 +595,8 @@ class TestMcpWrite(Base):
         doc = tomllib.loads(cfg.read_text(encoding="utf-8"))
         entry = doc["mcp_servers"].pop("lexscope")
         self.assertEqual(doc, tomllib.loads(self.OTHER))
-        self.assertEqual(entry["args"][-3:], ["--release", ex["active_release"], "mcp"])
+        # B06: the installation, not a release folder: the entry survives updates
+        self.assertEqual(entry["args"][-3:], ["--target", str(self.target), "mcp"])
         backups = [p for p in cfg.parent.iterdir() if p.name != "config.toml"]
         self.assertEqual(len(backups), 1)
         code, r, _ = self.setup(*self.flags(*mcp))

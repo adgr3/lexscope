@@ -100,6 +100,10 @@ COMPONENTS = {
         "requires": (),
     },
     "findings": {"mount": "", "files": ("findings.sqlite",), "requires": ("acts",)},
+    # B03: lookup.sqlite (FTS5) built once by tools.retrieval on the acts files of the
+    # same release. Optional: without it (or when it does not fit the acts) setup builds
+    # the index locally (local_lookup).
+    "lookup": {"mount": "", "files": ("lookup.sqlite",), "requires": ("acts",)},
     "history": {
         "mount": "",
         "optional": ("notices.sqlite", "references.sqlite"),
@@ -114,13 +118,14 @@ NOTICE_FILES = {
     "code": ("LICENSE", "NOTICE", "SOURCES.md"),
     "acts": ("NOTICE", "SOURCES.md"),
     "findings": ("NOTICE", "SOURCES.md"),
+    "lookup": ("NOTICE", "SOURCES.md"),
     "history": ("NOTICE", "SOURCES.md"),
     "vectors": ("NOTICE", "SOURCES.md"),
     "model": ("NOTICE", "SOURCES.md", "licenses/Apache-2.0.txt"),
 }
 # Bound to the exact acts files: a mismatch would make Explorer or the vector search refuse
 # to start, so such a package is refused (or dropped from the set when acts change).
-STRICT = ("vectors", "history")
+STRICT = ("vectors", "history", "lookup")
 # How each package is rebuilt from sources with the existing commands (no second pipeline).
 REBUILD = {
     "code": ["git clone / ZIP of the repository, then uv sync --locked (INSTALL, N07)"],
@@ -136,6 +141,10 @@ REBUILD = {
             "--release NEW --out PUBLIC.sqlite (approved public records only, FINDINGS.md); "
             "a working findings.sqlite from tools.findings import is never packaged"
         )
+    ],
+    "lookup": [
+        "python -m tools.retrieval RELEASE (lookup.sqlite from acts.sqlite and units.sqlite)",
+        "lexscope.py package build RELEASE --component lookup --version V --out L.tar.xz",
     ],
     "history": [
         (
@@ -715,6 +724,8 @@ def check_staged(root, manifest, full=False):
             name = Path(f["path"]).name
             problems += check_sqlite(root / f["path"], tables.get(name, ()), full)
     comp = manifest["component"]
+    if comp == "lookup":
+        problems += check_lookup(root / "lookup.sqlite", manifest)
     if comp == "findings":
         from tools import public_findings
 
@@ -733,6 +744,62 @@ def check_staged(root, manifest, full=False):
     if comp == "model":
         problems += check_model_files(root / "model", manifest)
     return problems
+
+
+def lookup_problems(path, units_sha, acts_sha):
+    """lookup.sqlite (B03) against the acts it claims: the bound SHA-256 of both files,
+    the FTS5 schema of this code, SQLite integrity (with FTS5 since SQLite 3.44) and a
+    Polish query with and without diacritics. Read-only."""
+    from tools import retrieval
+
+    problems = []
+    try:
+        with closing(ro(path)) as db:
+            meta = db.execute("SELECT units, titles FROM metadata").fetchone()
+            sql = dict(db.execute("SELECT name, sql FROM sqlite_master"))
+            if meta != (units_sha, acts_sha):
+                problems.append(
+                    "lookup.sqlite: built for other units.sqlite/acts.sqlite"
+                )
+            for table in ("words", "words_current"):
+                text = sql.get(table)
+                if table == "words" and not text:
+                    problems.append("lookup.sqlite: no FTS5 table words")
+                elif text and (
+                    "fts5" not in text
+                    or retrieval.LOOKUP_TOKENIZER not in text
+                    or "content=''" not in text
+                ):
+                    problems.append(f"lookup.sqlite: {table} has another FTS5 schema")
+            if problems:
+                return problems
+            free = db.execute("PRAGMA freelist_count").fetchone()[0]
+            if free:
+                problems.append(
+                    f"lookup.sqlite: {free} free pages (build with python -m tools.retrieval --compact)"
+                )
+            if db.execute("PRAGMA journal_mode").fetchone()[0] == "wal":
+                problems.append("lookup.sqlite: WAL mode")
+            rows = [r[0] for r in db.execute("PRAGMA integrity_check")]
+            problems += [f"lookup.sqlite: {r}" for r in rows if r != "ok"][:10]
+            q = "SELECT rowid FROM words WHERE words MATCH ? ORDER BY rowid LIMIT 50"
+            plain = db.execute(q, ('"ustawa"',)).fetchall()
+            marked = db.execute(q, ('"ustawą"',)).fetchall()
+            if plain != marked:
+                problems.append("lookup.sqlite: diacritics are not folded (ustawą)")
+    except sqlite3.Error as e:
+        problems.append(f"lookup.sqlite: SQLite refuses to read it: {e}")
+    return problems
+
+
+def check_lookup(path, manifest):
+    acts = (manifest.get("compat") or {}).get("requires", {}).get("acts", {})
+    fmt = (manifest.get("compat") or {}).get("lookup", {}).get("format")
+    from tools import retrieval
+
+    if fmt != retrieval.LOOKUP_FORMAT:
+        return [f"lookup format {fmt!r}, this code reads {retrieval.LOOKUP_FORMAT}"]
+    return lookup_problems(path, acts.get("units.sqlite"), acts.get("acts.sqlite"))
 
 
 def check_model_files(model, manifest):
@@ -877,9 +944,21 @@ def compat_for(release, component, files, model=None, public=None):
     }
     if component == "findings":
         compat["public_findings"] = public
-    if component in ("findings", "history", "vectors"):
+    if component in ("findings", "history", "vectors", "lookup"):
         acts = _acts_digests(release)
         compat["requires"] = {"acts": acts}
+        if component == "lookup":
+            from tools import retrieval
+
+            path = next(s for r, s in files if r == "lookup.sqlite")
+            problems = lookup_problems(path, acts["units.sqlite"], acts["acts.sqlite"])
+            if problems:
+                raise PackageError("; ".join(problems))
+            compat["lookup"] = {
+                "format": retrieval.LOOKUP_FORMAT,
+                "tokenizer": retrieval.LOOKUP_TOKENIZER,
+                "builder": "python -m tools.retrieval",
+            }
         if component == "vectors":
             tag = json.loads(
                 next(s for r, s in files if r.endswith("/manifest.json")).read_text(
@@ -1425,15 +1504,69 @@ def local_lookup(target, entry):
         shutil.rmtree(old, ignore_errors=True)
     work = done.parent / f".build-{os.getpid()}"
     work.mkdir()
+    from tools.progress import heartbeat, stderr
+
+    stderr(
+        "Przygotowuję wyszukiwanie tekstowe (jednorazowy spis słów FTS5, zwykle "
+        "0,5–2 min)"
+    )
     try:
         for name in ("units.sqlite", "acts.sqlite"):
             _link(base / PAYLOAD / name, work / name)
-        retrieval.index(work)
+        with heartbeat("spis słów"):
+            retrieval.index(work)
         os.replace(work / "lookup.sqlite", done)
         _fsync_dir(done.parent)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return done
+
+
+def _record(target, entry):
+    return json.loads(
+        (Path(target) / entry["dir"] / INSTALLED).read_text(encoding="utf-8")
+    )["manifest"]
+
+
+def lookup_fits(lookup_manifest, acts_manifest):
+    """Whether a lookup package belongs to these acts and to this code's format."""
+    from tools import retrieval
+
+    have = {f["path"]: f["sha256"] for f in acts_manifest["files"]}
+    compat = lookup_manifest.get("compat") or {}
+    want = compat.get("requires", {}).get("acts", {})
+    return (
+        compat.get("lookup", {}).get("format") == retrieval.LOOKUP_FORMAT
+        and bool(want)
+        and all(have.get(k) == v for k, v in want.items())
+    )
+
+
+def pick_lookup(target, chosen):
+    """B03: the prebuilt lookup for the chosen acts: the chosen one when it fits, else the
+    newest stored version that fits, else none (compose builds it locally)."""
+    if "acts" not in chosen:
+        return None
+    acts = _record(target, chosen["acts"])
+    if "lookup" in chosen:
+        try:
+            if lookup_fits(_record(target, chosen["lookup"]), acts):
+                return chosen["lookup"]
+        except (OSError, ValueError, KeyError):
+            pass
+        del chosen["lookup"]
+    stored = installed_versions(target, "lookup")
+    for key in sorted(stored, key=lambda k: stored[k]["manifest"]["created"])[::-1]:
+        rec = stored[key]
+        if lookup_fits(rec["manifest"], acts):
+            chosen["lookup"] = {
+                "version": rec["manifest"]["version"],
+                "manifest_sha256": rec["manifest_sha256"],
+                "created": rec["manifest"]["created"],
+                "dir": Path(rec["dir"]).relative_to(Path(target)).as_posix(),
+            }
+            return chosen["lookup"]
+    return None
 
 
 def _public_entry(target, entry):
@@ -1559,12 +1692,23 @@ def install(
                     note="Model stored; it becomes active with an acts package.",
                 )
                 return report
+            if cid == "lookup" and (
+                "acts" not in chosen
+                or not lookup_fits(pkg.manifest, _record(target, chosen["acts"]))
+            ):
+                report.update(
+                    activated=False,
+                    note="Text index stored; it becomes active with the acts it was "
+                    "built for (B03).",
+                )
+                return report
             if old and old["created"] > entry["created"] and not allow_downgrade:
                 raise Refused(
                     f"{cid} {pkg.version} is older than the active {old['version']}: "
                     "use --allow-downgrade or package rollback"
                 )
             chosen[cid] = entry
+            pick_lookup(target, chosen)  # B03: prebuilt index when it fits the acts
             if cid == "findings" and not _public_entry(target, entry):
                 raise Refused(
                     "findings package without a verified public findings file"
@@ -1750,6 +1894,31 @@ def options(p):
     m.add_argument(
         "--min-code-version", help="oldest LexScope code that installs this release"
     )
+    m.add_argument(
+        "--source-zip",
+        type=Path,
+        help="lexscope-<version>-source.zip in the packages folder: listed with its "
+        "SHA-256 and tree digest (B06)",
+    )
+    z = sub.add_parser(
+        "source-zip", help="deterministic source ZIP of a clean code tree (B06)"
+    )
+    z.add_argument("source", type=Path, help="clean code tree (release export)")
+    z.add_argument("--version", dest="release_version", required=True)
+    z.add_argument("--out", type=Path, required=True)
+    sv = sub.add_parser(
+        "source-verify",
+        help="this code folder and a source ZIP against the signed release (B06)",
+    )
+    where = sv.add_mutually_exclusive_group(required=True)
+    where.add_argument("--release-dir", type=Path, help="folder with the manifest")
+    where.add_argument("--release-tag", help="read the manifest from GitHub Releases")
+    sv.add_argument("--zip", type=Path, help="the downloaded source ZIP")
+    sv.add_argument("--no-code", action="store_true", help="skip this code folder")
+    sv.add_argument(
+        "--dev", action="store_true", help="allow dev keys (not production)"
+    )
+    sv.add_argument("--dev-trust-key", action="append", default=[], metavar="KEY")
     k = sub.add_parser(
         "public-key",
         help="key id and public half of an Ed25519 key for tools/package_keys.json",
@@ -1835,7 +2004,12 @@ def main(a):
                 "configured": key_id(raw) in configured_keys(),
                 "note": "Only this public half goes into tools/package_keys.json.",
             }
-        elif cmd in ("release-manifest", "release-verify"):
+        elif cmd in (
+            "release-manifest",
+            "release-verify",
+            "source-zip",
+            "source-verify",
+        ):
             from tools import release_dist
 
             result = release_dist.cli(a)

@@ -202,6 +202,59 @@ class FinderPreview(unittest.TestCase):
         self.assertEqual(hit["preview_offset"], 0)
         self.assertTrue(hit["preview"].startswith("Art. 5. Przewoźnik"))
 
+    def test_hybrid_without_morfeusz_keeps_words_and_vectors(self):
+        """B07: the basic and qwen environments have no morfeusz2; hybrid (the default
+        mode) must still answer with FTS5 words plus vectors, not fail."""
+        import sys
+        from unittest.mock import patch
+
+        from tools import inflection
+
+        rid, body = self.long_unit()
+        self.finder.vectors = FakeVectors(rid, " ".join(body.split()))
+        inflection.variants.cache_clear()
+        had = hasattr(inflection._local, "m")
+        saved = inflection._local.__dict__.pop("m", None)
+        try:
+            with patch.dict(sys.modules, {"morfeusz2": None}):
+                found = self.finder.find("utracony bagaż", 5, "hybrid")
+                with self.assertRaises(ValueError):
+                    self.finder.find("utracony bagaż", 5, "inflected")
+        finally:
+            inflection.variants.cache_clear()
+            if had:
+                inflection._local.m = saved
+        self.assertEqual(found["mode"], "hybrid")
+        self.assertIn("without inflection", found["fallback"])
+        self.assertTrue(found["results"])
+
+    def test_hybrid_without_model_and_morfeusz_says_no_inflection(self):
+        """Both missing: the note must not claim inflection (B07 E2E)."""
+        import sys
+        from unittest.mock import patch
+
+        from tools import inflection
+        from tools.retrieval import SemanticUnavailable
+
+        class Down:
+            def search(self, q, k):
+                raise SemanticUnavailable("local Ollama not reachable.")
+
+        self.finder.vectors = Down()
+        inflection.variants.cache_clear()
+        had = hasattr(inflection._local, "m")
+        saved = inflection._local.__dict__.pop("m", None)
+        try:
+            with patch.dict(sys.modules, {"morfeusz2": None}):
+                found = self.finder.find("utracony bagaż", 5, "hybrid")
+        finally:
+            inflection.variants.cache_clear()
+            if had:
+                inflection._local.m = saved
+        self.assertIn("no inflection", found["fallback"])
+        self.assertNotIn("with inflection", found["fallback"])
+        self.assertTrue(found["results"])
+
     def test_address_unchanged_and_duplicate_labels_distinct(self):
         found = self.finder.find("art. 52 kp")
         self.assertEqual(found["mode"], "address")

@@ -2,44 +2,32 @@
 
 Lokalna wyszukiwarka polskiego prawa dla ludzi i asystentów AI. Udostępnia wiersz poleceń (CLI) i serwer MCP tylko do odczytu. Działa na Twoim komputerze, na CPU, bez kluczy API i bez kont. Po instalacji wyszukiwanie działa offline.
 
-**Wersja 0.1.0-beta.1.** Beta do testów. Paczki danych są podpisane kluczem testowym (`signing: dev`), dopóki właściciel nie opublikuje klucza produkcyjnego ([INSTALL.md](INSTALL.md#podpis-wydania)). Przeglądarka WWW (`web`) jest eksperymentalnym prototypem i nie jest rozwijana w tej wersji.
+**Wersja 0.1.0-beta.2.** Beta do testów. Kod i paczki danych są podpisane kluczem testowym (`signing: dev`), dopóki właściciel nie opublikuje klucza produkcyjnego ([INSTALL.md](INSTALL.md#podpis-wydania)). Przeglądarka WWW (`web`) jest eksperymentalnym prototypem i nie jest rozwijana w tej wersji.
 
 W kopii tekstów DU/2015/2044 i DU/2015/2297 usunęliśmy dane kontaktowe z formularzy. Miejsca zmian są oznaczone. Oryginały są dostępne w [ELI 2044](https://eli.gov.pl/eli/DU/2015/2044/ogl) i [ELI 2297](https://eli.gov.pl/eli/DU/2015/2297/ogl).
 
-Opcjonalnie możesz zbudować lokalny indeks [Qwen3 Embedding 0.6B lub 8B](MODEL.md#qwen3-embedding). Wersja podstawowa działa bez modelu.
+Opcjonalnie możesz dołączyć wyszukiwanie po znaczeniu: gotowy, podpisany indeks Qwen3 Embedding 0.6B (`--semantic small`) i model w lokalnej Ollamie ([MODEL.md](MODEL.md#qwen3-embedding)). Wektory korpusu nie są liczone na Twoim komputerze. Wersja podstawowa działa bez modelu.
 
 ## Instalacja
 
 <!-- project:install -->
-**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydania danych i archiwa ZIP:
-https://github.com/mateuszkardas/lexscope/releases. Klon Git: `git clone https://github.com/mateuszkardas/lexscope.git lexscope`.
+**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydanie testowe 0.1.0-beta.2:
+https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.2.
 
-Prompt do wklejenia w lokalnej sesji Codexa (albo innego asystenta z dostępem do terminala):
+Otwórz pusty folder na komputerze w ChatGPT Desktop (Codex), Claude Desktop (Code) lub Google Antigravity i wklej do rozmowy:
 
 ```text
-Zainstaluj LexScope z https://github.com/mateuszkardas/lexscope według pliku agents/install.md z tego
-repozytorium. Najpierw pokaż plan (pobrania, miejsce na dysku, zmiany w plikach) i poczekaj
-na moją zgodę. Nie uruchamiaj skryptów z sieci przez potok do powłoki. Konfigurację MCP
-najpierw pokaż, zapisz ją dopiero po mojej zgodzie i nie usuwaj innych serwerów. Na koniec
-sprawdź instalację pytaniem „Co mówi art. 1 Konstytucji?”.
+Zainstaluj mi LexScope według https://mkardas.com/prawo.md i sprawdź, czy mogę pytać o przepisy.
 ```
+
+Pod tym adresem jest ta sama instrukcja co https://github.com/mateuszkardas/lexscope/blob/v0.1.0-beta.2/agents/install.md.
 <!-- /project:install -->
 
-Zwykły czat w przeglądarce nie uruchomi lokalnego serwera MCP. Potrzebny jest klient na Twoim komputerze (Codex, Claude Desktop, Antigravity, Claude Code).
+Asystent pobiera ZIP wydania, sprawdza sumę SHA-256 i podpis, przygotowuje prywatnego Pythona bez zmian w systemie, pokazuje plan i po jednej zgodzie instaluje przepisy w katalogu użytkownika (Windows `%LOCALAPPDATA%\LexScope`, macOS `~/Library/Application Support/LexScope`, Linux `~/.local/share/lexscope`). Potem sprawdza art. 1 Konstytucji i wyszukiwanie „czas pracy”, a po osobnej zgodzie dopisuje LexScope do ustawień aplikacji (Codex, Claude Desktop, Antigravity, Claude Code) z kopią zapasową.
 
-Instalacja ręczna w skrócie (szczegóły, Windows i ZIP: [INSTALL.md](INSTALL.md)):
+Zwykły czat w przeglądarce, bez dostępu do plików i terminala, nie zainstaluje LexScope i nie uruchomi lokalnego serwera MCP. Potrzebny jest asystent działający na Twoim komputerze.
 
-```sh
-cd lexscope
-uv sync --locked
-.venv/bin/python lexscope.py doctor
-.venv/bin/python lexscope.py setup --release-tag v0.1.0-beta.1 --dev --dev-trust-key KLUCZ
-#   kreator po polsku; KLUCZ to testowy klucz publiczny z opisu wydania; bez pytań: INSTALL.md
-.venv/bin/python lexscope.py find "art. 1 Konstytucji"
-.venv/bin/python lexscope.py mcp-config codex   # podgląd wpisu MCP; zapis: --write
-```
-
-Dalej: [samouczek](TUTORIAL.md), [klienci MCP](agents/clients.md), [instrukcja dla agentów](agents/install.md), [użycie](agents/usage.md).
+Instalacja ręczna, aktualizacja z beta.1 i odinstalowanie: [INSTALL.md](INSTALL.md). Dalej: [samouczek](TUTORIAL.md), [klienci MCP](agents/clients.md), [instrukcja dla agentów](agents/install.md), [użycie](agents/usage.md).
 
 ## Co zawiera wydanie
 
@@ -71,12 +59,17 @@ Rozmiar transferu i rozmiar po instalacji to różne liczby. Indeks wyszukiwania
 
 | Część | Pobranie | Na dysku |
 |---|---:|---:|
-| Python (zarządzany przez uv) i zależności | ok. 100 MB + kilkadziesiąt MB | podobnie |
-| Akty, format lite-1 (wymagane) | ok. 191 MB | ok. 1,6 GB po instalacji; budowa indeksu ok. 40 s |
+| Kod (ZIP wydania) | 1,4 MB | ok. 7 MB |
+| uv, Python 3.12 (jeśli brak zgodnego) i zależności | ok. 60 MB | ok. 150 MB |
+| Akty, format lite-1 (wymagane) | ok. 188 MB | ok. 1,6 GB po instalacji; budowa indeksu ok. 40 s |
 | Znaleziska (wymagane w profilu basic) | ok. 0,5 MB | ok. 2,7 MB |
+| Indeks semantyczny Qwen small (opcjonalny, `--semantic small`) | ok. 1,43 GB w 4 podpisanych częściach | ok. 1,4 GB, szczyt w trakcie ok. 2,5 GB |
+| Model `qwen3-embedding:0.6b` w Ollama (do indeksu Qwen small) | ok. 640 MB od Ollama | jw. |
+| Model `sdadas/mmlw-e5-small` (opcjonalny, starsza ścieżka semantyczna, profil extended) | ok. 488 MB od producenta | ok. 958 MB |
 | Historia: obwieszczenia i odesłania (opcjonalna) | rozmiar w planie `setup --dry-run` | jw. |
-| Model `sdadas/mmlw-e5-small` (opcjonalny, wyszukiwanie semantyczne) | ok. 488 MB od producenta | ok. 958 MB |
 | JuDDGES `pl-nsa`, orzeczenia NSA (opcjonalne, eksperymentalne) | ok. 31 GB z Hugging Face | znacznie więcej, szacunek w planie |
+
+Razem instalacja podstawowa: ok. 250 MB pobrania i ok. 2 GB na dysku (zmierzone na Linuksie: 1,63 GB danych, 97 MB kodu ze środowiskiem).
 
 Model i orzeczenia pobierasz bezpośrednio od ich producentów, po jawnej zgodzie ([INSTALL.md](INSTALL.md#opcjonalne-dodatki)). JuDDGES nie jest częścią wydania LexScope i nigdy go nie publikujemy.
 
@@ -110,7 +103,7 @@ Każda paczka ma katalog `LICENSES/` z zakresem, źródłem, datą i wymaganymi 
 
 ## Prywatność
 
-LexScope nie wysyła Twoich zapytań nigdzie i nie otwiera portu sieciowego. Sieć jest potrzebna tylko do instalacji, aktualizacji, opcjonalnego modelu i JuDDGES oraz do `eli-source --online`. Asystent AI wysyła jednak treść rozmowy i wyniki narzędzi (fragmenty przepisów, znaleziska) do swojego dostawcy modelu, według jego zasad.
+LexScope nie wysyła Twoich zapytań nigdzie i nie otwiera portu sieciowego. Sieć jest potrzebna tylko do instalacji, aktualizacji, opcjonalnego modelu i JuDDGES. Model Qwen działa w Ollamie wyłącznie przez adres lokalny 127.0.0.1 oraz do `eli-source --online`. Asystent AI wysyła jednak treść rozmowy i wyniki narzędzi (fragmenty przepisów, znaleziska) do swojego dostawcy modelu, według jego zasad.
 
 ## Dokumentacja
 

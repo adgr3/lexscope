@@ -22,6 +22,8 @@ $P lexscope.py setup --dry-run [--target KATALOG] [--profile basic|extended|rese
 $P lexscope.py setup --target KATALOG --profile PROFIL [te same wybory] [--mcp-write] \
    [--package PACZKA ...] [--package-dir KATALOG ...] [--dev --dev-trust-key KLUCZ] [--non-interactive] [--json]
 $P lexscope.py setup [--dry-run] --target KATALOG --profile PROFIL --release-tag TAG [--release-download] [--dev ...] [--json]
+$P lexscope.py setup --target KATALOG [--profile PROFIL] [--text-index local|prebuilt] \
+   [--semantic none|small] [--ollama-pull] [--release-tag TAG --release-download | --package-dir KATALOG] ...
 $P lexscope.py setup --verify --target KATALOG [--json]
 $P lexscope.py setup --repair --target KATALOG [--package PACZKA ...] [--package-dir KATALOG ...] [--dev ...] [--json]
 ```
@@ -105,6 +107,35 @@ model po rozmiarach plików runtime z manifestu bez liczenia SHA-256. Pełną ko
   konfiguracji. Instalator zapisuje ją tylko z `--mcp-write` (N07, niżej).
 - Nie podane parametry trafiają do `plan.choices.defaults`.
 
+## Indeks tekstowy i wyszukiwanie semantyczne (B03, B05)
+
+- `--text-index local` (domyślnie): `lookup.sqlite` powstaje lokalnie, bez pobierania.
+  `prebuilt`: podpisany komponent `lookup` wydania, gdy jest; inaczej budowa lokalna
+  z ostrzeżeniem `text_index_local`. Pomiary i decyzja: PACKAGES.md.
+- `--semantic none|small`: indeks Qwen instalacji. Działa przy pierwszej instalacji
+  i na istniejącej instalacji: bez `--profile` setup przyjmuje zainstalowane komponenty
+  (profil manual, `selected_by` z zestawu) i zajmuje się tylko indeksem. Wybór zapisuje się
+  w `<target>/lexscope-config.json`; `setup` bez `--semantic` używa zapisanego wyboru.
+  `none` tylko zmienia wybór (pliki zostają), ponowne `small` nie pobiera, gdy indeks jest
+  zainstalowany. Źródło: `--release-tag TAG` (zgoda `--release-download`) albo katalog
+  wydania w `--package-dir`. Profil basic nigdy sam nie wybiera indeksu.
+- `--ollama-pull`: zgoda na pobranie brakującego modelu przez lokalne Ollama. Bez niej brak
+  modelu daje ostrzeżenie `semantic_model_not_ready` i kod 0 (z `--require-embeddings` 4),
+  wyszukiwanie działa tekstowo.
+- Plan: `plan.text_index`, `plan.semantic` (`requested`, `selected_by`, `stored_choice`,
+  `installed`), komponent `qwen-small` z rozmiarami transferu, po instalacji i szczytu,
+  krok `semantic_qwen-small` (`planned`, `keep`, `unavailable`, `offline`) albo
+  `semantic_off`. Wykonanie: `execution.semantic` (`install`, `model.state`: ok, missing,
+  digest_mismatch, unreachable, invalid_host, pull_failed), `execution.network.semantic_download_bytes`.
+  Stan modelu sprawdza dopiero wykonanie (jedno `/api/tags` lokalnego Ollama).
+- Kreator pyta o wyszukiwanie semantyczne tylko, gdy jest wydanie (tag albo katalog wydania)
+  lub zapisany wybór, potem o zgodę na pobranie modelu.
+- `--verify` obejmuje aktywny indeks (`verify.semantic`, uszkodzone części). `--repair`
+  naprawia go z katalogu wydania (`--package-dir`) albo z `--release-tag TAG
+  --release-download`, pobierając tylko uszkodzone części. Uszkodzona kopia zostaje.
+- Kody: kod 5 dla odrzuconych części lub obcej bazy (nic nie aktywowano), 6 dla przerwanego
+  pobierania (to samo polecenie wznawia, pobrane części zostają), 4 dla braku miejsca.
+
 ## Rozmiary, licencje, pochodzenie
 
 Każdy komponent ma `sizes.transfer`, `sizes.unpacked` i `sizes.peak_update` w postaci
@@ -181,7 +212,7 @@ lexscope setup --profile extended --embeddings auto --device auto --mcp codex \
   każde połączenie sieciowe jest blokowane (`execution.network.attempts`), więc `--offline`
   niczego tu nie zmienia poza planem. Kroki `install_dependencies` i `install_extras`
   (uv, sieć) są tylko opisane (`manual`). `configure_mcp` daje podgląd
-  (`execution.mcp.preview` ze ścieżką aktywnego wydania), a z `--mcp-write` po instalacji
+  (`execution.mcp.preview` z targetem instalacji), a z `--mcp-write` po instalacji
   scala wpis z plikiem klienta jak `lexscope mcp-config --write` (sekcja
   [Konfiguracja klienta MCP](#konfiguracja-klienta-mcp-n07)). Odmowa zapisu (nieczytelny plik)
   daje krok `manual` z `code` i kod 4, plik zostaje bez zmian. Krok orzeczeń (N08, P06)
@@ -285,7 +316,15 @@ Bez `--write` tylko podgląd: `mcp.snippet` (dokładny wpis), `mcp.config_path` 
 (`missing_file`, `would_change`, `unchanged`, `refused` z powodem, `no_path`). Serwer: globalne
 `--release`, inaczej aktywne wydanie z `--target`, jawne `--db`, `data/releases/ACTIVE`,
 na końcu próbka. Wpis to `{command, args}`: interpreter, z którego uruchomiono polecenie,
-i `lexscope.py … mcp`. Bez `env` i sekretów. Kod: [tools/mcp_config.py](tools/mcp_config.py),
+i `lexscope.py --target KATALOG mcp` (od B06; serwer rozwiązuje `releases/ACTIVE` przy
+starcie), a bez `--target` `lexscope.py --release WYDANIE mcp`. Bez `env` i sekretów.
+Istniejący pojedynczy wpis LexScope pod inną nazwą jest aktualizowany w miejscu, obcy serwer
+o nazwie `lexscope` daje odmowę `name_taken` (kod 3), kilka wpisów LexScope daje ostrzeżenie
+i `other_lexscope_entries`. `client_app` przypomina o ponownym uruchomieniu aplikacji.
+Wykrycie klientów i problemy wpisów: `lexscope.py clients [--target KATALOG] --json`.
+Test CLI i prawdziwej sesji stdio: `lexscope.py selftest --target KATALOG --json`.
+Odinstalowanie tylko własnych plików i wpisów: `lexscope.py uninstall --target KATALOG
+(--dry-run | --yes) --json` (INSTALL.md). Kod: [tools/mcp_config.py](tools/mcp_config.py),
 testy: test_mcp_config.py (tymczasowy HOME), test_installer.py (`TestMcpWrite`).
 
 `--write`:

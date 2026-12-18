@@ -156,6 +156,17 @@ def chunk_span(tokenizer, text, token_offset, width=CHUNK, exact_chars=EXACT_CHA
     return start, min(len(text), start + round(width * ratio))
 
 
+class SemanticUnavailable(ValueError):
+    """The configured semantic index cannot answer now (model or server missing,
+    index incompatible). Hybrid search falls back to full text with this reason."""
+
+
+# lookup.sqlite layout (B03): a prebuilt lookup package is used only when its format
+# equals this one, otherwise setup builds the index locally.
+LOOKUP_FORMAT = "lexscope-lookup-1"
+LOOKUP_TOKENIZER = "tokenize='unicode61 remove_diacritics 2'"
+
+
 def fingerprint(file):
     with file.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -186,7 +197,9 @@ def indexed_body(body, flags):
     return body.replace("ł", "l").replace("Ł", "L")
 
 
-def index(root):
+def index(root, compact=False):
+    """Build lookup.sqlite. compact: VACUUM afterwards (no free pages), required for the
+    signed lookup package (B03, B07); a local build skips it to stay fast."""
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         target = Path(tmp) / "lookup.sqlite"
         with (
@@ -238,6 +251,8 @@ def index(root):
                     "INSERT INTO words_current(words_current) VALUES ('integrity-check')"
                 )
             idx.commit()
+            if compact:
+                idx.execute("VACUUM")
         target.replace(root / "lookup.sqlite")
 
 
@@ -439,6 +454,7 @@ class Finder:
             highlight = []
             relaxed = False
             fallback = None
+            inflected = None
             if direct:
                 mode = "address"
                 scores = dict(
@@ -499,9 +515,17 @@ class Finder:
 
                                 inflected = expansion(q)
                             except ImportError as e:
-                                raise ValueError(
-                                    f"Inflected search needs {e.name}. Run uv sync --locked --extra audit --extra semantic."
-                                ) from e
+                                if mode == "inflected":
+                                    raise ValueError(
+                                        f"Inflected search needs {e.name}. Run uv sync --locked --extra audit --extra semantic."
+                                    ) from e
+                                # hybrid in the basic or qwen environment (B07): plain FTS5
+                                # words plus vectors, inflection only with the semantic extra
+                                inflected = None
+                                fallback = (
+                                    "hybrid without inflection: "
+                                    f"{e.name} is not installed (FTS5 words and vectors)"
+                                )
                             if inflected:
                                 morph = [
                                     r[0]
@@ -522,7 +546,25 @@ class Finder:
                                     )
                                 ]
                 if mode in ("semantic", "hybrid"):
-                    sem = self.vectors.search(q, 300 if hide else 100)
+                    try:
+                        sem = self.vectors.search(q, 300 if hide else 100)
+                    except SemanticUnavailable as e:
+                        if mode == "semantic":
+                            raise ValueError(
+                                f"Semantic search unavailable: {e} Text search works: "
+                                "--mode text."
+                            ) from e
+                        # B05: hybrid keeps the full-text rankings (FTS5, inflection)
+                        words = (
+                            "FTS5 with inflection"
+                            if inflected
+                            else "FTS5 words, no inflection: morfeusz2 is not installed"
+                        )
+                        mode, sem = "inflected", {}
+                        fallback = (
+                            f"hybrid requested, semantic index unavailable: {e} "
+                            f"Text search ({words}) only."
+                        )
                 if hide:
                     every = set(lex) | set(morph) | set(phrase) | set(sem)
                     marks = ",".join("?" * len(every))
@@ -609,4 +651,8 @@ class Finder:
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("root", type=Path)
-    index(p.parse_args().root)
+    p.add_argument(
+        "--compact", action="store_true", help="VACUUM: no free pages (for packages)"
+    )
+    a = p.parse_args()
+    index(a.root, a.compact)

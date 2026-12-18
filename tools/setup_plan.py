@@ -43,6 +43,8 @@ COMMANDS = ("doctor", "status", "setup")
 EMBEDDINGS = ("off", "auto", "on")
 DEVICES = ("auto", "cpu", "gpu")
 MCP_CLIENTS = ("none", "codex", "claude", "claude-desktop", "antigravity", "generic")
+TEXT_INDEX = ("local", "prebuilt")  # B03: lookup.sqlite built here or a signed package
+SEMANTIC = ("none", "small")  # B05: Qwen index of the installation (tools/semantic.py)
 # Extras needed by optional features (pyproject.toml [project.optional-dependencies]).
 EMBEDDING_EXTRAS = ("semantic",)
 EXIT = {
@@ -175,6 +177,16 @@ def apply_release(cat, rel):
                 "podpisanego manifestu wydania, potem podpis paczki przed aktywacją."
             ),
         }
+    cat["semantic_sets"] = {
+        n: {
+            "entry": e,
+            "origin": rel["origin"],
+            "dir": rel["dir"],
+            "tag": m["tag"],
+            "release": m["version"],
+        }
+        for n, e in m.get("semantic", {}).items()
+    }
     cat["release"] = {
         "version": m["version"],
         "tag": m["tag"],
@@ -816,9 +828,16 @@ def inspect_installation(target, catalogue, release=None, model=None, sample_db=
         except (OSError, ValueError, KeyError, sqlite3.Error) as e:
             problems = [str(e)]
         compat = {"compatible": not problems, "problems": problems}
+    from tools import semantic
+
+    try:
+        sem_status = semantic.status(target, chosen)
+    except (OSError, ValueError, KeyError) as e:
+        sem_status = {"choice": "none", "sets": {}, "error": str(e)}
     return {
         "target": str(target),
         "marker": str(marker),
+        "semantic": sem_status,
         "embeddings_compat": compat,
         "active_release": str(active) if active else None,
         "release": str(chosen) if chosen else None,
@@ -854,6 +873,10 @@ class Choices:
     require_embeddings: bool = False  # S08: a missing model or vectors is exit 4
     release_tag: str | None = None  # S10: GitHub release of tools/project.json
     release_download: bool = False  # S10: consent to download its packages
+    text_index: str = "local"  # B03: local build of lookup.sqlite or the prebuilt one
+    semantic: str = "none"  # B05: none | small (Qwen index, tools/semantic.py)
+    semantic_from: str | None = None  # "--semantic" or "config" (stored choice)
+    ollama_pull: bool = False  # B05: consent to pull the missing model into Ollama
     defaults: tuple = field(default=())  # parameters that were not given explicitly
 
 
@@ -943,6 +966,17 @@ def validate(choices, catalogue):
     if choices.release_download and not choices.release_tag:
         raise ChoiceError(
             "--release-download", "--release-download wymaga --release-tag"
+        )
+    if choices.text_index not in TEXT_INDEX:
+        raise ChoiceError("--text-index", f"Dozwolone: {', '.join(TEXT_INDEX)}")
+    if choices.semantic not in SEMANTIC:
+        raise ChoiceError("--semantic", f"Dozwolone: {', '.join(SEMANTIC)}")
+    if choices.ollama_pull and choices.semantic == "none":
+        raise ChoiceError("--ollama-pull", "--ollama-pull wymaga --semantic small.")
+    if choices.ollama_pull and choices.offline:
+        raise ChoiceError(
+            "--ollama-pull",
+            "--ollama-pull pobiera model przez Ollama, a wybrano --offline.",
         )
     if choices.device not in DEVICES:
         raise ChoiceError("--device", f"Dozwolone: {', '.join(DEVICES)}")
@@ -1034,6 +1068,17 @@ def select_components(choices, catalogue, embeddings_on):
                 chosen.setdefault(c, "--embeddings")
     if choices.judgments_sources:
         chosen.setdefault("judgments", "--judgments-source")
+    prebuilt = comps.get("lookup", {}).get("source", {}).get("status") in (
+        "local_package",
+        "release_package",
+    )
+    if (
+        "lookup" not in chosen
+        and "acts" in chosen
+        and prebuilt
+        and choices.text_index == "prebuilt"
+    ):
+        chosen["lookup"] = "--text-index prebuilt"
     pending = list(chosen)
     while pending:
         c = pending.pop()
@@ -1117,8 +1162,14 @@ def build_plan(env, inst, choices, catalogue):
         why = selected.get(cid)
         source = dict(comp["source"])
         have = (installed.get("package") or {}).get("manifest_sha256")
+        built_here = cid == "lookup" and not installed.get("package")
         if why is None:
-            action = "leave" if state in ("complete", "partial") else "skip"
+            # a locally built lookup.sqlite belongs to the acts, not to a package
+            action = (
+                "leave"
+                if state in ("complete", "partial") and not built_here
+                else "skip"
+            )
         elif state == "complete":
             newer = (
                 source["status"] in ("local_package", "release_package")
@@ -1243,6 +1294,41 @@ def build_plan(env, inst, choices, catalogue):
             )
     if model_step is not None:  # after the packages: vectors are checked against it
         steps.append(model_step)
+    # B03: the prebuilt text index is stored before the acts, so composing the acts
+    # links it instead of building lookup.sqlite locally first.
+    ids = [x["id"] for x in steps]
+    look = next((i for i, x in enumerate(ids) if x.endswith("_lookup")), None)
+    act = next((i for i, x in enumerate(ids) if x.endswith("_acts")), None)
+    if look is not None and act is not None and look > act:
+        steps.insert(act, steps.pop(look))
+    text_index = {
+        "requested": choices.text_index,
+        "resolved": "prebuilt" if "lookup" in selected else "local",
+        "available": catalogue["components"]
+        .get("lookup", {})
+        .get("source", {})
+        .get("status")
+        in ("local_package", "release_package"),
+    }
+    if choices.text_index == "prebuilt" and "lookup" not in selected:
+        warnings.append(
+            _issue(
+                "text_index_local",
+                "Wydanie nie ma gotowego indeksu tekstowego: lookup.sqlite powstanie "
+                "lokalnie.",
+                None,
+            )
+        )
+    sem = plan_semantic(choices, catalogue, inst)
+    if sem["component"] is not None:
+        components.append(sem["component"])
+    if sem["step"] is not None:
+        steps.append(sem["step"])
+        if sem["step"]["status"] not in ("planned", "keep"):
+            (unavailable if choices.require_embeddings else optional_missing).append(
+                sem["component"]["id"]
+            )
+    warnings += sem["warnings"]
     ready = {
         x.get("component")
         for x in steps
@@ -1295,7 +1381,7 @@ def build_plan(env, inst, choices, catalogue):
     mcp = mcp_preview(
         choices.mcp,
         env["python"].get("executable"),
-        inst.get("active_release"),
+        choices.target,
         choices.mcp_config,
         choices.mcp_write,
     )
@@ -1386,6 +1472,8 @@ def build_plan(env, inst, choices, catalogue):
             "rule": "Orzeczenia nigdy nie są pobierane bez jawnego --judgments-source.",
         },
         "mcp": mcp,
+        "text_index": text_index,
+        "semantic": sem["summary"],
         "release": release,
         "download": {
             "files": len(downloads),
@@ -1405,13 +1493,182 @@ def build_plan(env, inst, choices, catalogue):
         "executable_steps": [
             x["id"]
             for x in steps
-            if x["status"] == "planned" and (x.get("package") or x.get("model_source"))
+            if x["status"] == "planned"
+            and (x.get("package") or x.get("model_source") or x.get("semantic_set"))
         ],
         "blocked_by": blockers,
         "problems": problems,
         "warnings": warnings,
         "ok": not problems,
     }
+
+
+def qwen_runtime():
+    """numpy for the Qwen index (extra qwen; bootstrap --semantic). B06."""
+    import importlib.util
+
+    return importlib.util.find_spec("numpy") is not None
+
+
+def plan_semantic(choices, catalogue, inst):
+    """B04/B05: the Qwen set of the choice: sizes (transfer, installed, peak), source and
+    one step. Pure; the model environment is checked only when the step runs."""
+    from tools import semantic
+
+    out = {"component": None, "step": None, "warnings": []}
+    installed = (inst.get("semantic") or {}).get("sets", {})
+    out["summary"] = {
+        "requested": choices.semantic,
+        "selected_by": choices.semantic_from,
+        "stored_choice": (inst.get("semantic") or {}).get("choice", "none"),
+        "installed": installed,
+        "rule": "Podstawowy profil nigdy nie pobiera indeksu semantycznego. Wybór "
+        "--semantic small zapisuje się w konfiguracji instalacji; model sprawdzany jest "
+        "w lokalnym Ollama dopiero przy wykonaniu, pobierany tylko z --ollama-pull.",
+    }
+    if choices.semantic == "none":
+        if out["summary"]["stored_choice"] != "none":
+            out["step"] = _step(
+                "semantic_off",
+                None,
+                "planned",
+                network=False,
+                semantic_set=None,
+                reason="Wyłączenie: zapis wyboru none w konfiguracji. Pliki indeksu "
+                "zostają na dysku (ponowne włączenie bez pobierania).",
+            )
+        return out
+    name = semantic.SETS[choices.semantic]
+    have = installed.get(name, {})
+    offered = catalogue.get("semantic_sets", {}).get(name)
+    entry = offered["entry"] if offered else None
+    remote = bool(offered) and offered["origin"] == "github_release"
+    local_dir = offered["dir"] if offered and not remote else None
+    key = semantic.key_of(entry) if entry else None
+    active_key = (
+        Path(have["active"]).name.split(".repair-")[0] if have.get("active") else None
+    )
+    present = have.get("state") == "ok" and (entry is None or active_key == key)
+    fits = have.get("fits_active_acts")
+    if entry is not None:
+        sz = semantic.sizes(entry, remote)
+        missing_local = (
+            [
+                p["file"]
+                for _, _, p in semantic.parts_of(entry)
+                if not (Path(local_dir) / p["file"]).is_file()
+            ]
+            if local_dir
+            else []
+        )
+    else:
+        sz, missing_local = None, []
+    if present and (fits is not False or entry is None):
+        action, status = "keep", "keep"
+        reason = "Indeks jest zainstalowany: tylko zapis wyboru (bez pobierania)."
+    elif entry is None:
+        action, status = "install", "unavailable"
+        reason = (
+            "Brak źródła indeksu: podaj --release-tag TAG (GitHub Releases) albo "
+            "--package-dir z katalogiem wydania zawierającym części."
+        )
+    elif missing_local:
+        action, status = "install", "unavailable"
+        reason = f"W katalogu wydania brakuje {len(missing_local)} części: {missing_local[:3]}."
+    elif not qwen_runtime():
+        action, status = "install", "unavailable"
+        reason = (
+            "W środowisku LexScope brakuje pakietu numpy (dodatek qwen). Nic nie "
+            "pobrano. Uruchom bootstrap ponownie z --semantic (PowerShell: -Semantic), "
+            "potem powtórz to polecenie."
+        )
+    elif remote and choices.offline:
+        action, status = "install", "offline"
+        reason = "Wybrano --offline, a indeks trzeba pobrać."
+    else:
+        action, status = ("update" if have.get("active") else "install"), "planned"
+        reason = (
+            "Części z GitHub Releases po zgodzie (--release-download), wznawianie, "
+            "SHA-256 każdej części, składanie w katalogu tymczasowym, weryfikacja "
+            "(qwen_blocks.verify, związanie z units.sqlite) przed atomową aktywacją."
+            if remote
+            else "Części z lokalnego katalogu wydania, te same kontrole przed aktywacją."
+        )
+
+    def size(kind):
+        if action == "keep":
+            return {"bytes": 0, "status": "known", "source": "zainstalowany"}
+        if sz is None:
+            return {"bytes": None, "status": "unknown", "reason": reason}
+        return {
+            "bytes": sz[kind],
+            "status": "known",
+            "source": f"manifest wydania {offered['release']} (semantic.{name})",
+        }
+
+    model = (entry or {}).get("model") or (have.get("model") or {})
+    out["component"] = {
+        "id": name,
+        "title": f"Indeks semantyczny {name} (Qwen3, Ollama)",
+        "selected": True,
+        "selected_by": choices.semantic_from,
+        "installed_state": have.get("state", "not_installed"),
+        "installed_package": None,
+        "action": action,
+        "source": {
+            "status": "release_package" if entry else "not_published",
+            "origin": offered["origin"] if offered else None,
+            "tag": offered["tag"] if offered else None,
+            "parts": sz["parts"] if sz else None,
+            "reason": reason,
+        },
+        "licence": "CC BY 4.0 (opracowanie LexScope, licenses/semantic.md); model: "
+        "licencja dostawcy, pobierany przez Ollama",
+        "provenance": "tools/qwen.py i tools/qwen_blocks.py (B02), części do 1 GiB",
+        "model": model,
+        "sizes": {
+            "transfer": size("transfer_bytes"),
+            "unpacked": size("installed_bytes"),
+            "peak_update": size("peak_bytes"),
+        },
+        "measured_locally": None,
+    }
+    out["step"] = _step(
+        f"semantic_{name}",
+        None,
+        status,
+        network=remote and status == "planned",
+        component=name,
+        semantic_set=name,
+        optional=not choices.require_embeddings,
+        entry=entry,
+        source={"kind": "remote", "tag": offered["tag"]}
+        if remote
+        else ({"kind": "local", "dir": local_dir} if local_dir else None),
+        download={"bytes": sz["transfer_bytes"], "parts": sz["parts"], "url": None}
+        if remote and status == "planned"
+        else None,
+        model=model,
+        ollama_pull=choices.ollama_pull,
+        reason=reason,
+    )
+    if status not in ("planned", "keep"):
+        out["warnings"].append(
+            _issue(
+                "semantic_unavailable",
+                f"Indeks semantyczny {name} nie zostanie zainstalowany: {reason}",
+                "Wyszukiwanie tekstowe (FTS5) działa bez niego.",
+            )
+        )
+    if fits is False and status == "keep":
+        out["warnings"].append(
+            _issue(
+                "semantic_other_acts",
+                f"Zainstalowany {name} pasuje do innych aktów niż aktywne.",
+                "Podaj wydanie z pasującym indeksem (--release-tag).",
+            )
+        )
+    return out
 
 
 def _model_step(sid, choices, entry):
@@ -1490,13 +1747,15 @@ def model_warning(step):
     )
 
 
-def mcp_preview(client, python, release, config=None, write=False):
-    """The entry a client gets (tools/mcp_config.py); written only with --mcp-write."""
+def mcp_preview(client, python, target, config=None, write=False):
+    """The entry a client gets (tools/mcp_config.py); written only with --mcp-write.
+    B06: it names the installation (--target), never a release folder, so the same
+    entry keeps working after an update."""
     from tools import mcp_config
 
     if client == "none":
         return {"client": "none", "status": "skipped", "writes_config": False}
-    server = mcp_config.server_entry(python or "python", release)
+    server = mcp_config.server_entry(python or "python", target=target)
     return {
         "client": client,
         "status": "planned",
@@ -1505,18 +1764,15 @@ def mcp_preview(client, python, release, config=None, write=False):
         "preview": mcp_config.snippet(client, server),
         "config_path": config,
         "config_location": config or mcp_config.LOCATIONS[client],
-        "release_known": bool(release),
+        "target": str(target) if target else None,
         "note": (
             "Instalator dopisze ten wpis po instalacji (--mcp-write). "
             if write
-            else "Podgląd, nic nie zapisano. Zapis: --mcp-write albo "
-            "lexscope mcp-config --write. "
+            else "Podgląd, nic nie zapisano. Zapis po osobnej zgodzie: lexscope.py "
+            "mcp-config KLIENT --target DANE --write. "
         )
-        + (
-            ""
-            if release
-            else "Ścieżka wydania będzie znana po instalacji (wynik execution.mcp)."
-        ),
+        + "Wpis wskazuje katalog instalacji, więc działa także po aktualizacji. "
+        "Aplikacja klienta wczyta go po ponownym uruchomieniu.",
     }
 
 
@@ -1693,7 +1949,43 @@ def doctor_issues(env, inst):
     return problems, warnings, info
 
 
+# B06: a concrete next step for every failure, by error code, else by exit name
+HINTS = {
+    "download_consent": "Pokaż plan użytkownikowi. Po zgodzie powtórz polecenie z "
+    "--release-download.",
+    "download_interrupted": "Powtórz to samo polecenie: pobieranie wznowi się od "
+    "miejsca przerwania.",
+    "network_unavailable": "Brak połączenia z GitHub. Sprawdź internet (lub proxy) i "
+    "powtórz to samo polecenie.",
+    "release_not_found": "Sprawdź tag wydania w instrukcji (np. v0.1.0-beta.2).",
+    "release_http_error": "Serwer GitHub odpowiedział błędem. Odczekaj chwilę i powtórz "
+    "to samo polecenie.",
+    "disk_insufficient": "Zwolnij miejsce na dysku (plan podaje ile) i powtórz to samo "
+    "polecenie.",
+    "release_file_missing": "W katalogu wydania brakuje pliku. Pobierz wydanie "
+    "ponownie (--release-tag ... --release-download).",
+    "usage": "Popraw opcję wskazaną w error.parameter i powtórz.",
+    "cancelled": "Nic nie zmieniono. Uruchom ponownie, gdy użytkownik zechce.",
+}
+EXIT_HINTS = {
+    "error": "Powtórz to samo polecenie. Jeśli błąd wraca, pokaż użytkownikowi "
+    "error.message i uruchom lexscope.py doctor --json.",
+    "blocked": "Nic nie zmieniono. Pokaż użytkownikowi powód (problems lub error) i "
+    "wskazówkę z planu.",
+    "partial": "Podstawowe wyszukiwanie działa. Pokaż ostrzeżenia; brakujące elementy "
+    "można doinstalować później tym samym poleceniem.",
+    "integrity": "Zatrzymaj się. Plik nie przeszedł kontroli podpisu lub SHA-256 i "
+    "niczego z niego nie aktywowano. Zgłoś to użytkownikowi, nie obchodź kontroli.",
+    "interrupted": "Powtórz to samo polecenie, aby wznowić.",
+}
+
+
 def envelope(command, exit_name, **body):
+    err = body.get("error")
+    if isinstance(err, dict) and not err.get("hint"):
+        hint = HINTS.get(err.get("code")) or EXIT_HINTS.get(exit_name)
+        if hint:
+            body["error"] = {**err, "hint": hint}
     return {
         "schema": SCHEMA,
         "command": command,
@@ -1739,7 +2031,15 @@ def run_setup(env, inst, choices, catalogue):
 # CLI ---------------------------------------------------------------------------------------
 
 PROFILES = ("basic", "extended", "research", "manual")
-COMPONENT_IDS = ("acts", "findings", "history", "model", "vectors", "judgments")
+COMPONENT_IDS = (
+    "acts",
+    "lookup",
+    "findings",
+    "history",
+    "model",
+    "vectors",
+    "judgments",
+)
 JUDGMENT_SOURCES = ("saos", "juddges-pl-nsa", "common-courts", "kio")
 PACKAGE_SUFFIXES = (".tar", ".tar.gz", ".tgz", ".tar.xz")
 _JSON_PARSERS = []  # parsers whose usage errors become one JSON object with --json
@@ -1843,6 +2143,24 @@ def options(sub):
         help="consent: download the packages of --release-tag (sizes in the plan)",
     )
     p.add_argument("--offline", action="store_true", help="no network at all")
+    p.add_argument(
+        "--text-index",
+        choices=TEXT_INDEX,
+        help="local (default): build lookup.sqlite here, no download; prebuilt: use the "
+        "signed lookup package of the release when it has one (B03)",
+    )
+    p.add_argument(
+        "--semantic",
+        choices=SEMANTIC,
+        help="semantic search of this installation: none or small (Qwen3 index, local "
+        "Ollama); stored in the installation, also on an existing install (B05)",
+    )
+    p.add_argument(
+        "--ollama-pull",
+        action="store_true",
+        help="consent: pull the missing Qwen model into the local Ollama from its "
+        "provider; the digest must match the index",
+    )
     p.add_argument(
         "--model-download",
         action="store_true",
@@ -2059,8 +2377,25 @@ def choices_from_args(a, target, packages=()):
         require_embeddings=bool(getattr(a, "require_embeddings", False)),
         release_tag=getattr(a, "release_tag", None),
         release_download=bool(getattr(a, "release_download", False)),
+        text_index=getattr(a, "text_index", None) or "local",
+        semantic=_semantic_choice(a, target),
+        semantic_from="--semantic"
+        if getattr(a, "semantic", None)
+        else ("config" if _semantic_choice(a, target) != "none" else None),
+        ollama_pull=bool(getattr(a, "ollama_pull", False)),
         defaults=defaults,
     )
+
+
+def _semantic_choice(a, target):
+    """--semantic, else the choice stored in the installation (B05: kept on updates)."""
+    from tools import semantic
+
+    given = getattr(a, "semantic", None)
+    if given:
+        return given
+    stored = semantic.configured(target)
+    return stored if stored in SEMANTIC else "none"
 
 
 def _abs(path):
@@ -2223,7 +2558,8 @@ def render(r):
     if "error" in r:
         e = r["error"]
         param = f" [{e['parameter']}]" if e.get("parameter") else ""
-        return f"błąd{param}: {e['message']}"
+        hint = f"\nCo dalej: {e['hint']}" if e.get("hint") else ""
+        return f"błąd{param}: {e['message']}{hint}"
     env, inst = r.get("environment"), r.get("installation")
     if env:
         o, py, sq = env["os"], env["python"], env["sqlite"]

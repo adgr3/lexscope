@@ -14,6 +14,9 @@ audit = [
     "pyarrow>=18",
     "tokenizers>=0.21",
 ]
+qwen = [
+    "numpy>=2,<3",
+]
 semantic = [
     "morfeusz2==1.99.16",
     "numpy>=2,<3",

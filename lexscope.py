@@ -153,10 +153,18 @@ def serve(
     server.run(transport="stdio")
 
 
-def main():
+def build_parser():
+    """The whole command line; also read by the release test of agents/install.md."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", type=Path, default=DEFAULT)
     parser.add_argument("--release", type=Path)
+    parser.add_argument(
+        "--target",
+        dest="install_target",
+        type=Path,
+        help="data directory of lexscope setup: read its active release at start "
+        "(releases/ACTIVE), so the same command keeps working after an update (B06)",
+    )
     parser.add_argument("--qwen-index", type=Path)
     parser.add_argument("--model", type=Path)
     parser.add_argument(
@@ -345,11 +353,34 @@ def main():
     from tools import setup_plan  # N04/N05: doctor, status, setup (SETUP.md)
 
     setup_plan.options(sub)
-    setup_plan.json_errors(parser)  # with --json, usage errors are one JSON object
     from tools import packages  # N06: signed packages (PACKAGES.md)
 
     packages.options(sub.add_parser("package", help="build, verify, install packages"))
+    from tools import lifecycle  # B06: selftest, clients, uninstall (INSTALL.md)
+
+    lifecycle.options(sub)
+    return parser
+
+
+def main():
+    from tools import (
+        judgment_sources,
+        lifecycle,
+        mcp_config,
+        packages,
+        pipeline,
+        setup_plan,
+        sync,
+        user_judgments,
+    )
+
+    parser = build_parser()
+    setup_plan.json_errors(parser)  # with --json, usage errors are one JSON object
     a = parser.parse_args(user_judgments.rewrite_alias(sys.argv[1:]))
+    if a.install_target is not None and getattr(a, "target", None) is None:
+        a.target = a.install_target  # setup, doctor, status, mcp-config, selftest
+    if a.cmd in lifecycle.COMMANDS:
+        raise SystemExit(lifecycle.main(a))
     if a.cmd in setup_plan.COMMANDS:
         raise SystemExit(setup_plan.main(a))
     if a.cmd == "package":
@@ -378,6 +409,21 @@ def main():
     release_cmds += ("acts", "outline", "compare", "limits", "timeline", "graph")
     release_cmds += ("notice", "notices", "history", "act-history", "releases")
     release_cmds += ("explore", "eli-source")
+    if (
+        a.install_target is not None
+        and not a.release
+        and (a.cmd in release_cmds or a.cmd == "mcp")
+    ):
+        # B06: an MCP entry names the installation, not a release folder; the active
+        # release is read here, at every start, so an update needs no new entry
+        marker = a.install_target.expanduser().absolute() / "releases" / "ACTIVE"
+        a.release = pipeline.active(marker)
+        if a.release is None:
+            parser.exit(
+                1,
+                f"error: no active release in {marker.parent.parent}: install it with "
+                f"lexscope.py setup --target ... (INSTALL.md)\n",
+            )
     if not a.release and a.cmd in release_cmds:
         a.release = pipeline.active()  # data/releases/ACTIVE (SYNC.md), if present
     if a.release:
@@ -399,9 +445,20 @@ def main():
             else:
                 app = Explorer(a.release, a.model)
                 if a.qwen_index:
-                    from tools.qwen import QwenIndex
+                    if a.qwen_index.is_dir():  # lexscope-qwen-blocks-1 (B02)
+                        from tools.qwen_blocks import BlockIndex as QwenIndex
+                    else:
+                        from tools.qwen import QwenIndex
 
                     app.finder.vectors = QwenIndex(a.release, a.qwen_index)
+                elif a.cmd in ("find", "mcp", "web"):
+                    # B05: the semantic choice stored in the installation (setup
+                    # --semantic); files only, no model call before the first query
+                    from tools import semantic
+
+                    status = semantic.attach(app, a.release)
+                    if status and status["problem"]:
+                        print("semantic: " + status["problem"], file=sys.stderr)
         except (ValueError, OSError) as err:
             parser.exit(1, f"error: {err}\n")
         if a.cmd in release_cmds and a.cmd != "web":

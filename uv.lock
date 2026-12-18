@@ -449,6 +449,10 @@ audit = [
     { name = "pyarrow" },
     { name = "tokenizers" },
 ]
+qwen = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
 semantic = [
     { name = "morfeusz2" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -467,13 +471,14 @@ requires-dist = [
     { name = "cryptography", specifier = ">=42" },
     { name = "mcp", specifier = ">=1.12,<2" },
     { name = "morfeusz2", marker = "extra == 'semantic'", specifier = "==1.99.16" },
+    { name = "numpy", marker = "extra == 'qwen'", specifier = ">=2,<3" },
     { name = "numpy", marker = "extra == 'semantic'", specifier = ">=2,<3" },
     { name = "onnxruntime", marker = "extra == 'semantic'", specifier = ">=1.20" },
     { name = "pyarrow", marker = "extra == 'audit'", specifier = ">=18" },
     { name = "tokenizers", marker = "extra == 'audit'", specifier = ">=0.21" },
     { name = "tokenizers", marker = "extra == 'semantic'", specifier = ">=0.21" },
 ]
-provides-extras = ["audit", "semantic"]
+provides-extras = ["audit", "qwen", "semantic"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "ruff", specifier = ">=0.9" }]

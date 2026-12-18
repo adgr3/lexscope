@@ -1,203 +1,147 @@
-# Instalacja LexScope 0.1.0-beta.1
+# Instalacja LexScope 0.1.0-beta.2
 
-LexScope to lokalna wyszukiwarka polskiego prawa: wiersz poleceń (CLI) i serwer MCP tylko do odczytu dla asystentów AI. Działa na CPU, bez kluczy API. Po instalacji wyszukiwanie działa offline.
+Najprościej: wklej jedno zdanie do asystenta AI, który ma dostęp do plików i terminala na Twoim komputerze (Codex, Claude Code, Antigravity). Asystent wykona kroki z [agents/install.md](agents/install.md) i zapyta Cię o zgodę dwa razy: na instalację i na zmianę ustawień aplikacji.
 
 <!-- project:install -->
-**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydania danych i archiwa ZIP:
-https://github.com/mateuszkardas/lexscope/releases. Klon Git: `git clone https://github.com/mateuszkardas/lexscope.git lexscope`.
+**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydanie testowe 0.1.0-beta.2:
+https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.2.
 
-Prompt do wklejenia w lokalnej sesji Codexa (albo innego asystenta z dostępem do terminala):
+Otwórz pusty folder na komputerze w ChatGPT Desktop (Codex), Claude Desktop (Code) lub Google Antigravity i wklej do rozmowy:
 
 ```text
-Zainstaluj LexScope z https://github.com/mateuszkardas/lexscope według pliku agents/install.md z tego
-repozytorium. Najpierw pokaż plan (pobrania, miejsce na dysku, zmiany w plikach) i poczekaj
-na moją zgodę. Nie uruchamiaj skryptów z sieci przez potok do powłoki. Konfigurację MCP
-najpierw pokaż, zapisz ją dopiero po mojej zgodzie i nie usuwaj innych serwerów. Na koniec
-sprawdź instalację pytaniem „Co mówi art. 1 Konstytucji?”.
+Zainstaluj mi LexScope według https://mkardas.com/prawo.md i sprawdź, czy mogę pytać o przepisy.
 ```
+
+Pod tym adresem jest ta sama instrukcja co https://github.com/mateuszkardas/lexscope/blob/v0.1.0-beta.2/agents/install.md.
 <!-- /project:install -->
 
-Instrukcja dla agenta: [agents/install.md](agents/install.md). Klienci MCP: [agents/clients.md](agents/clients.md). Samouczek: [TUTORIAL.md](TUTORIAL.md).
+Ten plik opisuje te same kroki dla osoby, która woli wpisać polecenia sama. Gotowe polecenia PowerShell (5.1 i 7) i POSIX, ze zmiennymi do wklejenia, są w aneksie wykonawczym [agents/install.md](agents/install.md#aneks-wykonawczy-dla-agenta).
 
 ## Zanim zaczniesz
 
 | | |
 |---|---|
-| System | Linux (sprawdzony w becie). Windows 10/11 i macOS: polecenia opisane, testy w toku |
+| System | Linux x86_64 (sprawdzony w becie). Windows 10/11 (x64, arm64) i macOS: polecenia opisane, testy w toku |
 | Uprawnienia | zwykły użytkownik, bez administratora i sudo |
-| Narzędzia | [uv](https://docs.astral.sh/uv/) (zalecane), opcjonalnie Git |
-| Python | 3.11 lub nowszy (`requires-python` w pyproject.toml), z SQLite FTS5. uv pobierze go sam |
-| Miejsce | ok. 2 GB na instalację podstawową (akty ok. 1,6 GB po instalacji) |
-| Sieć | tylko do instalacji i aktualizacji; pobranie aktów ok. 191 MB, znalezisk ok. 0,5 MB |
+| Narzędzia | żadne. Bootstrap z ZIP-a pobiera przypięte uv 0.13.7 i, jeśli trzeba, prywatnego Pythona 3.12 |
+| Miejsce | ok. 2 GB na instalację podstawową (dane 1,63 GB, kod ze środowiskiem ok. 100 MB) |
+| Sieć | tylko do instalacji i aktualizacji: ok. 250 MB (kod 1,4 MB, narzędzia ok. 60 MB, akty ok. 188 MB, znaleziska ok. 0,5 MB) |
 | Koszt | bezpłatnie, bez kont i płatnych API |
 
-Rozmiary opcjonalnych dodatków są w sekcji [Opcjonalne dodatki](#opcjonalne-dodatki).
+**Co wychodzi z komputera.** LexScope nie wysyła zapytań i nie otwiera portu. Instalacja pobiera kod i paczki danych z GitHub, uv z GitHub, Pythona i pakiety przez uv (PyPI, python-build-standalone). Asystent AI wysyła treść rozmowy i wyniki narzędzi (fragmenty przepisów, znaleziska) do swojego dostawcy modelu.
 
-**Co wychodzi z komputera.** LexScope nie wysyła zapytań i nie otwiera portu. Instalacja pobiera uv, Pythona, pakiety z PyPI, kod i paczki danych z GitHub. Asystent AI wysyła treść rozmowy i wyniki narzędzi (fragmenty przepisów, znaleziska) do swojego dostawcy modelu.
+## Gdzie trafia instalacja
 
-W poleceniach `P` oznacza interpreter projektu: `.venv/bin/python` na Linuksie i macOS, `.venv\Scripts\python.exe` w Windows. Wszystkie polecenia uruchamiasz w katalogu `lexscope`.
+| System | Katalog LexScope `L` |
+|---|---|
+| Windows | `%LOCALAPPDATA%\LexScope` |
+| macOS | `~/Library/Application Support/LexScope` |
+| Linux | `$XDG_DATA_HOME/lexscope`, domyślnie `~/.local/share/lexscope` |
 
-## 1. uv i Python
+Kod wydania to `L/lexscope-0.1.0-beta.2` (rozpakowany ZIP, w nim `.venv` i `data/bootstrap` z uv i Pythonem). Dane, czyli target instalacji, to `L/data`. Ścieżki ze spacjami i polskimi literami są obsługiwane. Poniżej `C` to katalog kodu, `D` to target, a `P` to `C/.venv/bin/python` (Windows: `C\.venv\Scripts\python.exe`).
 
-Sprawdź, co już masz:
+## 1. Kod wydania
 
-```sh
-uv --version
-python3 --version        # Windows: py -3 --version albo python --version
-```
+Pobierz ze strony wydania `v0.1.0-beta.2` plik `lexscope-0.1.0-beta.2-source.zip` i `lexscope-0.1.0-beta.2-source.zip.sha256`. Porównaj sumę przed rozpakowaniem: `sha256sum -c` (Linux), `shasum -a 256 -c` (macOS), `Get-FileHash` (Windows). Rozpakuj do `L`. Powstanie `L/lexscope-0.1.0-beta.2`. ZIP tagu z GitHuba (*Source code (zip)*) ma ten sam folder główny i tę samą zawartość, ale inne bajty. Jego zgodność sprawdza krok 2.
 
-Jeśli nie ma uv, zainstaluj go z menedżera pakietów: `winget install --id astral-sh.uv -e` (Windows), `brew install uv` (macOS), pakiet dystrybucji albo `pipx install uv` (Linux). Możesz też pobrać archiwum i plik `.sha256` ze [strony wydań uv](https://github.com/astral-sh/uv/releases), sprawdzić sumę i rozpakować. Nie uruchamiaj `curl … | sh` ani `irm … | iex`, bo to wykonuje skrypt z sieci bez sprawdzenia.
+Git też działa: `git clone` i `git checkout v0.1.0-beta.2`, w dowolnym katalogu.
 
-uv sam pobiera zgodnego Pythona, jeśli go brak. Bez uv (wariant niesprawdzony, wersje zależności nie są przypięte):
-
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install "mcp>=1.12,<2" "cryptography>=42"
-```
-
-## 2. Kod: Git albo ZIP
-
-Git: wykonaj polecenie `git clone` z ramki na początku tego pliku, potem:
+## 2. Środowisko (bootstrap)
 
 ```sh
-cd lexscope
-git checkout v0.1.0-beta.1
+sh "$C/bootstrap/lexscope-bootstrap.sh" --check --target "$D"     # plan, nic nie zmienia
+sh "$C/bootstrap/lexscope-bootstrap.sh" --target "$D"
 ```
-
-ZIP: na stronie wydań wybierz `v0.1.0-beta.1` i pobierz **Source code (zip)**. Rozpakuj i zmień nazwę katalogu `lexscope-0.1.0-beta.1` na `lexscope`.
 
 ```powershell
-# Windows PowerShell, w katalogu z pobranym plikiem
-Expand-Archive lexscope-0.1.0-beta.1.zip -DestinationPath $HOME
-Rename-Item $HOME\lexscope-0.1.0-beta.1 lexscope
-cd $HOME\lexscope
+powershell -NoProfile -ExecutionPolicy Bypass -File "$C\bootstrap\lexscope-bootstrap.ps1" -Check -Target $D
+powershell -NoProfile -ExecutionPolicy Bypass -File "$C\bootstrap\lexscope-bootstrap.ps1" -Target $D
 ```
 
-Kod w ZIP nie ma własnego podpisu. Paczki danych są sprawdzane podpisem i sumami niezależnie od tego, skąd masz kod.
+Bootstrap tworzy wyłącznie `C/.venv` i `C/data/bootstrap`. Nie zmienia PATH, profili, rejestru ani ExecutionPolicy (Bypass dotyczy tylko tego procesu). Na stdout wypisuje jeden obiekt JSON (`lexscope-bootstrap-1`), etapy idą na stderr. Opcje opisuje nagłówek każdego skryptu w katalogu `bootstrap/`.
 
-## 3. Zależności
-
-```sh
-uv sync --locked
-$P lexscope.py doctor
-```
-
-`doctor` sprawdza system, Pythona, SQLite z FTS5, pakiety, uv, miejsce i zapis. Kod 0 oznacza, że można instalować. Kod 3 wypisuje problemy ze wskazówkami.
-
-## 4. Dane
-
-Dane trafiają do katalogu `data` w katalogu LexScope (`--target data`). Wtedy CLI i `mcp-config` znajdą wydanie bez dodatkowych opcji. Profil `basic` instaluje akty i znaleziska.
+Sprawdzenie podpisu kodu: `$P "$C/lexscope.py" package source-verify --release-tag v0.1.0-beta.2 --zip PLIK_ZIP --dev --dev-trust-key KLUCZ_TESTOWY`. Polecenie porównuje ZIP i rozpakowany kod z podpisanym manifestem wydania.
 
 ### Podpis wydania
 
-Wydanie danych to manifest `lexscope-release.json`, podpis `lexscope-release.sig` i paczki. Instalator najpierw sprawdza podpis Ed25519 manifestu, potem SHA-256 każdej paczki i jej podpis, a dopiero potem aktywuje dane. Podmieniona lub uszkodzona paczka jest odrzucana (kod 5), poprzednie dane zostają.
+Beta 0.1.0-beta.2 jest podpisana **kluczem testowym** (`signing: dev`, key id `bfca09b0f9c4200c`). Instalator wypisze ostrzeżenie `release_dev_signed`. Dopóki właściciel nie opublikuje klucza produkcyjnego, instalacja wymaga `--dev --dev-trust-key` z testowym kluczem publicznym `18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5`. Porównaj go z opisem wydania. Klucz i kod pochodzą z tego samego kanału, więc podpis chroni przed uszkodzeniem i podmianą pliku, ale nie jest niezależnym potwierdzeniem pochodzenia.
 
-Beta 0.1.0-beta.1 jest podpisana **kluczem testowym** (`signing: dev`). Instalator wypisze ostrzeżenie `release_dev_signed`. Dopóki właściciel nie opublikuje klucza produkcyjnego, instalacja wymaga `--dev --dev-trust-key KLUCZ`, gdzie `KLUCZ` to testowy klucz publiczny (64 znaki hex) z opisu wydania na GitHub. Bez niego wydanie zostanie odrzucone, bo kontrola nie jest osłabiana.
+## 3. Dane
 
-### Kreator (interaktywnie)
+Z terminala, interaktywnie: `$P "$C/lexscope.py" setup --target "$D" --profile basic --release-tag v0.1.0-beta.2 --release-download --dev --dev-trust-key KLUCZ_TESTOWY`. Gdy podasz `--target` i `--profile`, kreator pokazuje plan i zadaje jedno pytanie. Jeśli dodasz `--mcp codex`, zapyta osobno o zapis ustawień aplikacji.
 
-```sh
-$P lexscope.py setup --release-tag v0.1.0-beta.1 --dev --dev-trust-key KLUCZ
-```
+Bez pytań (agent, skrypt): najpierw plan z `--dry-run --non-interactive --json`, potem to samo polecenie z `--release-download` zamiast `--dry-run`. Na stdout trafia jeden obiekt JSON. Na stderr trafiają etapy („Etap 1/3: instaluję przepisy”, „Przygotowuję wyszukiwanie tekstowe”), pobrane MB i sygnał życia co 15 s. Przy błędzie dostajesz konkretną wskazówkę (`error.hint`, w trybie tekstowym „Co dalej:”).
 
-Kreator pyta po polsku o katalog, profil, embeddingi, klienta MCP i tryb offline. Potem pokazuje plan z rozmiarami i licencjami oraz równoważne polecenie bez pytań. Pobiera paczki dopiero po odpowiedzi `t` na `Wykonać ten plan? [t/N]`.
+Przerwanie (Ctrl+C, kod 6): powtórz to samo polecenie, a instalacja wznowi się od miejsca przerwania. Pliki wydania już na dysku: `--package-dir KATALOG --offline` zamiast `--release-tag` i `--release-download`.
 
-### Bez pytań (agent, skrypt, brak terminala)
+## 4. Sprawdzenie
 
 ```sh
-# plan: pobiera tylko manifest i podpis (kilka KB), niczego nie zapisuje
-$P lexscope.py setup --dry-run --target data --profile basic --release-tag v0.1.0-beta.1 \
-  --dev --dev-trust-key KLUCZ --non-interactive
-# instalacja: --release-download to zgoda na pobranie paczek
-$P lexscope.py setup --target data --profile basic --release-tag v0.1.0-beta.1 \
-  --release-download --dev --dev-trust-key KLUCZ --non-interactive
+"$P" "$C/lexscope.py" selftest --target "$D"
+"$P" "$C/lexscope.py" --target "$D" find "art. 52 kp"
 ```
 
-Bez terminala (np. stdin z `/dev/null`) setup nigdy nie pyta. Brak wymaganej opcji kończy się kodem 2 z nazwą opcji. Z `--json` na stdout trafia jeden obiekt JSON, a postęp na stderr. Przerwanie (Ctrl+C, kod 6) wznawia to samo polecenie.
+`selftest` sprawdza CLI (art. 1 Konstytucji przez identyfikator, „czas pracy”, znaleziska) i prawdziwą sesję MCP przez stdio (`list_tools`, `find_units`, `get_unit`). To potwierdza, że **CLI działa i serwer odpowiada z terminala**. Czy narzędzie jest **widoczne w aplikacji**, potwierdzi dopiero pytanie w nowej rozmowie po jej ponownym uruchomieniu.
 
-### Z lokalnego katalogu (bez sieci)
-
-Pobierz z GitHub Releases wszystkie pliki wydania (manifest, podpis, paczki) do jednego katalogu, np. `~/Pobrane/lexscope-0.1.0-beta.1`:
+## 5. MCP w kliencie AI
 
 ```sh
-$P lexscope.py setup --target data --profile basic --package-dir ~/Pobrane/lexscope-0.1.0-beta.1 \
-  --offline --dev --dev-trust-key KLUCZ --non-interactive
+"$P" "$C/lexscope.py" clients --target "$D"                           # wykryci klienci i ich wpisy
+"$P" "$C/lexscope.py" mcp-config codex --target "$D"                  # podgląd, nic nie zapisuje
+"$P" "$C/lexscope.py" mcp-config codex --target "$D" --write --check  # scalenie, kopia, test
 ```
 
-Indeks wyszukiwania powstaje lokalnie. Trwa to ok. 40 s (zmierzone na szybkim dysku NVMe), dane zajmują ok. 1,6 GB.
+Wpis uruchamia `P C/lexscope.py --target D mcp`. Serwer czyta aktywne wydanie z `D/releases/ACTIVE` przy każdym starcie, więc aktualizacja danych nie wymaga zmiany wpisu. `--write` dopisuje LexScope obok innych serwerów i robi kopię zapasową. Istniejący wpis LexScope zastępuje, zamiast go dublować. Nie nadpisuje obcego serwera o nazwie `lexscope` (kod 3, `name_taken`). Zamiast `codex`: `claude-desktop`, `antigravity`, `claude` (Claude Code), `generic`. Lokalizacje plików: [agents/clients.md](agents/clients.md). Po zapisie uruchom aplikację ponownie.
 
-## 5. Sprawdzenie i pierwsze pytanie
+## Aktualizacja z beta.1
+
+Instalacja beta.1 to kod w `~/lexscope` i dane w `~/lexscope/data`. Aktualizacja zachowuje ten target. Rozpakuj kod beta.2 do `L` (krok 1), uruchom bootstrap z `--target ~/lexscope/data` (krok 2), potem `setup --target ~/lexscope/data --profile basic --release-tag v0.1.0-beta.2 --release-download --dev --dev-trust-key KLUCZ_TESTOWY`. Przepisy i znaleziska są w obu wersjach te same, więc plan pokaże `keep` i nic nie zostanie pobrane. Na końcu uruchom `mcp-config KLIENT --target ~/lexscope/data --write --check`. Stary wpis beta.1 z `--release` zostanie zamieniony na wpis z `--target`, bez duplikatu. `clients` oznacza taki stary wpis jako `fixed_release`.
+
+Kolejne wydania danych: to samo `setup` z nowym tagiem. Nowe wydanie powstaje obok poprzedniego i przełącza się atomowo. Powrót: `package rollback --target "$D"`. Nowa wersja kodu to nowy katalog `L/lexscope-WERSJA`: bootstrap i ponowne `mcp-config --write`.
+
+## Naprawa
 
 ```sh
-$P lexscope.py setup --verify --target data     # SHA-256 każdego pliku, kod 0 = ok
-$P lexscope.py find "art. 1 Konstytucji"
-$P lexscope.py find "art. 52 kp"
-$P lexscope.py unit DU/1974/141:art-52
+"$P" "$C/lexscope.py" doctor --target "$D"
+"$P" "$C/lexscope.py" setup --verify --target "$D"
+"$P" "$C/lexscope.py" setup --repair --target "$D" --release-tag v0.1.0-beta.2 --release-download --dev --dev-trust-key KLUCZ_TESTOWY
 ```
 
-`find` rozpoznaje adres przepisu (`"mode": "address"`) i zwraca jednostkę z `unit_id`, podglądem tekstu i linkiem do eli.gov.pl. `unit` zwraca pełny tekst, plik źródłowy, stronę i flagi. Szukanie słowami: `find "rozwiązanie umowy bez wypowiedzenia"`. Akty historyczne: `find … --history`.
+`--verify` sprawdza SHA-256 każdego pliku i niczego nie zmienia. `--repair` pobiera tylko uszkodzone części.
 
-Pierwsze pytanie do asystenta po podłączeniu MCP: „Co mówi art. 1 Konstytucji?” albo „Pokaż art. 52 Kodeksu pracy”.
-
-## 6. MCP w kliencie AI
+## Odinstalowanie
 
 ```sh
-$P lexscope.py mcp-config codex                 # podgląd, nic nie zapisuje
-$P lexscope.py mcp-config codex --write --check # zapis obok innych serwerów, kopia, test
+"$P" "$C/lexscope.py" uninstall --target "$D" --dry-run    # plan, nic nie usuwa
+"$P" "$C/lexscope.py" uninstall --target "$D" --yes
 ```
 
-Zamiast `codex`: `claude-desktop`, `antigravity`, `claude` (Claude Code), `generic`. Lokalizacje plików, gotowe wpisy dla Windows i macOS oraz ręczne dopisywanie: [agents/clients.md](agents/clients.md). Po zapisie uruchom klienta ponownie. Ten sam wpis może dopisać setup: `--mcp codex --mcp-write`.
+Usuwa wyłącznie pliki LexScope: wydania, paczki, pobrane pliki, indeks semantyczny, ustawienia instalacji i wpisy MCP wskazujące tę instalację (z kopią konfiguracji). Nieznanych plików nie rusza. Kod z `.venv` i `data/bootstrap` usuwa podane na końcu polecenie końcowe (`rm -rf --` albo `Remove-Item -LiteralPath`), bo działający Python nie usunie sam siebie. Jeśli katalog `L` zawiera tylko pliki LexScope, polecenie usuwa cały `L`, a przy aktualizacji z beta.1 także stary kod `~/lexscope`. Checkoutu Git nie usuwa. Model w Ollama zostaje. Usuwa się go osobno: `ollama rm qwen3-embedding:0.6b`.
 
 ## Opcjonalne dodatki
 
 | Dodatek | Jak | Pobranie | Na dysku |
 |---|---|---:|---:|
+| Wyszukiwanie po znaczeniu, indeks Qwen small | `--semantic small`, niżej | ok. 1,43 GB indeksu, model ok. 640 MB w Ollama | ok. 1,4 GB, szczyt ok. 2,5 GB |
 | Historia: obwieszczenia o tekście jednolitym, odesłania między przepisami | `--profile extended` | w planie `--dry-run` | w planie |
-| Model `sdadas/mmlw-e5-small`, wyszukiwanie semantyczne | niżej | ok. 488 MB | ok. 958 MB |
+| Model `sdadas/mmlw-e5-small` (starsza ścieżka semantyczna) | [MODEL.md](MODEL.md) | ok. 488 MB | ok. 958 MB |
 | JuDDGES `pl-nsa`, orzeczenia NSA (eksperymentalne) | niżej | ok. 31 GB | baza ok. 94 GB (szacunek, niezmierzony) |
 
-**Model.** LexScope go nie rozpowszechnia. Instalator pobiera go z Hugging Face w przypiętej rewizji, sprawdza SHA-256 i lokalnie eksportuje do ONNX. Eksport wymaga osobnego interpretera z torch, transformers i onnx (`--model-python`, [MODEL.md](MODEL.md)). Wyszukiwanie semantyczne potrzebuje też paczki wektorów w wydaniu.
+**Qwen small.** Wektory korpusu są gotowe w wydaniu (4 podpisane części, wznawiane). Na Twoim komputerze Ollama liczy tylko wektor pytania, przez adres 127.0.0.1. Ollamę instalujesz z oficjalnego instalatora ollama.com. Model `qwen3-embedding:0.6b` musi mieć digest `ac6da0dfba84`. Środowisko potrzebuje numpy, więc bootstrap uruchom z `--semantic` (PowerShell `-Semantic`). Potem:
 
 ```sh
-uv sync --locked --extra semantic
-$P lexscope.py setup --dry-run --target data --profile extended --embeddings on --model-download \
-  --release-tag v0.1.0-beta.1 --dev --dev-trust-key KLUCZ --non-interactive
+"$P" "$C/lexscope.py" setup --target "$D" --semantic small --release-tag v0.1.0-beta.2 --release-download --ollama-pull --dev --dev-trust-key KLUCZ_TESTOWY
 ```
 
-Bez modelu wszystko działa tekstowo (FTS5). `setup` kończy się wtedy kodem 0 z ostrzeżeniem `model_not_installed`.
+`--ollama-pull` to zgoda na pobranie modelu do Ollamy. Bez tej flagi plan pokazuje brakujący model. Wybór zapisuje się w instalacji i działa w `find`, MCP i `web`. Wyłączenie: `--semantic none`. Szczegóły: [MODEL.md](MODEL.md#qwen3-embedding).
 
-**JuDDGES.** Orzeczenia nie są częścią wydania i nigdy ich nie publikujemy. Moduł pobiera zbiór `JuDDGES/pl-nsa` bezpośrednio z Hugging Face na Twój komputer, w przypiętej rewizji, po jawnej zgodzie na warunki zbioru. Ścieżka jest eksperymentalna: sprawdzono ją tylko na danych syntetycznych. Setup nigdy jej nie uruchamia.
-
-```sh
-$P lexscope.py sync judgments --source juddges-pl-nsa --target ORZECZENIA --download --dry-run
-```
-
-Warunki, wznawianie i indeksowanie: [JUDGMENTS.md](JUDGMENTS.md).
-
-## Aktualizacja, wycofanie, naprawa
-
-```sh
-git pull --ff-only && uv sync --locked                      # kod (Git)
-$P lexscope.py setup --target data --profile basic --release-tag NOWY_TAG \
-  --release-download --dev --dev-trust-key KLUCZ --non-interactive   # dane
-$P lexscope.py mcp-config codex --write                     # wpis MCP wskazuje nowe wydanie
-$P lexscope.py package rollback --target data               # powrót do poprzedniego wydania
-$P lexscope.py setup --repair --target data --package-dir data/downloads/releases/TAG
-```
-
-Aktualizacja tworzy nowe wydanie obok poprzedniego i przełącza je atomowo. Paczka starsza niż aktywna jest odrzucana. `package rollback --to NAZWA` wraca do konkretnego wydania (nazwę podaje `execution.active_release_before` w raporcie setup). Pobrane pliki wydania zostają w `data/downloads/releases/<tag>/` i służą do naprawy bez sieci.
-
-Kod z ZIP: rozpakuj nową wersję do nowego katalogu, przenieś do niego katalog `data`, wykonaj `uv sync --locked` i ponownie `mcp-config KLIENT --write`, bo zmieniły się ścieżki.
-
-Usunięcie: usuń wpis `lexscope` z konfiguracji klienta MCP i katalog `lexscope` (razem z `data`).
+**JuDDGES.** Orzeczenia nie są częścią wydania i nigdy ich nie publikujemy. Moduł pobiera zbiór `JuDDGES/pl-nsa` bezpośrednio z Hugging Face, w przypiętej rewizji, po jawnej zgodzie na warunki zbioru. Ścieżka jest eksperymentalna. Setup nigdy jej nie uruchamia: `$P "$C/lexscope.py" sync judgments --source juddges-pl-nsa --target ORZECZENIA --download --dry-run`. Warunki: [JUDGMENTS.md](JUDGMENTS.md).
 
 ## Windows
 
-- Używaj PowerShell. Interpreter to `.venv\Scripts\python.exe`, np. `.venv\Scripts\python.exe lexscope.py doctor`.
-- Ukośnik `\` na końcu wiersza z przykładów zastąp odwrotnym apostrofem `` ` `` albo pisz polecenie w jednym wierszu.
-- Przed przekierowaniem wyniku do pliku lub potoku ustaw `$env:PYTHONUTF8 = "1"`, inaczej polskie znaki mogą dać `UnicodeEncodeError`.
-- W plikach JSON (Claude Desktop, Antigravity) każdy `\` w ścieżce piszesz podwójnie: `C:\\lexscope\\.venv\\Scripts\\python.exe`. `mcp-config` robi to sam.
-- Ścieżki z `~` zastąp `$HOME`, np. `--package-dir $HOME\Downloads\lexscope-0.1.0-beta.1`.
-- Jeśli klient trzyma plik konfiguracji otwarty, zapis może się nie udać. Zamknij klienta i powtórz.
+- Używaj PowerShell 5.1 albo 7. Przed poleceniami z `--json` ustaw `$env:PYTHONUTF8 = '1'` i `[Console]::OutputEncoding = [Text.Encoding]::UTF8`, inaczej polskie znaki w wyniku mogą się zepsuć.
+- Ścieżki podawaj w cudzysłowach albo przez zmienne (`$D`). PowerShell sam przekaże je z odpowiednim cytowaniem. Do usuwania i sprawdzania plików używaj `-LiteralPath`.
+- W plikach JSON (Claude Desktop, Antigravity) każdy `\` w ścieżce jest podwójny. `mcp-config` robi to sam.
+- Jeśli aplikacja AI trzyma otwarty `python.exe` albo plik konfiguracji, zapis lub odinstalowanie może się nie udać (`uninstall_locked`). Zamknij aplikację i powtórz.
 
 Kody zakończenia, JSON i szczegóły instalatora: [SETUP.md](SETUP.md). Format paczek i podpisów: [PACKAGES.md](PACKAGES.md).

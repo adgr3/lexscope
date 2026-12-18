@@ -2,29 +2,33 @@
 
 Serwer MCP LexScope działa lokalnie przez stdio i tylko czyta. Klient (Codex, Claude Desktop, Antigravity, Claude Code) uruchamia go jako proces na Twoim komputerze. Zwykły czat w przeglądarce nie ma do niego dostępu.
 
-Wpis w konfiguracji klienta zawiera trzy ścieżki bezwzględne: interpreter Pythona z `.venv`, plik `lexscope.py` i katalog aktywnego wydania (`--release`). Nie ma w nim zmiennych środowiskowych ani sekretów. Najprościej wygenerować go poleceniem `mcp-config`, które zna te ścieżki.
+Wpis w konfiguracji klienta zawiera trzy ścieżki bezwzględne: interpreter Pythona z `.venv`, plik `lexscope.py` i target instalacji (`--target`, katalog danych z `releases/ACTIVE`). Serwer rozwiązuje aktywne wydanie przy każdym starcie. Nie ma w nim zmiennych środowiskowych ani sekretów. Najprościej wygenerować go poleceniem `mcp-config`, które zna te ścieżki.
 
-W przykładach `P` oznacza interpreter projektu. Na Linuksie i macOS to `.venv/bin/python`, w Windows `.venv\Scripts\python.exe`. Polecenia uruchamiasz w katalogu LexScope po instalacji danych (`setup --target data`, [INSTALL.md](../INSTALL.md)).
+W przykładach `P` to prywatny Python instalacji (`C/.venv/bin/python`, w Windows `C\.venv\Scripts\python.exe`), `C` katalog kodu, a `D` target danych ([INSTALL.md](../INSTALL.md)).
 
 ## Szybko: podgląd, zapis, sprawdzenie
 
 ```sh
-$P lexscope.py mcp-config codex            # podgląd: wpis i plik, nic nie zapisuje
-$P lexscope.py mcp-config codex --write    # dopisuje wpis do domyślnego pliku klienta
-$P lexscope.py mcp-config codex --check    # uruchamia serwer jak klient i liczy narzędzia
+$P "$C/lexscope.py" clients --target "$D"                     # wykryci klienci, ich pliki i wpisy LexScope
+$P "$C/lexscope.py" mcp-config codex --target "$D"            # podgląd: wpis i plik, nic nie zapisuje
+$P "$C/lexscope.py" mcp-config codex --target "$D" --write    # dopisuje wpis do domyślnego pliku klienta
+$P "$C/lexscope.py" mcp-config codex --target "$D" --check    # uruchamia serwer jak klient i liczy narzędzia
 ```
 
 Zamiast `codex` podaj `claude-desktop`, `antigravity`, `claude` (Claude Code) albo `generic` (dowolny klient stdio, tylko z jawnym plikiem). Inny plik wskażesz przez `--write PLIK` albo `--config PLIK`. Z `--json` wynik to jeden obiekt JSON.
 
 `--write` nie nadpisuje innych serwerów ani ustawień:
 
-- zmienia wyłącznie wpis `lexscope` (w istniejącym wpisie tylko `command` i `args`, inne jego klucze zostają);
+- zmienia wyłącznie wpis LexScope (w istniejącym wpisie tylko `command` i `args`, inne jego klucze zostają); jeśli LexScope jest już wpisany pod inną nazwą, aktualizuje ten wpis zamiast dodawać drugi;
+- odmawia (kod 3, `name_taken`), gdy nazwa `lexscope` należy do innego serwera;
 - przed zmianą robi kopię `<plik>.lexscope-backup-<czas UTC>` w tym samym katalogu;
 - zapisuje do pliku tymczasowego i podmienia plik atomowo;
 - odmawia zapisu (kod 3, plik bez zmian), gdy plik nie jest poprawnym JSON lub TOML, np. JSON z komentarzami albo przecinkiem na końcu listy;
 - przy drugim uruchomieniu z tym samym wpisem nic nie zmienia (`unchanged`).
 
-Po zapisie uruchom klienta ponownie. Wpis wskazuje konkretny katalog wydania, więc po aktualizacji danych powtórz `mcp-config KLIENT --write`.
+Po zapisie uruchom klienta ponownie. Po aktualizacji danych wpis zostaje bez zmian. Po nowej wersji kodu (nowy katalog `lexscope-WERSJA`) zapisz go ponownie z nowego katalogu. Wpis z beta.1 z `--release` (`clients` pokazuje go jako `fixed_release`) `--write` zamienia na wpis z `--target`.
+
+Sprawdzenie z terminala (`selftest`, `--check`) potwierdza, że serwer odpowiada. Nie potwierdza, że aplikacja go widzi.
 
 Weryfikacja w kliencie: zapytaj „Co mówi art. 1 Konstytucji?”. Asystent powinien wywołać `find_units`, a potem `get_unit` i zacytować tekst z adresem `https://eli.gov.pl/eli/DU/1997/483/ogl`.
 
@@ -41,16 +45,16 @@ Wpis TOML (Linux, przykładowe ścieżki):
 
 ```toml
 [mcp_servers.lexscope]
-command = "/path/to/lexscope/.venv/bin/python"
-args = ["/path/to/lexscope/lexscope.py", "--release", "/path/to/lexscope/data/releases/pkg-…", "mcp"]
+command = "/path/to/LexScope/lexscope-0.1.0-beta.2/.venv/bin/python"
+args = ["/path/to/LexScope/lexscope-0.1.0-beta.2/lexscope.py", "--target", "/path/to/LexScope/data", "mcp"]
 ```
 
 Windows. W TOML ukośnik wsteczny w cudzysłowie podwajasz albo używasz apostrofów (literał bez znaków ucieczki):
 
 ```toml
 [mcp_servers.lexscope]
-command = 'C:\lexscope\.venv\Scripts\python.exe'
-args = ['C:\lexscope\lexscope.py', '--release', 'C:\lexscope\data\releases\pkg-…', 'mcp']
+command = 'D:\LexScope\lexscope-0.1.0-beta.2\.venv\Scripts\python.exe'
+args = ['D:\LexScope\lexscope-0.1.0-beta.2\lexscope.py', '--target', 'D:\LexScope\data', 'mcp']
 ```
 
 Ręcznie: dopisz tabelę `[mcp_servers.lexscope]` na końcu pliku. Nie zmieniaj innych tabel `[mcp_servers.*]`. Jeśli tabela `lexscope` już istnieje, popraw ją zamiast dodawać drugą, bo TOML nie dopuszcza powtórzeń.
@@ -66,14 +70,14 @@ Ręcznie: dopisz tabelę `[mcp_servers.lexscope]` na końcu pliku. Nie zmieniaj 
 
 Plik otworzysz też z aplikacji: Settings → Developer → Edit Config. `mcp-config claude-desktop` w Windows wybiera folder wersji ze Sklepu tylko wtedy, gdy zwykłego folderu `%APPDATA%\Claude` nie ma albo gdy właśnie tam jest plik konfiguracji. Zawsze porównaj ścieżkę z podglądu z tym, co otwiera Edit Config.
 
-Wpis JSON (macOS):
+Wpis JSON (przykładowe ścieżki; `mcp-config` wpisuje pełne ścieżki Twojej instalacji, domyślnie w `~/.local/share/lexscope`, w macOS `~/Library/Application Support/LexScope`, w Windows `%LOCALAPPDATA%\LexScope`):
 
 ```json
 {
   "mcpServers": {
     "lexscope": {
-      "command": "/path/to/lexscope/.venv/bin/python",
-      "args": ["/path/to/lexscope/lexscope.py", "--release", "/path/to/lexscope/data/releases/pkg-…", "mcp"]
+      "command": "/path/to/LexScope/lexscope-0.1.0-beta.2/.venv/bin/python",
+      "args": ["/path/to/LexScope/lexscope-0.1.0-beta.2/lexscope.py", "--target", "/path/to/LexScope/data", "mcp"]
     }
   }
 }
@@ -85,8 +89,8 @@ Windows. W JSON każdy ukośnik wsteczny piszesz podwójnie:
 {
   "mcpServers": {
     "lexscope": {
-      "command": "C:\\lexscope\\.venv\\Scripts\\python.exe",
-      "args": ["C:\\lexscope\\lexscope.py", "--release", "C:\\lexscope\\data\\releases\\pkg-…", "mcp"]
+      "command": "D:\\LexScope\\lexscope-0.1.0-beta.2\\.venv\\Scripts\\python.exe",
+      "args": ["D:\\LexScope\\lexscope-0.1.0-beta.2\\lexscope.py", "--target", "D:\\LexScope\\data", "mcp"]
     }
   }
 }
@@ -115,7 +119,7 @@ Claude Code: `mcp-config claude` dopisuje wpis do `~/.claude.json` (zakres użyt
 | Objaw | Co zrobić |
 |---|---|
 | `--write` kończy się kodem 3, `unparsable` | plik nie jest czystym JSON lub TOML; popraw go albo dopisz wpis ręcznie według podglądu |
-| `--check` zgłasza błąd | interpreter lub katalog wydania się zmienił; `uv sync --locked`, potem `mcp-config … --write` |
+| `--check` zgłasza błąd | interpreter lub kod się zmienił; `clients` pokaże problem wpisu (`interpreter_missing`, `code_missing`, `target_not_installed`); bootstrap, potem `mcp-config KLIENT --target D --write` |
 | klient nie widzi narzędzi | uruchom klienta ponownie; porównaj `config_path` z podglądu z plikiem, który klient faktycznie czyta |
 | Windows: `UnicodeEncodeError` przy przekierowaniu wyniku CLI | ustaw `$env:PYTHONUTF8 = "1"` w PowerShell |
 | chcesz cofnąć zapis | skopiuj `<plik>.lexscope-backup-…` z powrotem na miejsce pliku |

@@ -2,7 +2,7 @@
  "components": {
   "code": {
    "evidence": "LICENSE and pyproject.toml license = \"MIT\" set by the owner",
-   "files": 94,
+   "files": 101,
    "licence": "MIT (LICENSE, pyproject.toml)",
    "provenance": "Written for this project.",
    "status": "verified"
@@ -14,7 +14,7 @@
    "status": "verified"
   },
   "notices": {
-   "files": 11,
+   "files": 13,
    "licence": "Notice texts: MIT (LICENSE). licenses/Apache-2.0.txt: the Apache License 2.0 text, verbatim (SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30, equal to https://www.apache.org/licenses/LICENSE-2.0.txt on 2026-12-16).",
    "provenance": "Licence and provenance notices of the tree and of every package (SOURCES.md, licenses/README.md).",
    "status": "verified"
@@ -33,7 +33,7 @@
    "status": "verified"
   },
   "tests": {
-   "files": 68,
+   "files": 74,
    "licence": "MIT (LICENSE)",
    "provenance": "Synthetic fixtures written for this project; invented case numbers are listed in synthetic_signatures; test_*_cases.json hold short act fragments (art. 4 pkt 1 of the Polish Copyright Act).",
    "status": "verified"
@@ -310,6 +310,7 @@
   {
    "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
    "groups": [
+    "extra:qwen",
     "extra:semantic"
    ],
    "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",

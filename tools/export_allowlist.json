@@ -201,6 +201,21 @@
    "reason": "this allowlist"
   },
   {
+   "pattern": ".gitattributes",
+   "component": "code",
+   "reason": "LF line endings for shell scripts in checkouts (B06)"
+  },
+  {
+   "pattern": "bootstrap/*.sh",
+   "component": "code",
+   "reason": "environment bootstrap for Linux and macOS: pinned uv archive with SHA-256, private Python, uv sync (B06)"
+  },
+  {
+   "pattern": "bootstrap/*.ps1",
+   "component": "code",
+   "reason": "environment bootstrap for Windows PowerShell 5.1 and 7 (B06)"
+  },
+  {
    "pattern": "web/*.html",
    "component": "code",
    "reason": "web reader"

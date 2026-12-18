@@ -48,6 +48,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from tools import setup_plan as sp
+from tools.progress import heartbeat
 
 STATE_FILE = "lexscope-setup-state.json"
 STATE_SCHEMA = "lexscope-setup-state-1"
@@ -59,6 +60,15 @@ CHILD_ENV = {
     "GIT_TERMINAL_PROMPT": "0",
     "PIP_NO_INPUT": "1",
     "UV_NO_PROGRESS": "1",
+}
+# B06: stage names an agent can repeat to the user without the log
+STAGE = {
+    "acts": "przepisy",
+    "findings": "znaleziska",
+    "lookup": "gotowy indeks tekstowy",
+    "history": "historię aktów",
+    "vectors": "wektory",
+    "model": "model",
 }
 YES = ("t", "tak", "y", "yes")
 NO = ("n", "nie", "no")
@@ -152,6 +162,7 @@ def flags_of(a):
     if a.offline:
         f.append("--offline")
     f += model_flags(a)
+    f += semantic_flags(a)
     if a.dev:
         f.append("--dev")
     for k in a.dev_trust_key:
@@ -169,6 +180,18 @@ def release_flags(a):
         f += ["--release-tag", a.release_tag]
     if getattr(a, "release_download", False):
         f.append("--release-download")
+    return f
+
+
+def semantic_flags(a):
+    """B03/B05 flags, canonical."""
+    f = []
+    if getattr(a, "text_index", None):
+        f += ["--text-index", a.text_index]
+    if getattr(a, "semantic", None):
+        f += ["--semantic", a.semantic]
+    if getattr(a, "ollama_pull", False):
+        f.append("--ollama-pull")
     return f
 
 
@@ -376,6 +399,39 @@ def wizard(a, ask, say, catalogue=None):
             f"Pobrać model od producenta? [{'T/n' if a.model_download else 't/N'}]: ",
             _yes(bool(a.model_download)),
         )
+    semantic_choice, pull = (
+        getattr(a, "semantic", None),
+        getattr(a, "ollama_pull", False),
+    )
+    from tools import release_dist, semantic
+
+    offered = (
+        semantic_choice
+        or getattr(a, "release_tag", None)
+        or any(release_dist.is_release_dir(d) for d in dirs)
+        or semantic.configured(target) != "none"
+    )
+    if offered:
+        say(
+            "Wyszukiwanie po znaczeniu: none = tylko tekst, small = gotowy indeks Qwen3 "
+            "(ok. 1,4 GB) i model qwen3-embedding:0.6b w lokalnym Ollama. Rozmiar podaje "
+            "plan."
+        )
+        sem_default = semantic_choice or semantic.configured(target)
+        semantic_choice = _ask(
+            ask,
+            say,
+            f"Wyszukiwanie semantyczne [{sem_default}]: ",
+            _one(sp.SEMANTIC, sem_default),
+        )
+        if semantic_choice != "none" and not offline:
+            pull = _ask(
+                ask,
+                say,
+                "Jeśli w Ollama brakuje modelu, pobrać go od dostawcy przez Ollama? "
+                f"[{'T/n' if pull else 't/N'}]: ",
+                _yes(bool(pull)),
+            )
     f = ["--target", target, "--profile", profile]
     for c in components:
         f += ["--component", c]
@@ -395,6 +451,12 @@ def wizard(a, ask, say, catalogue=None):
         f.append("--offline")
     if wants_model:
         f += model_flags(argparse.Namespace(**{**vars(a), "model_download": download}))
+    if getattr(a, "text_index", None):
+        f += ["--text-index", a.text_index]
+    if semantic_choice:
+        f += ["--semantic", semantic_choice]
+        if pull and semantic_choice != "none":
+            f.append("--ollama-pull")
     if a.dev:
         f.append("--dev")
     for k in a.dev_trust_key:
@@ -493,6 +555,7 @@ def execute(target, plan, choices, trust, python=None):
         save_state(state_path, state)
     steps, exit_name, stop = [], "ok", False
     done_by_component, mcp_written, model_out = {}, None, None
+    semantic_out = semantic_report = None
     total = len(runnable)
     with (
         pipeline.network_policy() as attempts,
@@ -512,15 +575,19 @@ def execute(target, plan, choices, trust, python=None):
                     rec.pop("error", None)
                     save_state(state_path, state)
                     n = len([x for x in steps if x["id"] in runnable])
-                    log(f"[{n}/{total}] {step['component']}: paczka {step['package']}")
+                    log(
+                        f"Etap {n}/{total}: instaluję {STAGE.get(step['component'], step['component'])}"
+                        f" ({Path(step['package']).name})"
+                    )
                     try:
-                        report = packages.install(
-                            step["package"],
-                            target,
-                            trust,
-                            log=log,
-                            expect=step.get("expect"),
-                        )
+                        with heartbeat(STAGE.get(step["component"], "instalacja"), log):
+                            report = packages.install(
+                                step["package"],
+                                target,
+                                trust,
+                                log=log,
+                                expect=step.get("expect"),
+                            )
                     except KeyboardInterrupt:
                         rec["status"] = "interrupted"
                         out.update(status="interrupted", redone=redo)
@@ -571,6 +638,12 @@ def execute(target, plan, choices, trust, python=None):
                 elif step.get("model_source") and step["status"] == "planned":
                     out["status"] = "pending"  # S08: after the packages, see below
                     model_out = out
+                elif step["id"].startswith("semantic_") and step["status"] in (
+                    "planned",
+                    "keep",
+                ):
+                    out["status"] = "pending"  # B05: after the packages, see below
+                    semantic_out = out
                 elif step["status"] in (
                     "source_not_published",
                     "not_implemented",
@@ -614,6 +687,14 @@ def execute(target, plan, choices, trust, python=None):
             model_report, exit_name = model_step(target, step, model_out, exit_name)
     emb_check = embeddings_check(target, plan, marker) if not stop else None
     warnings = []
+    if semantic_out is not None:
+        if stop:
+            semantic_out["status"] = "not_run"
+        else:
+            step = next(x for x in plan["steps"] if x["id"] == semantic_out["id"])
+            semantic_report, exit_name = semantic_step(
+                target, step, semantic_out, exit_name, choices, warnings
+            )
     if emb_check and emb_check["state"] == "failed":
         warnings.append(
             sp._issue(
@@ -673,6 +754,11 @@ def execute(target, plan, choices, trust, python=None):
             components[cid] = "kept"
         elif cid in done_by_component:
             components[cid] = RESULT[done_by_component[cid]]
+        elif semantic_out is not None and cid == semantic_out.get("component"):
+            components[cid] = {
+                "done": RESULT.get(c["action"], "kept"),
+                "keep": "kept",
+            }.get(semantic_out["status"], semantic_out["status"])
         elif cid == "model" and model_report is not None:
             components[cid] = RESULT.get(c["action"], "installed")
         elif cid in plan["unavailable"]:
@@ -693,7 +779,7 @@ def execute(target, plan, choices, trust, python=None):
         "verify": verify_report,
         "mcp": {
             **sp.mcp_preview(
-                choices.mcp, python, after, choices.mcp_config, choices.mcp_write
+                choices.mcp, python, target, choices.mcp_config, choices.mcp_write
             ),
             **({"write": mcp_written} if mcp_written else {}),
         },
@@ -701,8 +787,12 @@ def execute(target, plan, choices, trust, python=None):
             "allowed": False,
             "attempts": list(attempts),
             "model_download": bool(model_report and model_report.get("network")),
+            "semantic_download_bytes": (semantic_report or {}).get(
+                "transferred_bytes", 0
+            ),
         },
         "model": model_report,
+        "semantic": semantic_report,
         "embeddings_check": emb_check,
         "warnings": warnings,
         "note": "Zainstalowane z lokalnych paczek"
@@ -758,6 +848,100 @@ def model_step(target, step, out, exit_name):
     return report, exit_name
 
 
+def semantic_step(target, step, out, exit_name, choices, warnings):
+    """B04/B05: install or switch the Qwen set, store the choice, check the model in the
+    local Ollama (pull only with --ollama-pull). Returns (report, exit name)."""
+    from tools import pipeline, semantic
+    from tools import release_dist as rd
+
+    if step["id"] == "semantic_off":
+        semantic.write_config(target, semantic={"choice": "none", "set": None})
+        out.update(status="done", choice="none")
+        return {"choice": "none"}, exit_name
+    marker = Path(target) / "releases" / "ACTIVE"
+    release = pipeline.active(marker) if marker.is_file() else None
+    name = step["semantic_set"]
+    report = {"choice": choices.semantic, "set": name}
+    if release is None:
+        out.update(status="failed", error="Brak aktywnego wydania z aktami.")
+        return report, "partial" if exit_name == "ok" else exit_name
+    try:
+        if step["status"] == "planned":
+            src = step["source"]
+            log(
+                f"Indeks semantyczny {name}: "
+                + (
+                    "pobieranie części"
+                    if src["kind"] == "remote"
+                    else "składanie z katalogu wydania"
+                )
+            )
+            policy = (
+                pipeline.network_policy()
+                if src["kind"] == "local"
+                else contextlib.nullcontext()  # download_file allows GitHub hosts only
+            )
+            with policy:
+                report["install"] = semantic.install(
+                    target,
+                    step["entry"],
+                    src,
+                    semantic.units_sha_of(release),
+                    root=release,
+                    log=log,
+                )
+            report["transferred_bytes"] = report["install"]["transferred_bytes"]
+        else:
+            folder = semantic.active_folder(target, name)
+            report["install"] = {"status": "present", "folder": str(folder)}
+        rec = semantic.installed_entry(semantic.active_folder(target, name))
+        model = rec["entry"]["model"]
+    except KeyboardInterrupt:
+        out.update(
+            status="interrupted",
+            reason="Pobrane części zostają; to samo polecenie wznowi pracę.",
+        )
+        return report, "interrupted"
+    except (semantic.SemanticRefused, rd.ReleaseRefused) as e:
+        out.update(status="failed", error=str(e), refused=True)
+        return report, "integrity" if exit_name in ("ok", "partial") else exit_name
+    except rd.ReleaseError as e:
+        out.update(status="failed", error=str(e), code=e.code)
+        return report, {"interrupted": "interrupted"}.get(e.exit_name, "partial")
+    except (semantic.SemanticError, pipeline.PipelineError, OSError, ValueError) as e:
+        out.update(status="failed", error=str(e))
+        return report, "partial" if exit_name == "ok" else exit_name
+    semantic.write_config(target, semantic={"choice": choices.semantic, "set": name})
+    state = semantic.model_state(model)
+    if state["state"] == "missing" and choices.ollama_pull:
+        log(
+            f"Pobieranie modelu {model['name']} przez lokalne Ollama ({state['server']})"
+        )
+        try:
+            state = semantic.pull(model, log=log)
+        except semantic.SemanticError as e:
+            state = {**state, "state": "pull_failed", "message": str(e)}
+    report["model"] = state
+    out.update(status="done", model_state=state["state"])
+    if state["state"] != "ok":
+        warnings.append(
+            sp._issue(
+                "semantic_model_not_ready",
+                "Indeks semantyczny jest zainstalowany, ale model nie jest gotowy: "
+                + state.get("message", semantic.model_message(state)),
+                "Do tego czasu wyszukiwanie hybrydowe działa na samym tekście (FTS5). "
+                + (
+                    "Za zgodą: lexscope setup --target … --semantic small --ollama-pull."
+                    if state["state"] == "missing"
+                    else ""
+                ),
+            )
+        )
+        if choices.require_embeddings and exit_name == "ok":
+            exit_name = "partial"
+    return report, exit_name
+
+
 def embeddings_check(target, plan, marker):
     """Vectors of the active release against the model manifest and the model (S08)."""
     from tools import model_fetch, pipeline, verify_model
@@ -810,9 +994,12 @@ def configure_mcp(out, step, choices, python, marker):
             reason="Brak aktywnego wydania, więc wpis MCP nie został zapisany.",
         )
         return None
-    entry = mcp_config.server_entry(python, release)
+    # B06: the entry names the installation; the server reads ACTIVE at every start
+    entry = mcp_config.server_entry(python, target=marker.parent.parent)
     try:
-        written = mcp_config.write(choices.mcp, entry, choices.mcp_config)
+        _data, text = mcp_config._read(mcp_config._target(choices.mcp_config))
+        name, _note, _others = mcp_config.choose_name(choices.mcp, text)
+        written = mcp_config.write(choices.mcp, entry, choices.mcp_config, name)
     except mcp_config.ConfigRefused as e:
         out.update(
             status="manual",
@@ -960,7 +1147,75 @@ def verify(target, hashes=True, in_setup=False):
     for cid, entry in composed.items():
         out["components"][cid] = check_component(target, active, entry, hashes, tables)
     bad = any(c["state"] != "ok" for c in out["components"].values())
+    out["semantic"] = semantic_verify(target, active, hashes)
+    bad = bad or out["semantic"]["state"] == "damaged"
     return {**out, "state": "damaged" if bad else "ok", "ok": not bad}
+
+
+def semantic_verify(target, release, hashes):
+    """B04: the active Qwen set(s): sizes, with hashes every file against the release
+    manifest and the damaged parts (repair re-fetches only those)."""
+    from tools import semantic
+
+    st = semantic.status(target, release, hashes=hashes)
+    sets = {n: i for n, i in st["sets"].items() if i["state"] != "not_installed"}
+    damaged = [n for n, i in sets.items() if i["state"] == "damaged"]
+    return {
+        "choice": st["choice"],
+        "sets": sets,
+        "state": "damaged" if damaged else "ok",
+        "hint": "lexscope setup --repair --target … --package-dir KATALOG_WYDANIA albo "
+        "lexscope setup --repair --target … --release-tag TAG --release-download "
+        "(pobiera tylko uszkodzone części)"
+        if damaged
+        else None,
+    }
+
+
+def semantic_repair(target, rel, before):
+    """Damaged Qwen sets from a local release folder: good byte ranges are reused, only
+    the damaged parts are read again; the damaged folder stays, a new one is activated."""
+    from tools import pipeline, semantic
+    from tools import release_dist as rd
+
+    out = {}
+    for name, info in (before.get("semantic") or {}).get("sets", {}).items():
+        if info["state"] != "damaged":
+            continue
+        entry = ((rel or {}).get("manifest") or {}).get("semantic", {}).get(name)
+        if entry is None:
+            out[name] = {
+                "action": "unavailable",
+                "reason": "Brak katalogu wydania z tym indeksem (--package-dir).",
+                "damaged_parts": info.get("damaged_parts"),
+            }
+            continue
+        remote = rel["origin"] == "github_release"
+        source = {"kind": "remote", "tag": rel["tag"]} if remote else None
+        source = source or {"kind": "local", "dir": rel["dir"]}
+        try:
+            policy = contextlib.nullcontext() if remote else pipeline.network_policy()
+            with policy, contextlib.redirect_stdout(sys.stderr):
+                report = semantic.install(
+                    target,
+                    entry,
+                    source,
+                    semantic.units_sha_of(Path(before["active_release"])),
+                    root=Path(before["active_release"]),
+                    log=log,
+                    repair=True,
+                )
+        except (semantic.SemanticError, rd.ReleaseError, rd.ReleaseRefused) as e:
+            out[name] = {"action": "unavailable", "reason": str(e)}
+            continue
+        out[name] = {
+            "action": "reinstall",
+            "transferred_bytes": report.get("transferred_bytes"),
+            "damaged_parts": info.get("damaged_parts"),
+            "reused_parts": report.get("reused_parts"),
+            "folder": report.get("folder"),
+        }
+    return out
 
 
 def recompose(target, when):
@@ -1106,6 +1361,8 @@ def _require(a, mode):
             "--target",
             "Podaj katalog danych --target (wymagany do instalacji, verify i repair).",
         )
+    if mode == "install" and a.profile is None and _installed_profile(a):
+        return
     if mode == "install" and a.profile is None:
         raise sp.ChoiceError(
             "--profile",
@@ -1113,10 +1370,30 @@ def _require(a, mode):
         )
 
 
+def _installed_profile(a):
+    """B05: setup --semantic (or --text-index) on an existing installation keeps the
+    installed components: profile manual with the active composition."""
+    from tools import packages, pipeline
+
+    if not (getattr(a, "semantic", None) or getattr(a, "text_index", None)):
+        return False
+    active = pipeline.active(Path(a.target).absolute() / "releases" / "ACTIVE")
+    comps = [
+        c
+        for c in packages.composition(active)
+        if c in sp.COMPONENT_IDS and c not in ("model", "vectors")
+    ]
+    if not comps:
+        return False
+    a.profile, a.component = "manual", comps
+    return True
+
+
 def _run(a, mode, interactive, probes, ask, say):
     as_json = a.json
-    if mode == "install" and interactive:
-        a = parse_setup(wizard(a, ask, say), a)
+    if mode == "install" and interactive and (a.profile is None or a.target is None):
+        a = parse_setup(wizard(a, ask, say), a)  # with --target and --profile: no
+        # questions, the plan and one consent (B06, simple text mode)
     _require(a, mode)
     target = Path(a.target).absolute()
     if mode == "verify":
@@ -1196,27 +1473,78 @@ def _run(a, mode, interactive, probes, ask, say):
             release_dist.check_files(rel, components, hashes=True)
         # every package signature before the first activation: all or nothing
         release_dist.check_packages(rel, components, trust)
+    log("Etap: sprawdzam i instaluję pobrane pliki")
     execution, exit_name = execute(
         target, plan, choices, trust, env["python"].get("executable")
+    )
+    if (
+        interactive
+        and exit_name in ("ok", "partial")
+        and choices.mcp not in ("none", None)
+        and not choices.mcp_write
+        and choices.mcp_config
+    ):
+        # B06: writing the client's settings is a separate consent, after the install
+        written = ask_mcp_write(
+            ask, say, choices, target, env["python"].get("executable")
+        )
+        if written is not None:
+            execution["mcp"]["write"] = written
+    log(
+        "Gotowe."
+        if exit_name == "ok"
+        else f"Zakończono z kodem {sp.EXIT[exit_name]} ({exit_name})."
     )
     return sp.emit(
         sp.envelope("setup", exit_name, **body, execution=execution), as_json
     )
 
 
+def ask_mcp_write(ask, say, choices, target, python):
+    """One question, then a safe merge (backup, no duplicate); None when declined."""
+    from tools import mcp_config
+
+    app = mcp_config.APP_NAMES.get(choices.mcp, choices.mcp)
+    entry = mcp_config.server_entry(python, target=target)
+    say(mcp_config.snippet(choices.mcp, entry))
+    question = (
+        f"Dodać LexScope do {app}, żeby można było pytać o przepisy w rozmowie? "
+        f"Zmienię plik {choices.mcp_config}, zachowam inne ustawienia i zrobię kopię. "
+        "[t/N]: "
+    )
+    if not _ask(ask, say, question, _yes(False)):
+        say("Nie zmieniono ustawień aplikacji.")
+        return None
+    try:
+        _data, text = mcp_config._read(mcp_config._target(choices.mcp_config))
+        name, _note, _others = mcp_config.choose_name(choices.mcp, text)
+        written = mcp_config.write(choices.mcp, entry, choices.mcp_config, name)
+    except (mcp_config.ConfigRefused, OSError) as e:
+        say(f"Nie zapisano: {e}")
+        return {
+            "status": "refused",
+            "code": getattr(e, "code", "error"),
+            "message": str(e),
+        }
+    say(mcp_config.client_app_note(choices.mcp, written)["note"])
+    return written
+
+
 def _repair(a, target, trust, interactive, ask, say):
     from tools import packages, pipeline
 
     as_json = a.json
-    if getattr(a, "release_tag", None):
+    if getattr(a, "release_tag", None) and not getattr(a, "release_download", False):
         raise sp.ChoiceError(
-            "--release-tag",
-            "Naprawa nie pobiera: podaj katalog wydania przez --package-dir (pobrane "
-            "wydanie leży w <target>/downloads/releases/<tag>).",
+            "--release-download",
+            "Naprawa z --release-tag pobiera tylko uszkodzone części indeksu "
+            "semantycznego i wymaga zgody --release-download. Paczki naprawia katalog "
+            "wydania (--package-dir; pobrane wydanie leży w "
+            "<target>/downloads/releases/<tag>).",
         )
     rel = sp.resolve_release(a, target, trust)
     chosen, ignored = sp.resolve_packages(a.package, a.package_dir)
-    if rel is not None:
+    if rel is not None and rel["origin"] == "local_dir":
         from tools import release_dist
 
         chosen += list(release_dist.check_files(rel, hashes=True).values())
@@ -1234,7 +1562,10 @@ def _repair(a, target, trust, interactive, ask, say):
         before = verify(target, hashes=True)
     if before["state"] in ("not_installed", "not_package_release", "release_missing"):
         return sp.emit(sp.envelope("setup", "blocked", **body, verify=before), as_json)
-    if before["ok"]:
+    if before["ok"] or (
+        not any(c["state"] != "ok" for c in before["components"].values())
+        and before.get("semantic", {}).get("state") == "ok"
+    ):
         return sp.emit(
             sp.envelope("setup", "ok", **body, verify=before, repair={"actions": {}}),
             as_json,
@@ -1245,6 +1576,9 @@ def _repair(a, target, trust, interactive, ask, say):
             raise Cancelled("Nie potwierdzono naprawy.")
     with pipeline.network_policy() as attempts, contextlib.redirect_stdout(sys.stderr):
         actions, composed = repair(target, given, trust, before)
+    # B04: outside the offline block; a remote source fetches only damaged parts
+    actions.update(semantic_repair(target, rel, before))
+    with pipeline.network_policy(), contextlib.redirect_stdout(sys.stderr):
         after = verify(target, hashes=True)
     if after["ok"]:
         exit_name = "ok"
