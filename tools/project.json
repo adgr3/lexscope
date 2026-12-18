@@ -1,0 +1,20 @@
+{
+ "schema": "lexscope-project-1",
+ "note": "The one place for the project name, the author and the attribution address (P05, owner decision 2026-12-16). NOTICE, README.md, SOURCES.md and licenses/*.md carry generated blocks rendered from this file, package manifests and LICENSES/ notices read it at build time. After a change run: .venv/bin/python -m tools.project sync (then check). release export blocks on stale blocks and reports the author or the address anywhere outside them.",
+ "name": "LexScope",
+ "author": "Mateusz Kardas",
+ "repository_url": "https://github.com/mateuszkardas/lexscope",
+ "code_licence": {"id": "MIT", "file": "LICENSE"},
+ "data_licence": {
+  "id": "CC-BY-4.0",
+  "status": "cc_by_4_0",
+  "name": "Creative Commons Uznanie autorstwa 4.0 Międzynarodowe (CC BY 4.0)",
+  "name_en": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+  "url": "https://creativecommons.org/licenses/by/4.0/",
+  "deed_pl": "https://creativecommons.org/licenses/by/4.0/deed.pl",
+  "legalcode": "https://creativecommons.org/licenses/by/4.0/legalcode",
+  "scope": "w zakresie praw przysługujących autorowi; teksty aktów normatywnych nie są przedmiotem prawa autorskiego",
+  "scope_en": "to the extent of the rights held by the author; the texts of normative acts are not subject to copyright",
+  "decision": "2026-12-16"
+ }
+}

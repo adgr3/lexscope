@@ -1,0 +1,548 @@
+{
+ "schema": "lexscope-export-allowlist-1",
+ "note": "Explicit allowlist of the public tree (N11, PACKAGES.md). A tracked file is exported only when an entry below matches it; anything else stays out and is listed in the export report. Patterns: * within one folder, ** across folders. First matching rule wins: never, held, generated sources, then allow. Licences and provenance: SOURCES.md (P05).",
+ "licence_question": {
+  "status": "resolved",
+  "files": [
+   "LICENSE",
+   "sample/SOURCE-LICENSE",
+   "sample/README.md",
+   "NOTICE"
+  ],
+  "note": "Resolved by context (P05, 2026-12-16). LICENSE (MIT, also pyproject.toml) covers LexScope code, tests and documentation. sample/SOURCE-LICENSE is an unmodified copy of the Lexifina LICENSE (byte-identical to github.com/lexifina/poland-law main and commit cf278f9 on 2026-12-16); its 'this repository' means the Lexifina repository, so its CC0 1.0 covers only Lexifina material in sample/constitution.jsonl. sample/README.md, NOTICE and SOURCES.md say so; the original text stays unchanged."
+ },
+ "components": {
+  "code": {
+   "licence": "MIT (LICENSE, pyproject.toml)",
+   "status": "verified",
+   "provenance": "Written for this project.",
+   "evidence": "LICENSE and pyproject.toml license = \"MIT\" set by the owner"
+  },
+  "tests": {
+   "licence": "MIT (LICENSE)",
+   "status": "verified",
+   "provenance": "Synthetic fixtures written for this project; invented case numbers are listed in synthetic_signatures; test_*_cases.json hold short act fragments (art. 4 pkt 1 of the Polish Copyright Act)."
+  },
+  "docs": {
+   "licence": "MIT (LICENSE: 'associated documentation files')",
+   "status": "verified",
+   "provenance": "Written for this project. Internal research reports excluded."
+  },
+  "project": {
+   "licence": "MIT (LICENSE)",
+   "status": "verified",
+   "provenance": "Project metadata and the dependency lock file."
+  },
+  "sample": {
+   "licence": "Act text: not protected by copyright (art. 4 pkt 1 of the Polish Copyright Act). Lexifina's own material: CC0 1.0 per sample/SOURCE-LICENSE, whose scope is the Lexifina repository (sample/README.md). LexScope's unit split and fields: MIT.",
+   "status": "verified",
+   "provenance": "Konstytucja RP (DU/1997/483) from github.com/lexifina/poland-law at commit cf278f98bd13a315ac150044866e94fc9a50bf2f; text from the ELI API of the Kancelaria Sejmu.",
+   "evidence": "https://github.com/lexifina/poland-law/blob/main/LICENSE (raw, SHA-256 b2dd022b596f030b36bd033dfca844ccfd442c4e6698a225915268343b7f9827, checked 2026-12-16)"
+  },
+  "evaluation_set": {
+   "licence": "unknown",
+   "status": "held",
+   "provenance": "Questions generated and judged with a third-party model service (SubQ, EVAL.md); the provider's terms for redistributing generated text are not documented locally. Left out of the public tree (held); test_eval_control skips without it."
+  },
+  "notices": {
+   "licence": "Notice texts: MIT (LICENSE). licenses/Apache-2.0.txt: the Apache License 2.0 text, verbatim (SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30, equal to https://www.apache.org/licenses/LICENSE-2.0.txt on 2026-12-16).",
+   "status": "verified",
+   "provenance": "Licence and provenance notices of the tree and of every package (SOURCES.md, licenses/README.md)."
+  }
+ },
+ "external": [
+  {
+   "name": "acts, history, vectors packages",
+   "source": "tools/setup_catalogue.json, licenses/",
+   "note": "Separate artifacts with LICENSES/ notices (P05). Act text: art. 4 of the Polish Copyright Act, no licence attached. LexScope's elaboration (database structure, units, indexes, relations, history, vectors): CC BY 4.0 to the extent of the author's rights, owner decision 2026-12-16 (licence_status cc_by_4_0); attribution from tools/project.json."
+  },
+  {
+   "name": "embedding model sdadas/mmlw-e5-small",
+   "source": "tools/model_manifest.json",
+   "note": "Model card: apache-2.0 at revision 2c03d4d (no LICENSE file); base intfloat/multilingual-e5-small: mit (no LICENSE file); checked on Hugging Face 2026-12-16. Not redistributed (licence_status local_only); users download it (MODEL.md)."
+  },
+  {
+   "name": "findings package",
+   "source": "tools/public_findings.py, licenses/findings.md",
+   "note": "Only approved public records (editorial and privacy approval per record, FINDINGS.md). LexScope's own findings write-ups incl. D10, D11 and newer: CC BY 4.0 to the extent of the author's rights, owner decision 2026-12-16 (licence_status cc_by_4_0); attribution from tools/project.json, no separate attribution of the author's earlier Lean repository required (SOURCES.md)."
+  }
+ ],
+ "never": [
+  {
+   "pattern": "AGENTS.md",
+   "reason": "private instructions for the working copy; a public AGENTS.md is generated"
+  },
+  {
+   "pattern": "CLAUDE.md",
+   "reason": "private instructions"
+  },
+  {
+   "pattern": "HANDOFF.md",
+   "reason": "private instructions"
+  },
+  {
+   "pattern": "STATUS.md",
+   "reason": "private work log"
+  },
+  {
+   "pattern": "docs/**",
+   "reason": "private task queue and night instructions"
+  },
+  {
+   "pattern": "data/**",
+   "reason": "local data, releases, reports and screenshots"
+  },
+  {
+   "pattern": ".git/**",
+   "reason": "private Git history"
+  },
+  {
+   "pattern": ".venv/**",
+   "reason": "local environment"
+  },
+  {
+   "pattern": ".claude/**",
+   "reason": "local agent configuration"
+  },
+  {
+   "pattern": "**.env*",
+   "reason": "configuration and credentials"
+  },
+  {
+   "pattern": "**.log",
+   "reason": "logs"
+  },
+  {
+   "pattern": "**.sqlite*",
+   "reason": "working databases are never copied; public ones are rebuilt"
+  },
+  {
+   "pattern": "**.db",
+   "reason": "working databases are never copied"
+  }
+ ],
+ "held": [
+  {
+   "pattern": "tools/eval_control.jsonl",
+   "reason": "evaluation questions generated with a third-party model service; provider terms for redistribution unknown (SOURCES.md, P05)"
+  },
+  {
+   "pattern": "tools/eval_control_review.json",
+   "reason": "review notes and edits of the generated evaluation questions; same terms question as tools/eval_control.jsonl (P05)"
+  },
+  {
+   "pattern": "ORZECZENIA.md",
+   "reason": "Internal research report"
+  },
+  {
+   "pattern": "SAOS.md",
+   "reason": "Internal research report"
+  },
+  {
+   "pattern": "AUDIT.md",
+   "reason": "Internal research report"
+  },
+  {
+   "pattern": "QUALITY.md",
+   "reason": "Internal research report"
+  }
+ ],
+ "generated": [
+  {
+   "from": "tools/export_public/AGENTS.md",
+   "to": "AGENTS.md",
+   "component": "docs"
+  }
+ ],
+ "allow": [
+  {
+   "pattern": "lexscope.py",
+   "component": "code",
+   "reason": "CLI, web and MCP entry point"
+  },
+  {
+   "pattern": "tools/*.py",
+   "component": "code",
+   "reason": "program modules"
+  },
+  {
+   "pattern": "tools/model_manifest.json",
+   "component": "code",
+   "reason": "pinned model description (no model files)"
+  },
+  {
+   "pattern": "tools/package_keys.json",
+   "component": "code",
+   "reason": "public package keys only"
+  },
+  {
+   "pattern": "tools/setup_catalogue.json",
+   "component": "code",
+   "reason": "installer catalogue"
+  },
+  {
+   "pattern": "tools/project.json",
+   "component": "notices",
+   "reason": "project name, author and attribution address: the one source of the generated licence blocks (P05)"
+  },
+  {
+   "pattern": "tools/judgment_sources.json",
+   "component": "code",
+   "reason": "optional judgment source descriptions"
+  },
+  {
+   "pattern": "tools/juddges_hf.json",
+   "component": "code",
+   "reason": "pinned JuDDGES Hugging Face revision: part names, sizes and SHA-256 only (S09, no judgment content)"
+  },
+  {
+   "pattern": "tools/export_allowlist.json",
+   "component": "code",
+   "reason": "this allowlist"
+  },
+  {
+   "pattern": "web/*.html",
+   "component": "code",
+   "reason": "web reader"
+  },
+  {
+   "pattern": "web/*.css",
+   "component": "code",
+   "reason": "web reader"
+  },
+  {
+   "pattern": "web/*.test.js",
+   "component": "tests",
+   "reason": "web route tests"
+  },
+  {
+   "pattern": "web/*.js",
+   "component": "code",
+   "reason": "web reader"
+  },
+  {
+   "pattern": "test_*.py",
+   "component": "tests",
+   "reason": "unit tests on synthetic fixtures"
+  },
+  {
+   "pattern": "test_*_cases.json",
+   "component": "tests",
+   "reason": "test cases from public act texts"
+  },
+  {
+   "pattern": "pyproject.toml",
+   "component": "project",
+   "reason": "project metadata"
+  },
+  {
+   "pattern": "uv.lock",
+   "component": "project",
+   "reason": "pinned dependencies"
+  },
+  {
+   "pattern": ".github/workflows/*.yml",
+   "component": "project",
+   "reason": "CI workflow for Linux, macOS and Windows; prepared in N12, never run"
+  },
+  {
+   "pattern": ".gitignore",
+   "component": "project",
+   "reason": "keeps local data out of Git"
+  },
+  {
+   "pattern": "LICENSE",
+   "component": "project",
+   "reason": "licence text"
+  },
+  {
+   "pattern": "sample/constitution.jsonl",
+   "component": "sample",
+   "reason": "bundled offline sample"
+  },
+  {
+   "pattern": "sample/SOURCE-LICENSE",
+   "component": "sample",
+   "reason": "source and terms of the sample"
+  },
+  {
+   "pattern": "NOTICE",
+   "component": "notices",
+   "reason": "licence and provenance summary"
+  },
+  {
+   "pattern": "SOURCES.md",
+   "component": "notices",
+   "reason": "matrix of components, sources, versions, terms and decisions (P05)"
+  },
+  {
+   "pattern": "licenses/*.md",
+   "component": "notices",
+   "reason": "templates of the LICENSES/ notices of packages"
+  },
+  {
+   "pattern": "licenses/Apache-2.0.txt",
+   "component": "notices",
+   "reason": "licence text shipped with the model package"
+  },
+  {
+   "pattern": "sample/README.md",
+   "component": "sample",
+   "reason": "scope of sample/SOURCE-LICENSE"
+  },
+  {
+   "pattern": "JUDGMENTS.md",
+   "component": "docs",
+   "reason": "user documentation of the optional judgment module; real case data replaced with invented examples, export scan clean (P05 re-check 2026-12-16)"
+  },
+  {
+   "pattern": "README.md",
+   "component": "docs",
+   "reason": "user documentation"
+  },
+  {
+   "pattern": "INSTALL.md",
+   "component": "docs",
+   "reason": "user documentation"
+  },
+  {
+   "pattern": "TUTORIAL.md",
+   "component": "docs",
+   "reason": "user documentation"
+  },
+  {
+   "pattern": "MCP.md",
+   "component": "docs",
+   "reason": "user documentation"
+  },
+  {
+   "pattern": "WEB.md",
+   "component": "docs",
+   "reason": "user documentation"
+  },
+  {
+   "pattern": "SETUP.md",
+   "component": "docs",
+   "reason": "user documentation"
+  },
+  {
+   "pattern": "PACKAGES.md",
+   "component": "docs",
+   "reason": "user documentation"
+  },
+  {
+   "pattern": "SYNC.md",
+   "component": "docs",
+   "reason": "developer documentation"
+  },
+  {
+   "pattern": "UNITS.md",
+   "component": "docs",
+   "reason": "developer documentation"
+  },
+  {
+   "pattern": "VERSIONS.md",
+   "component": "docs",
+   "reason": "developer documentation"
+  },
+  {
+   "pattern": "VECTORS.md",
+   "component": "docs",
+   "reason": "developer documentation"
+  },
+  {
+   "pattern": "MODEL.md",
+   "component": "docs",
+   "reason": "developer documentation"
+  },
+  {
+   "pattern": "REFERENCES.md",
+   "component": "docs",
+   "reason": "developer documentation"
+  },
+  {
+   "pattern": "RELATIONS.md",
+   "component": "docs",
+   "reason": "developer documentation"
+  },
+  {
+   "pattern": "FINDINGS.md",
+   "component": "docs",
+   "reason": "developer documentation"
+  },
+  {
+   "pattern": "EVAL.md",
+   "component": "docs",
+   "reason": "documentation of the evaluation set"
+  },
+  {
+   "pattern": "agents/*.md",
+   "component": "docs",
+   "reason": "instructions for users' agents"
+  },
+  {
+   "pattern": "tools/export_public/*.md",
+   "component": "docs",
+   "reason": "templates of the generated public files"
+  }
+ ],
+ "required_files": [
+  {
+   "path": "LICENSE",
+   "reason": "MIT licence of the code"
+  },
+  {
+   "path": "NOTICE",
+   "reason": "data licence (CC BY 4.0) and what the licences do not cover"
+  },
+  {
+   "path": "tools/project.json",
+   "reason": "attribution (author, project name, repository address) the generated licence blocks come from"
+  },
+  {
+   "path": "SOURCES.md",
+   "reason": "licence and provenance matrix"
+  },
+  {
+   "path": "sample/SOURCE-LICENSE",
+   "reason": "original rights notice of the sample source"
+  },
+  {
+   "path": "sample/README.md",
+   "reason": "scope of the sample's source licence"
+  },
+  {
+   "path": "licenses/Apache-2.0.txt",
+   "reason": "licence text for the model package notices"
+  }
+ ],
+ "dependency_evidence": [
+  {
+   "name": "colorama",
+   "version": "0.4.6",
+   "licence": "BSD-3-Clause",
+   "note": "dependency of tqdm on Windows only; not installed here",
+   "evidence": [
+    {
+     "url": "https://pypi.org/pypi/colorama/0.4.6/json",
+     "checked": "2026-12-16"
+    },
+    {
+     "url": "https://raw.githubusercontent.com/tartley/colorama/0.4.6/LICENSE.txt",
+     "checked": "2026-12-16"
+    }
+   ]
+  },
+  {
+   "name": "httpx2-jsfetch",
+   "version": "1.0",
+   "licence": "BSD-3-Clause",
+   "note": "dependency of httpx2 on Emscripten/Pyodide only; not installed here",
+   "evidence": [
+    {
+     "url": "https://pypi.org/pypi/httpx2-jsfetch/1.0/json",
+     "checked": "2026-12-16"
+    }
+   ]
+  },
+  {
+   "name": "pywin32",
+   "version": "312",
+   "licence": "PSF-2.0",
+   "note": "dependency of mcp on Windows only; PyPI license field 'PSF' and the PSF License classifier; not installed here",
+   "evidence": [
+    {
+     "url": "https://pypi.org/pypi/pywin32/312/json",
+     "checked": "2026-12-16"
+    }
+   ]
+  },
+  {
+   "name": "morfeusz2",
+   "version": "1.99.16",
+   "licence": "BSD-2-Clause",
+   "note": "installed metadata gives only the licence URL; the page puts the program (IPI PAN) and the inflectional data needed for analysis under the two-clause BSD licence; the embedded dictionary pl.sgjp.sgjp-2026.11.16 prints the same BSD-2-Clause text via Morfeusz().dict_copyright()",
+   "evidence": [
+    {
+     "url": "http://morfeusz.sgjp.pl/doc/license/",
+     "checked": "2026-12-16"
+    }
+   ]
+  }
+ ],
+ "limits": {
+  "max_text_bytes": 1048576,
+  "max_archive_bytes": 268435456,
+  "archive_depth": 4
+ },
+ "binary": [],
+ "allowed_email_domains": [
+  "example.org",
+  "example.com",
+  "example.net",
+  "example.invalid"
+ ],
+ "allowed_strings": [
+  "/path/to/",
+  "/opt/other",
+  "/opt/py"
+ ],
+ "private_markers": [],
+ "synthetic_signatures_note": "Case numbers invented for tests and examples. They are not taken from any judgment data; a match with a real case is accidental. A case number written right after a prefix from fictitious_prefixes (e.g. 'FIKC I C 7/24') also counts as invented. Anything else that looks like a case number blocks the export.",
+ "fictitious_prefixes": [
+  "FIKC"
+ ],
+ "synthetic_signatures": [
+  "I C 1/24",
+  "I C 5/24",
+  "I C 6/24",
+  "I C 12/24",
+  "I C 5/20",
+  "I C 9/21",
+  "I C 10/21",
+  "I C 900/24",
+  "I C 777/19",
+  "I C 777/23",
+  "II C 777/23",
+  "II K 6/66",
+  "II K 777/17",
+  "III K 7/22",
+  "II AKa 1/23",
+  "II AKa 777/23",
+  "II AKA 777/23",
+  "II AKa 777/22",
+  "II AKa 555/12",
+  "II PK 444/12",
+  "I ACa 777/13",
+  "I ACA 44/13",
+  "I ACa 000044/2013",
+  "II Ns 777/90",
+  "II FSK 1/20",
+  "II FSK 1/2020",
+  "I SA/Wa 2/21",
+  "II OSK 3/22",
+  "II SA/Zm 1/24",
+  "I SA 7778/00",
+  "II SA 7777/03",
+  "KIO 12/20",
+  "KIO 100/23",
+  "KIO 200/23",
+  "KIO 777/24",
+  "KIO 777/10",
+  "KIO 777/2010",
+  "KIO 123/10",
+  "KIO 7001/10",
+  "KIO 7002/10",
+  "KIO/UZP 777/08",
+  "KIO/UZP 123/08",
+  "KIO/UZP 0123/08",
+  "KIO/777/10",
+  "6/II SA 7777/03",
+  "KIO/123/10",
+  "KIO 777/2015",
+  "II SA/Fk 3/24",
+  "II SA/Fk 4/24",
+  "II SA/Fk 5/24",
+  "II SA/Fk 6/24"
+ ]
+}

@@ -1,0 +1,1150 @@
+{
+ "about": "B05 hand review of a stratified sample (seed 505, build 2026-12-15) and regression excerpts for parse_items. Excerpts are short quotations of public legal texts.",
+ "verdict_meaning": {
+  "correct": "status, act and unit (or candidates) agree with a reading of the text",
+  "wrong": "act or unit attribution is wrong, or the text is not a citation",
+  "unclear": "not decided by reading"
+ },
+ "verdicts": [
+  {
+   "n": 0,
+   "status": "resolved",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/1990/179:art-119",
+   "cited": "art. 116",
+   "target_eli": "DU/1990/179",
+   "target_unit_id": "DU/1990/179:art-116",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": ". 119. 1. W razie śmierci policjanta, niezależnie od odprawy pośmiertnej, o której mowa w [[art. 116]] , przysługuje zasiłek pogrzebowy w wysokości: 1) "
+  },
+  {
+   "n": 1,
+   "status": "resolved",
+   "reason": null,
+   "rule": "dzu_notice",
+   "source": "DU/1990/95:art-24fa",
+   "cited": "art. 23 ustawy z dnia 26 października 1995 r. o społecznych formach rozwoju mieszkalnictwa (Dz. U. z 2025 r. poz. 1273 oraz z 2026 r. poz. 39)",
+   "target_eli": "DU/1995/654",
+   "target_unit_id": "DU/1995/654:art-23",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "wzięcia inwestycyjno-budowlanego przez społeczną inicjatywę mieszkaniową, o której mowa w [[art. 23 ustawy z dnia 26 października 1995 r. o społecznych formach rozwoju mieszkalnictwa (Dz. U. z 2025 r. poz. 1273 oraz z 2026 r. poz. 39)]] , w której gmina dysponuje ponad 50 % głosów na z"
+  },
+  {
+   "n": 2,
+   "status": "resolved",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/1998/1118:art-83",
+   "cited": "art. 24a i 27a",
+   "target_eli": "DU/1998/1118",
+   "target_unit_id": "DU/1998/1118:art-27a",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "ysokości nieprzekraczającej odpowiednich świadczeń przewidzianych w ustawie. 1a. Przepisy [[art. 24a i 27a]] stosuje się odpowiednio do rent z tytułu niezdoln"
+  },
+  {
+   "n": 3,
+   "status": "resolved",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/2001/1070:art-131",
+   "cited": "art. 130 § 2",
+   "target_eli": "DU/2001/1070",
+   "target_unit_id": "DU/2001/1070:art-130",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "że na uchwałę o uchyleniu zarządzenia o przerwie w wykonywaniu czynności, o której mowa w [[art. 130 § 2]] ; zażalenie nie wstrzymuje wykonania uchwały. § 5"
+  },
+  {
+   "n": 4,
+   "status": "resolved",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/2002/1270:art-149",
+   "cited": "art. 154 § 6",
+   "target_eli": "DU/2002/1270",
+   "target_unit_id": "DU/2002/1270:art-154",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "yznać od organu na rzecz skarżącego sumę pieniężną do wysokości połowy kwoty określonej w [[art. 154 § 6]] ."
+  },
+  {
+   "n": 5,
+   "status": "resolved",
+   "reason": null,
+   "rule": "amendment_instruction",
+   "source": "DU/2003/2276:art-1",
+   "cited": "art. 430 § 2",
+   "target_eli": "DU/2000/1037",
+   "target_unit_id": "DU/2000/1037:art-430",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "sumy wykupu akcjonariusze mniejszoÊciowi zachowujà wszystkie uprawnienia z akcji.”; 66) w [[art. 430 § 2]] otrzymuje brzmienie: „§ 2. Zmian´ statutu zarzàd "
+  },
+  {
+   "n": 6,
+   "status": "resolved",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/2009/1240:art-2",
+   "cited": "art. 139 ust. 2",
+   "target_eli": "DU/2009/1240",
+   "target_unit_id": "DU/2009/1240:art-139",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "e części budżetowej – rozumie się przez to kierowników jednostek oraz organy wymienione w [[art. 139 ust. 2]] , właściwych ministrów, kierowników urzędów centr"
+  },
+  {
+   "n": 7,
+   "status": "resolved",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/2009/1240:art-66b",
+   "cited": "art. 189 ust. 3b",
+   "target_eli": "DU/2009/1240",
+   "target_unit_id": "DU/2009/1240:art-189",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": " przed upływem pięciu lat od końca roku kalendarzowego, w którym decyzja, o której mowa w [[art. 189 ust. 3b]] , albo decyzja, o której mowa w art. 207 ust. 9, "
+  },
+  {
+   "n": 8,
+   "status": "resolved",
+   "reason": null,
+   "rule": "quoted_text",
+   "source": "DU/2013/1247:art-18",
+   "cited": "art. 20 § 2 i art. 22",
+   "target_eli": "DU/2001/1148",
+   "target_unit_id": "DU/2001/1148:art-22",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "o w postępowaniu w sprawach o wykroczenia, w tym o uprawnieniach określonych w § 1 oraz w [[art. 20 § 2 i art. 22]] , mając na względzie konieczność zrozumienia pouc"
+  },
+  {
+   "n": 9,
+   "status": "resolved",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/2013/455:art-76",
+   "cited": "art. 30 albo art. 89",
+   "target_eli": "DU/2013/455",
+   "target_unit_id": "DU/2013/455:art-30",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": ". 114/128 w art. 28 ust. 2 lit. c lub d rozporządzenia nr 1107/2009, w sposób określony w [[art. 30 albo art. 89]] , lub 8) nie informuje wojewódzkiego inspektora o"
+  },
+  {
+   "n": 10,
+   "status": "resolved",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/2018/1716:art-13",
+   "cited": "art. 2 ust. 2",
+   "target_eli": "DU/2018/1716",
+   "target_unit_id": "DU/2018/1716:art-2",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "i lokalu – w terminie 30 dni od dnia otrzymania wniosku. 2a. W przypadku, o którym mowa w [[art. 2 ust. 2]] , właściwy organ wydaje zaświadczenie w terminie "
+  },
+  {
+   "n": 11,
+   "status": "resolved",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/2020/1933:par-2",
+   "cited": "§ 12 ust. 1 i § 13 ust. 1",
+   "target_eli": "DU/2020/1933",
+   "target_unit_id": "DU/2020/1933:par-12",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "przedsiębiorcę na podstawie § 11 ust. 1 oraz wsparcie uzyskane przez podmiot na podstawie [[§ 12 ust. 1 i § 13 ust. 1]] , jeżeli ten podmiot prowadzi działalność gospoda"
+  },
+  {
+   "n": 12,
+   "status": "resolved",
+   "reason": null,
+   "rule": "anaphora_unit",
+   "source": "DU/2023/1723:art-46",
+   "cited": "art. 19a ust. 2 pkt 1 oraz ust. 3 ustawy zmienianej w art. 19",
+   "target_eli": "DU/2006/1119",
+   "target_unit_id": "DU/2006/1119:art-19a",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "Art. 46. Należności z tytułu opłat lub wpłat, o których mowa w [[art. 19a ust. 2 pkt 1 oraz ust. 3 ustawy zmienianej w art. 19]] , od podmiotów będących w upadłości lub likwidacj"
+  },
+  {
+   "n": 13,
+   "status": "resolved",
+   "reason": null,
+   "rule": "amendment_instruction",
+   "source": "DU/2025/1085:art-1",
+   "cited": "art. 218a",
+   "target_eli": "DU/2015/978",
+   "target_unit_id": "DU/2015/978:art-218a",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": "4) w art. 215 wyraz „trzech” zastępuje się wyrazem „czterech”; 35) po art. 218 dodaje się [[art. 218a]] w brzmieniu: „Art. 218a. 1. Postępowanie o zatwie"
+  },
+  {
+   "n": 14,
+   "status": "resolved",
+   "reason": null,
+   "rule": "quoted_text",
+   "source": "DU/2026/605:art-13c",
+   "cited": "art. 13",
+   "target_eli": "DU/2001/747",
+   "target_unit_id": "DU/2001/747:art-13",
+   "verdict": "correct",
+   "note": "właściwy akt i jednostka",
+   "excerpt": " spożycia przez ludzi spełniającej wymagania określone w przepisach wydanych na podstawie [[art. 13]] : a) przyczynę występowania w wodzie przeznaczone"
+  },
+  {
+   "n": 15,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/1974/177:poczatek",
+   "cited": "§ 1",
+   "target_eli": "DU/1974/177",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "nagłówek „§ 1 ,.” z błędu OCR odczytany jako odesłanie",
+   "excerpt": "szkolnict\\vi~ . wyższym ' (Dz. U. z' 1973 r. Nr '32; p@z. 191) zarząd~asi~,conastępuje~ . [[§ 1]] ,. 1. , ,J' Przekształca się: 1) Wyższą SZkblę Na"
+  },
+  {
+   "n": 16,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/1997/328:par-9",
+   "cited": "§ 1 pkt 1, 2",
+   "target_eli": "DU/1997/328",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; numer naprawdę się powtarza (kilka pozycji Dz.U. w jednym PDF)",
+   "excerpt": "go: 1) załącznik nr 13 do rozporządzania - wodniesieniu do uprawnionych, o których mowa w [[§ 1 pkt 1, 2]] ) załącznik nr 14 do rozporządzenia - w odniesien"
+  },
+  {
+   "n": 17,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/2002/1932:par-2:2",
+   "cited": "§ 1 ust. 2 pkt 3",
+   "target_eli": "DU/2002/1932",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "„roz- porządzenia” przeniesione i zniekształcone w przypisie; to odesłanie do innego rozporządzenia, nie wewnętrzne",
+   "excerpt": "olnictwa i Rozwoju Wsi kieruje dzia∏em administracji rzàdowej — rynki rolne, na podstawie [[§ 1 ust. 2 pkt 3]] roz- porzàdzenia Prezesa Rady Ministrów z dnia 29"
+  },
+  {
+   "n": 18,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/2003/2072:par-3:13",
+   "cited": "§ 3",
+   "target_eli": "DU/2003/2072",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "numeracja dziesiętna „§ 3.08” odczytana jako § 3",
+   "excerpt": "wych w drodze 1. Statki ˝aglowe powinny pokazywaç: w nocy: a) Êwiat∏a burtowe okreÊlone w [[§ 3]] .08 ust. 1 lit. b, przy czym Êwiat∏a te mogà byç "
+  },
+  {
+   "n": 19,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/2005/1569:par-1",
+   "cited": "§ 1 ust. 1 pkt 1—3",
+   "target_eli": "DU/2005/1569",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; numer naprawdę się powtarza (kilka pozycji Dz.U. w jednym PDF)",
+   "excerpt": "e i prowadzone przez COS lub innà jednostk´ organizacyjnà; 2) szkolenia, o których mowa w [[§ 1 ust. 1 pkt 1—3]] , funkcjonariusza wykonujàcego czynnoÊci operacyj"
+  },
+  {
+   "n": 20,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/2005/1618:par-2",
+   "cited": "§ 1",
+   "target_eli": "DU/2005/1618",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; numer naprawdę się powtarza (kilka pozycji Dz.U. w jednym PDF)",
+   "excerpt": "e˝ instytucjom Wspólnot, o których mowa w § 7c ust. 1 pkt 1 rozporzàdzenia wymienionego w [[§ 1]] , w odniesieniu do towarów i us∏ug nabytych przez"
+  },
+  {
+   "n": 21,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/2007/942:par-1",
+   "cited": "§ 2",
+   "target_eli": "DU/2007/942",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; numer naprawdę się powtarza (kilka pozycji Dz.U. w jednym PDF)",
+   "excerpt": "y pokrywa si´ z punktem granicy portu od strony làdu, oznaczonym w opisie granicy portu w [[§ 2]] jako nr 21. granica portu biegnie na pó∏nocny wsc"
+  },
+  {
+   "n": 22,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "amendment_instruction",
+   "source": "DU/2009/1514:par-1",
+   "cited": "§ 2",
+   "target_eli": "DU/2006/1506",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; numer naprawdę się powtarza (kilka pozycji Dz.U. w jednym PDF)",
+   "excerpt": "iejskich (Dz. U. Nr 204, poz. 1506, z póên. zm.2)) wprowadza si´ nast´pujàce zmiany: 1) w [[§ 2]] w pkt 7: 1) Minister Finansów kieruje dzia∏em adm"
+  },
+  {
+   "n": 23,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "quoted_text",
+   "source": "DU/2010/143:art-48d",
+   "cited": "art. 51 ust. 1 pkt 1 i 2",
+   "target_eli": "DU/1995/433",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; numer naprawdę się powtarza (kilka pozycji Dz.U. w jednym PDF)",
+   "excerpt": " pokrywa się z dotacji budżetowej. 4. Koszty zajmowania przez żołnierzy, o których mowa w [[art. 51 ust. 1 pkt 1 i 2]] , miejsc w internacie lub kwaterze internatowej o"
+  },
+  {
+   "n": 24,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/2013/1650:art-106d",
+   "cited": "art. 106a ust. 2",
+   "target_eli": "DU/2013/1650",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; tekst ujednolicony zawiera brzmienie obecne [..] i przyszłe <..>",
+   "excerpt": "entu podróży lub innego dokumentu potwierdzającego tożsamość w przypadku, o którym mowa w [[art. 106a ust. 2]] . 2. Cudzoziemiec, składając wniosek o udzielenie"
+  },
+  {
+   "n": 25,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/2017/2497:par-8:4",
+   "cited": "§ 2 ust. 1 pkt 1",
+   "target_eli": "DU/2017/2497",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; numer naprawdę się powtarza (kilka pozycji Dz.U. w jednym PDF)",
+   "excerpt": "§ 8. 1. Wypłata środków z tytułu określonego w [[§ 2 ust. 1 pkt 1]] nastąpi bezwarunkowo i niezwłocznie po otrzymaniu"
+  },
+  {
+   "n": 26,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "amendment_instruction",
+   "source": "DU/2020/1493:art-10",
+   "cited": "art. 24",
+   "target_eli": "DU/2011/657",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; tekst ujednolicony zawiera brzmienie obecne [..] i przyszłe <..>",
+   "excerpt": ") ust. 4c otrzymuje brzmienie: „4c. Przepis art. 19 ust. 15 stosuje się odpowiednio.”; 9) [[art. 24]] otrzymuje brzmienie: „Art. 24. 1. System Ewidencj"
+  },
+  {
+   "n": 27,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "dzu_notice",
+   "source": "DU/2024/351:poczatek",
+   "cited": "art. 64b ust. 2 ustawy z dnia 27 marca 2023 r. o planowaniu i zagospodarowaniu przestrzennym (Dz. U. z 2023 r. poz. 977, z późn. zm.2)",
+   "target_eli": "DU/2003/717",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; tekst ujednolicony zawiera brzmienie obecne [..] i przyszłe <..>",
+   "excerpt": "u o ustalenie lokalizacji inwestycji celu publicznego albo warunków zabudowy Na podstawie [[art. 64b ust. 2 ustawy z dnia 27 marca 2023 r. o planowaniu i zagospodarowaniu przestrzennym (Dz. U. z 2023 r. poz. 977, z późn. zm.2)]] ) zarządza się, co następuje:"
+  },
+  {
+   "n": 28,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "amendment_instruction",
+   "source": "DU/2025/1676:art-4",
+   "cited": "art. 78",
+   "target_eli": "DU/2011/151",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; tekst ujednolicony zawiera brzmienie obecne [..] i przyszłe <..>",
+   "excerpt": "olitej Polskiej” dodaje się wyrazy „lub pobranym w ramach świadczeń na rzecz obrony”; 18) [[art. 78]] otrzymuje brzmienie: „Art. 78. 1. Osoba podlegają"
+  },
+  {
+   "n": 29,
+   "status": "ambiguous",
+   "reason": "duplicate_label",
+   "rule": "internal",
+   "source": "DU/2025/505:par-13:2",
+   "cited": "§ 12 ust. 1",
+   "target_eli": "DU/2025/505",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "właściwa jednostka wśród kandydatów; numer naprawdę się powtarza (kilka pozycji Dz.U. w jednym PDF)",
+   "excerpt": "§ 13. W przypadku gdy liczba przekroczeń, o których mowa w [[§ 12 ust. 1]] , jest nie niższa niż 4, lub w przypadku każdego "
+  },
+  {
+   "n": 30,
+   "status": "range",
+   "reason": null,
+   "rule": "date_in_act",
+   "source": "DU/1991/24:art-77a",
+   "cited": "art. 13 ust. 2 i 3, art. 14, art. 15 ust. 1–2a, 2f–2j i 4, art. 16 ust. 1, 2 i 6 oraz art. 17–18a ustawy z dnia 24 kwietnia 2003 r.",
+   "target_eli": "DU/2003/873",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "zakres rozwinięty poprawnie",
+   "excerpt": "iu otwartego konkursu ofert. Do udzielenia tego wsparcia stosuje się odpowiednio przepisy [[art. 13 ust. 2 i 3, art. 14, art. 15 ust. 1–2a, 2f–2j i 4, art. 16 ust. 1, 2 i 6 oraz art. 17–18a ustawy z dnia 24 kwietnia 2003 r.]] o działalności pożytku publicznego i o wolontaria"
+  },
+  {
+   "n": 31,
+   "status": "range",
+   "reason": null,
+   "rule": "act_name_latest",
+   "source": "DU/1997/557:art-202a",
+   "cited": "art. 77–79 Kodeksu karnego",
+   "target_eli": "DU/1997/553",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "zakres rozwinięty poprawnie",
+   "excerpt": "runkowo zwolnić z odbycia reszty kary, jeżeli zostały spełnione warunki, o których mowa w [[art. 77–79 Kodeksu karnego]] , a wyniki leczenia za tym przemawiają; dozór jes"
+  },
+  {
+   "n": 32,
+   "status": "range",
+   "reason": null,
+   "rule": "act_name_latest",
+   "source": "DU/2013/1247:art-15",
+   "cited": "art. 72, art. 74 § 1, art. 75–79, art. 80a, art. 81, art. 81a, art. 84–89, art. 157 § 1 i 2, art. 174–176, art. 300, art. 301, art. 315 § 1, art. 316, art. 321,",
+   "target_eli": "DU/1997/555",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "zakres rozwinięty poprawnie",
+   "excerpt": "nomocnika stosuje się odpowiednio dotyczące podejrzanego, oskarżonego i obrońcy przepisy: [[art. 72, art. 74 § 1, art. 75–79, art. 80a, art. 81, art. 81a, art. 84–89, art. 157 § 1 i 2, art. 174–176, art. 300, art. 301, art. 315 § 1, art. 316, art. 321, art. 323 § 2, art. 334 § 6 zdanie pierwsze, art. 338 § 1, art. 343 § 5, art. 353 § 2, art. 386, art. 389, art. 390, art. 391 § 2, art. 431 § 2 i 3, art. 434, art. 435, art. 440, art. 443, art. 453 § 3, art. 454 § 1, art. 455, art. 524 § 3, art. 540 § 2 i 3, art. 542 § 2, art. 545 § 1, art. 547 § 3, art. 548, art. 624 § 1, art. 627, art. 630, art. 632–633 oraz art. 636 § 1 Kodeksu postępowania karnego]] .”, b) § 5 otrzymuje brzmienie: „§ 5. Do podmiotu"
+  },
+  {
+   "n": 33,
+   "status": "range",
+   "reason": null,
+   "rule": "anaphora_unit",
+   "source": "DU/2013/1608:art-3",
+   "cited": "art. 29–31 ustawy zmienianej w art. 1",
+   "target_eli": "DU/2004/535",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "zakres rozwinięty poprawnie",
+   "excerpt": " których mowa w art. 7 ust. 1 i 3, podstawę opodatkowania ustala się zgodnie z przepisami [[art. 29–31 ustawy zmienianej w art. 1]] , w brzmieniu obowiązującym przed dniem 1 styczni"
+  },
+  {
+   "n": 34,
+   "status": "range",
+   "reason": null,
+   "rule": "quoted_text",
+   "source": "DU/2013/613:art-7",
+   "cited": "art. 426–441",
+   "target_eli": "DU/2003/535",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "zakres rozwinięty poprawnie",
+   "excerpt": " reprezentujący dwie trzecie funduszu udziałowego kasy. 4. W pozostałym zakresie przepisy [[art. 426–441]] stosuje się odpowiednio.”. ww w."
+  },
+  {
+   "n": 35,
+   "status": "range",
+   "reason": null,
+   "rule": "internal",
+   "source": "DU/2018/1693:art-495",
+   "cited": "art. 194–196 i art. 198",
+   "target_eli": "DU/2018/1693",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "cytowane artykuły KPC w nowelizacji uznane za własne artykuły aktu (cytat dłuższy niż własne artykuły)",
+   "excerpt": "o rozszerzyć żądanie pozwu o świadczenia za dalsze okresy. § 3. (uchylony) § 4. Przepisów [[art. 194–196 i art. 198]] nie stosuje się."
+  },
+  {
+   "n": 36,
+   "status": "range",
+   "reason": null,
+   "rule": "dzu_notice",
+   "source": "DU/2018/1746:par-2",
+   "cited": "art. 1–7, art. 18, art. 24, art. 25, art. 35, art. 36, art. 38–42, art. 47, art. 62–73 oraz art. 80–87 ustawy z dnia 15 listopada 1984 r. ‒ Prawo przewozowe (Dz",
+   "target_eli": "DU/1984/272",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "zakres rozwinięty poprawnie",
+   "excerpt": "nia 7 lipca 1994 r. – Prawo budowlane (Dz. U. z 2018 r. poz. 1202, 1276, 1496 i 1669), b) [[art. 1–7, art. 18, art. 24, art. 25, art. 35, art. 36, art. 38–42, art. 47, art. 62–73 oraz art. 80–87 ustawy z dnia 15 listopada 1984 r. ‒ Prawo przewozowe (Dz. U. z 2017 r. poz. 1983)]] , c) 2) art. 1–8, art. 29 oraz art. 38 ustawy z d"
+  },
+  {
+   "n": 37,
+   "status": "range",
+   "reason": null,
+   "rule": "quoted_text",
+   "source": "DU/2019/1655:art-300101",
+   "cited": "art. 422–427",
+   "target_eli": "DU/2000/1037",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "zakres rozwinięty poprawnie",
+   "excerpt": "Art. 300101. Przepisy [[art. 422–427]] stosuje się odpowiednio do uchwał akcjonariuszy. "
+  },
+  {
+   "n": 38,
+   "status": "range",
+   "reason": null,
+   "rule": "amendment_instruction",
+   "source": "DU/2021/922:art-14b",
+   "cited": "art. 15–17",
+   "target_eli": "DU/2015/1265",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "zakres rozwinięty poprawnie",
+   "excerpt": "wach zgłoszenia, o którym mowa w ust. 1, jest Główny Inspektor Nadzoru Budowlanego.”; 19) [[art. 15–17]] otrzymują brzmienie: „Art. 15. 1. Jeżeli do przep"
+  },
+  {
+   "n": 39,
+   "status": "range",
+   "reason": null,
+   "rule": "quoted_text",
+   "source": "DU/2022/1933:art-38b",
+   "cited": "art. 43s, art. 43t, art. 43y–43zb, art. 43zg ust. 2 oraz art. 43zj ust. 1",
+   "target_eli": "DU/2010/523",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "zakres rozwinięty poprawnie",
+   "excerpt": "je brzmienie: „Art. 43ze. Do szkolenia specjalistycznego stosuje się odpowiednio przepisy [[art. 43s, art. 43t, art. 43y–43zb, art. 43zg ust. 2 oraz art. 43zj ust. 1]] .”; 37) po art. 43ze dodaje się art. 43zea w brzm"
+  },
+  {
+   "n": 40,
+   "status": "act_only",
+   "reason": "target_unsplit",
+   "rule": "internal",
+   "source": "DU/1948/170:bez-podzialu",
+   "cited": "art. 2 ust. 7",
+   "target_eli": "DU/1948/170",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "tekst OCR rozbił listę; „art. 2 ust. 7” dotyczy ustawy wskazanej dalej, nie aktu własnego",
+   "excerpt": "niu p~zedsięh,ior~tw na własność Państwa. Millister Przemysłu i Handlu:' Na , podstawie ' [[art. 2 ust. 7]] . art., 3 ~. 5 i art. l(l -~stawy z dnia ,3 stycz"
+  },
+  {
+   "n": 41,
+   "status": "act_only",
+   "reason": "not_found_segmentation",
+   "rule": "internal",
+   "source": "DU/1993/437:par-10:2",
+   "cited": "§ 11",
+   "target_eli": "DU/1993/437",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "nagłówek „§ 11 .” z odstępem przed kropką odczytany jako odesłanie",
+   "excerpt": "ażone w urządzenia kontrolno - pomiarowe umożl i wiające łatwą ocenę prawidłowości pracy. [[§ 11]] . Na całym terenie oczyszczalni ścieków i wokół s"
+  },
+  {
+   "n": 42,
+   "status": "act_only",
+   "reason": "not_in_consolidated_text",
+   "rule": "amendment_instruction",
+   "source": "DU/1999/1226:art-1",
+   "cited": "art.18",
+   "target_eli": "DU/1995/654",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "art. 18 zmieniany w 1999 r.; brak w tekście ujednoliconym, akt właściwy",
+   "excerpt": "niu z ministrem właściwym do spraw gospodarki przestrzennej i mieszkaniowej ustala\"; 6) w [[art.18]] : a) pkt 1 otrzymuje brzmienie: \" 1) udzielanie, "
+  },
+  {
+   "n": 43,
+   "status": "act_only",
+   "reason": "not_found_segmentation",
+   "rule": "internal",
+   "source": "DU/2000/695:poczatek",
+   "cited": "art. 23",
+   "target_eli": "DU/2000/695",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "Początek PDF zawiera tekst innej ustawy (kilka pozycji w jednym pliku); przypisano akt własny",
+   "excerpt": "zydent”; 3) u˝yte w art. 2 w pkt 7 w lit. b), w art. 19 w ust. 1 w zdaniu wst´pnym oraz w [[art. 23]] w ust. 1 w ró˝nych przypadkach i liczbach wyrazy "
+  },
+  {
+   "n": 44,
+   "status": "act_only",
+   "reason": "not_in_consolidated_text",
+   "rule": "amendment_instruction",
+   "source": "DU/2001/1801:art-4",
+   "cited": "art. 2, 3, 7 pkt 2",
+   "target_eli": "DU/2001/961",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy; art. 2 i 3 skreślane tą samą zmianą",
+   "excerpt": " się następujące zmiany: 1) skreśla się art. 2 i 3; 2) w art. 12 w pkt 2: a) wyrazy „oraz [[art. 2, 3, 7 pkt 2]] ” zastępuje się wyrazami „oraz art. 7 pkt 2”, b) "
+  },
+  {
+   "n": 45,
+   "status": "act_only",
+   "reason": "not_in_consolidated_text",
+   "rule": "amendment_instruction",
+   "source": "DU/2004/2533:art-4",
+   "cited": "art. 26 ust. 1c",
+   "target_eli": "DU/2004/894",
+   "target_unit_id": null,
+   "verdict": "unclear",
+   "note": "nowelizacja ustawy zmieniającej; nie rozstrzygnięto, czy ust. 1c dotyczy tej ustawy czy ustawy o CIT",
+   "excerpt": "3—7 stosuje si´ odpowiednio do podmiotów wymienionych w za∏àczniku nr 5 do ustawy.”; 5) w [[art. 26 ust. 1c]] otrzymuje brzmienie: „1c. Osoby prawne i jednostk"
+  },
+  {
+   "n": 46,
+   "status": "act_only",
+   "reason": "not_in_consolidated_text",
+   "rule": "quoted_text",
+   "source": "DU/2005/1199:art-20o",
+   "cited": "art. 20m i art. 20n",
+   "target_eli": "DU/1997/926",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "art. 20m–20n dodane tą nowelizacją, w obecnym tekście Ordynacji ich brak",
+   "excerpt": "Art. 20o. Opłaty, o których mowa w [[art. 20m i art. 20n]] , stanowią dochód budżetu państwa."
+  },
+  {
+   "n": 47,
+   "status": "act_only",
+   "reason": "not_found_segmentation",
+   "rule": "internal",
+   "source": "DU/2006/1281:par-40",
+   "cited": "§ 38 i 39",
+   "target_eli": "DU/2006/1281",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy; § 38–39 nie wyodrębnione z tekstu (luka podziału), powód zgodny",
+   "excerpt": "§ 40. Nale˝noÊci okreÊlone w [[§ 38 i 39]] wyp∏aca si´ funkcjonariuszowi w jednostce organiz"
+  },
+  {
+   "n": 48,
+   "status": "act_only",
+   "reason": "not_in_consolidated_text",
+   "rule": "quoted_text",
+   "source": "DU/2007/794:art-49",
+   "cited": "art. 23a ust. 1",
+   "target_eli": "DU/2004/897",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy; art. 23a nie występuje w obecnym tekście",
+   "excerpt": "ów bezpoÊrednich, w tym dostawców, którym zosta∏a przyznana rekompensata, o której mowa w [[art. 23a ust. 1]] , podmioty skupujàce oraz podmioty wymienione w a"
+  },
+  {
+   "n": 49,
+   "status": "act_only",
+   "reason": "not_found_segmentation",
+   "rule": "internal",
+   "source": "DU/2009/1075:art-10111",
+   "cited": "art. 120",
+   "target_eli": "DU/2009/1075",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "„uchyla się art. 120” w cytowanej nowelizacji innego aktu; brak gospodarza zmiany",
+   "excerpt": "ylko do ràk wierzyciela, któremu ona przys∏uguje, o ile jego wierzytelnoÊç 31) uchyla si´ [[art. 120]] ."
+  },
+  {
+   "n": 50,
+   "status": "act_only",
+   "reason": "not_in_consolidated_text",
+   "rule": "quoted_text",
+   "source": "DU/2015/1991:art-107s",
+   "cited": "art. 107ze ust. 3",
+   "target_eli": "DU/2001/1381",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy; art. 107ze brak w obecnym tekście",
+   "excerpt": " albo, w uzasadnionych przypadkach, w dziedzinie pokrewnej, albo decyzję, o której mowa w [[art. 107ze ust. 3]] . 5. Członkiem PKE nie może być osoba skazana pra"
+  },
+  {
+   "n": 51,
+   "status": "act_only",
+   "reason": "not_in_consolidated_text",
+   "rule": "quoted_text",
+   "source": "DU/2016/1955:art-1",
+   "cited": "art. 230 § 2, art. 232, art. 234 § 1–31, art. 235–2352, art. 237–2372, art. 2377 § 1 pkt 1 i § 2–4, art. 2378 § 1, art. 2379 § 3, art.",
+   "target_eli": "DU/1990/179",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "lista przepisów Kodeksu pracy (wskazanie aktu dalej w zdaniu) przypisana ustawie o Policji",
+   "excerpt": "ofilaktycznych pracowników oraz dokumentowania i kontroli badań okresowych i kontrolnych, [[art. 230 § 2, art. 232, art. 234 § 1–31, art. 235–2352, art. 237–2372, art. 2377 § 1 pkt 1 i § 2–4, art. 2378 § 1, art. 2379 § 3, art.]] 23711 § 4 oraz art. 23711a § 4. 7. Przepisów art."
+  },
+  {
+   "n": 52,
+   "status": "act_only",
+   "reason": "possibly_added_later",
+   "rule": "dzu_address",
+   "source": "DU/2016/2110:poczatek",
+   "cited": "art. 38a ustawy z dnia 11 lutego 2016 r. o zmianie ustawy o działach administracji rządowej oraz niektórych innych ustaw (Dz. U. poz. 266 i 1592)",
+   "target_eli": "DU/2016/266",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "przykład „mógł zostać dodany później”: art. 38a brak w tekście pierwotnym ustawy zmieniającej",
+   "excerpt": "u państwa oraz kwot wynagrodzeń określonych w ustawie budżetowej na rok 2016 Na podstawie [[art. 38a ustawy z dnia 11 lutego 2016 r. o zmianie ustawy o działach administracji rządowej oraz niektórych innych ustaw (Dz. U. poz. 266 i 1592)]] zarządza się, co następuje:"
+  },
+  {
+   "n": 53,
+   "status": "act_only",
+   "reason": "not_in_consolidated_text",
+   "rule": "date_in_act",
+   "source": "DU/2017/70:par-3",
+   "cited": "art. 8 ust. 1 ustawy z dnia 11 marca 2004 r.",
+   "target_eli": "DU/2004/625",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "błędne powiązanie ELI obwieszczenia „o ochronie zdrowia zwierząt” z DU/2004/625; teraz flaga notice_title_differs",
+   "excerpt": "dmiot do nakazów lub zakazów wynikających z decyzji administracyjnej wydanej na podstawie [[art. 8 ust. 1 ustawy z dnia 11 marca 2004 r.]] o ochronie zdrowia zwierząt oraz zwalczaniu choró"
+  },
+  {
+   "n": 54,
+   "status": "act_only",
+   "reason": "range_not_found",
+   "rule": "quoted_text",
+   "source": "DU/2018/1349:art-6",
+   "cited": "art. 52–55, art. 61 § 2–6, art. 90, art. 91 § 2, art. 93, art. 96–122, art. 145 § 1 pkt 1 lit. b, pkt 2 i 3 oraz art. 243–262",
+   "target_eli": "DU/2018/130",
+   "target_unit_id": null,
+   "verdict": "wrong",
+   "note": "lista przepisów p.p.s.a. w cytacie przypisana aktowi zmienianemu",
+   "excerpt": "02) dotyczące spraw ze skarg, o których mowa w art. 3 § 2 pkt 1 tej ustawy, z wyłączeniem [[art. 52–55, art. 61 § 2–6, art. 90, art. 91 § 2, art. 93, art. 96–122, art. 145 § 1 pkt 1 lit. b, pkt 2 i 3 oraz art. 243–262]] , z tym, że termin, o którym mowa w art. 193 tej "
+  },
+  {
+   "n": 55,
+   "status": "act_not_local",
+   "reason": "not_in_release",
+   "rule": "date_title",
+   "source": "DU/1994/214:art-15d",
+   "cited": "art. 22b ustawy z dnia 24 lipca 1999 r.",
+   "target_eli": "DU/1999/802",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "żby Celnej, których stosunek pracy został przekształcony w stosunek służbowy na podstawie [[art. 22b ustawy z dnia 24 lipca 1999 r.]] o Służbie Celnej lub art. 99 ustawy z dnia 27 sie"
+  },
+  {
+   "n": 56,
+   "status": "act_not_local",
+   "reason": "not_in_release",
+   "rule": "amendment_instruction",
+   "source": "DU/1995/478:poczatek",
+   "cited": "art. 8a",
+   "target_eli": "DU/1990/344",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "oże wstą­ pić do procesu w charakterze interwenienta ubocznego.\"; 8) po art. 8 dodaje się [[art. 8a]] w brzmieniu : \"Art. 8a . Sądy , organy prokuratur"
+  },
+  {
+   "n": 57,
+   "status": "act_not_local",
+   "reason": "not_in_release",
+   "rule": "amendment_instruction",
+   "source": "DU/1998/717:art-65",
+   "cited": "art. 66a",
+   "target_eli": "DU/1971/116",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "uje się wyrazami \"Ministra Spraw Wewnętrznych i Administracji\"; 36) po art. 66 dodaje się [[art. 66a]] w brzmieniu: 2006-12-20 ©Kancelaria Sejmu s. 20/3"
+  },
+  {
+   "n": 58,
+   "status": "act_not_local",
+   "reason": "not_dz_u",
+   "rule": "non_du",
+   "source": "DU/2000/1250:art-17a",
+   "cited": "art. 24 rozporządzenia 2021/821",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "j Polskiej do Grupy Koordynacyjnej ds. Produktów Podwójnego Zastosowania, o której mowa w [[art. 24 rozporządzenia 2021/821]] ; 11) wzywania eksportera, pośrednika lub dostawc"
+  },
+  {
+   "n": 59,
+   "status": "act_not_local",
+   "reason": "not_in_release",
+   "rule": "amendment_instruction",
+   "source": "DU/2000/816:art-1",
+   "cited": "art. 27a",
+   "target_eli": "DU/1992/341",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "mi „gier losowych, zak∏adów wzajemnych lub gier na automatach”; 25) po art. 27 dodaje si´ [[art. 27a]] w brzmieniu: „Art. 27a. O zezwolenia, o których m"
+  },
+  {
+   "n": 60,
+   "status": "act_not_local",
+   "reason": "not_in_release",
+   "rule": "quoted_text",
+   "source": "DU/2006/1032:art-43j",
+   "cited": "art. 8 ust. 1 pkt 3b",
+   "target_eli": "DU/1991/408",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "rt. 45a w brzmieniu: „Art. 45a. 1. W zak∏adzie opieki zdrowotnej, utworzonym na podstawie [[art. 8 ust. 1 pkt 3b]] , sk∏ad rady spo∏ecznej, zadania, czas trwania ka"
+  },
+  {
+   "n": 61,
+   "status": "act_not_local",
+   "reason": "not_in_release",
+   "rule": "dzu_address",
+   "source": "DU/2007/1265:poczatek",
+   "cited": "art. 182 ust. 4 ustawy z dnia 12 kwietnia 2001 r. — Ordynacja wyborcza do Sejmu Rzeczypospolitej Polskiej i do Senatu Rzeczypospolitej Polskiej (Dz. U. Nr 46, p",
+   "target_eli": "DU/2001/499",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "ych oraz ramowego podzia∏u czasu w programach ogólnokrajowych i regionalnych Na podstawie [[art. 182 ust. 4 ustawy z dnia 12 kwietnia 2001 r. — Ordynacja wyborcza do Sejmu Rzeczypospolitej Polskiej i do Senatu Rzeczypospolitej Polskiej (Dz. U. Nr 46, poz. 499, z póên. zm.1)]] ) zarzàdza si´, co nast´puje:"
+  },
+  {
+   "n": 62,
+   "status": "act_not_local",
+   "reason": "not_dz_u",
+   "rule": "non_du",
+   "source": "DU/2013/21:art-102a",
+   "cited": "art. 13 ust. 1 lit. b–j rozporządzenia 1257/2013",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "kt 24 rozporządzenia 1257/2013; 5) zaświadczenie o zgodności z wymogami, o których mowa w [[art. 13 ust. 1 lit. b–j rozporządzenia 1257/2013]] , wydane przez uznaną organizację upoważnioną zgo"
+  },
+  {
+   "n": 63,
+   "status": "act_not_local",
+   "reason": "not_in_release",
+   "rule": "date_title",
+   "source": "DU/2015/1170:par-5",
+   "cited": "art. 12 ust. 1 pkt 3 ustawy z dnia 18 grudnia 2003 r. o ochronie roślin (Dz. U. z 2014 r. poz. 621, z późn. zm.3)",
+   "target_eli": "DU/2004/94",
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "a nr 702/2014, zwanemu dalej „producentem rolnym”, wpisanemu do rejestru, o którym mowa w [[art. 12 ust. 1 pkt 3 ustawy z dnia 18 grudnia 2003 r. o ochronie roślin (Dz. U. z 2014 r. poz. 621, z późn. zm.3)]] ), może być udzielona dotacja, na jego wniosek, n"
+  },
+  {
+   "n": 64,
+   "status": "act_not_local",
+   "reason": "not_dz_u",
+   "rule": "non_du",
+   "source": "DU/2022/1770:par-3",
+   "cited": "art. 9 ust. 4 rozporządzenia 2017/40",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt właściwy, poza lokalnym wydaniem albo spoza Dz.U.",
+   "excerpt": "gi rozporządzenia 2017/39; 4) przygotowuje roczne sprawozdanie kontrolne, o którym mowa w [[art. 9 ust. 4 rozporządzenia 2017/40]] , oraz przekazuje to sprawozdanie Komisji Europej"
+  },
+  {
+   "n": 65,
+   "status": "act_unidentified",
+   "reason": "anaphora_ambiguous",
+   "rule": "unresolved",
+   "source": "DU/1997/348:art-45",
+   "cited": "art. 64 ust. 1 ustawy wymienionej w ust. 1da",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony; „ustawy wymienionej/zmienianej w …” wskazuje przepis, którego nie odczytano jako jednego aktu",
+   "excerpt": "t. 60 ust. 1 ustawy wymienionej w ust. 1da, ustalaną na podstawie stawki, o której mowa w [[art. 64 ust. 1 ustawy wymienionej w ust. 1da]] , obowiązującej w danym roku. Opłata, o której mo"
+  },
+  {
+   "n": 66,
+   "status": "act_unidentified",
+   "reason": "date_ambiguous",
+   "rule": "unresolved",
+   "source": "DU/2000/1193:art-6948",
+   "cited": "art. 12 ust. 2, art. 20 ust. 3, art. 41 pkt 4 i 5, art. 44 ust. 1 pkt 5, art. 46 ust. 2, art. 55 i art. 60 ust. 1",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony; nie przypisano złego aktu",
+   "excerpt": "ny w ca∏oÊci lub w istotnej cz´Êci. § 3. Wpisy z urz´du dokonywane przez sàd na podstawie [[art. 12 ust. 2, art. 20 ust. 3, art. 41 pkt 4 i 5, art. 44 ust. 1 pkt 5, art. 46 ust. 2, art. 55 i art. 60 ust. 1]] oraz wpisy dokonywane przez sàd na podstawie art."
+  },
+  {
+   "n": 67,
+   "status": "act_unidentified",
+   "reason": "act_name_unresolved",
+   "rule": "unresolved",
+   "source": "DU/2016/1549:par-33",
+   "cited": "art. 17 ust.1 lub ust. 2 lub 2a Pzp",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony; nie przypisano złego aktu",
+   "excerpt": "następujących sposobów: na stronie internetowej – 30 – ﻿ – 20 – Poz. 1549 3) l Naruszenie [[art. 17 ust.1 lub ust. 2 lub 2a Pzp]] , przez zaniechanie obowiązku wyłączenia z postęp"
+  },
+  {
+   "n": 68,
+   "status": "act_unidentified",
+   "reason": "designator_not_found",
+   "rule": "unresolved",
+   "source": "DU/2017/2469:par-2",
+   "cited": "art. 14",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony; nie przypisano złego aktu",
+   "excerpt": "ędnieniem warunków naturalnych dla całego Bałtyku, w szczególności w kontekście nie tylko [[art. 14]] (1) (d) Dyrektywy Ramowej w Sprawie Strategii Mor"
+  },
+  {
+   "n": 69,
+   "status": "act_unidentified",
+   "reason": "amended_act_unknown",
+   "rule": "unresolved",
+   "source": "DU/2018/106:art-11p",
+   "cited": "art. 11n ust. 1",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony; nie przypisano złego aktu",
+   "excerpt": " 11p. 1. Jeżeli jest to konieczne dla skutecznego zapobieżenia przestępstwom określonym w [[art. 11n ust. 1]] lub ich wykrycia, ustalenia ich sprawców, uzyskan"
+  },
+  {
+   "n": 70,
+   "status": "act_unidentified",
+   "reason": "act_name_unresolved",
+   "rule": "unresolved",
+   "source": "DU/2018/611:par-8",
+   "cited": "art. 55 ust. 5 pkt 2 i 4 ustawy",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony; nie przypisano złego aktu",
+   "excerpt": "t 1 i 3 ustawy – wysokość wskaźnika wynosi 2,6; 2) kwot dotacji celowej, o których mowa w [[art. 55 ust. 5 pkt 2 i 4 ustawy]] – wysokość wskaźnika wynosi 2,8; 3) kwoty refunda"
+  },
+  {
+   "n": 71,
+   "status": "act_unidentified",
+   "reason": "bare_act_noun",
+   "rule": "unresolved",
+   "source": "DU/2019/1988:par-12",
+   "cited": "§ 10 ust. 1 pkt 14 rozporządzenia",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony; nie przypisano złego aktu",
+   "excerpt": "utto dostaw towarów i świadczenia usług opodatkowanych na zasadach marży, o której mowa w [[§ 10 ust. 1 pkt 14 rozporządzenia]] , powinny być wykazywane poszczególne marże (w ty"
+  },
+  {
+   "n": 72,
+   "status": "act_unidentified",
+   "reason": "anaphora_ambiguous",
+   "rule": "unresolved",
+   "source": "DU/2020/2320:art-160",
+   "cited": "art. 139 § 1 zdanie pierwsze ustawy zmienianej w art. 8210",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony; „ustawy wymienionej/zmienianej w …” wskazuje przepis, którego nie odczytano jako jednego aktu",
+   "excerpt": ", wyraziła zgodę na dokonywanie doręczeń na adres do doręczeń elektronicznych. 6. Przepis [[art. 139 § 1 zdanie pierwsze ustawy zmienianej w art. 8210]] ) stosuje się odpowiednio także do strony, która "
+  },
+  {
+   "n": 73,
+   "status": "act_unidentified",
+   "reason": "date_ambiguous",
+   "rule": "unresolved",
+   "source": "DU/2021/1598:art-16",
+   "cited": "art. 17 oraz art. 38–41 ustawy z dnia 16 grudnia 2016 r.",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony, choć tytuł po dacie mógłby go rozstrzygnąć (stracona okazja)",
+   "excerpt": "którym mowa w ust. 1, do podmiotu przejmującego prawa udziałowe nie stosuje się przepisów [[art. 17 oraz art. 38–41 ustawy z dnia 16 grudnia 2016 r.]] o zasadach zarządzania mieniem państwowym.”; 4) w"
+  },
+  {
+   "n": 74,
+   "status": "act_unidentified",
+   "reason": "anaphora_ambiguous",
+   "rule": "unresolved",
+   "source": "DU/2024/1572:art-113",
+   "cited": "art. 15–21, art. 25 ust. 1–4 i 8, art. 26 ust. 1, 2 i 8, art. 28–30, art. 31 ust. 1, art. 40 i art. 41 ustawy zmienianej w art. 735",
+   "target_eli": null,
+   "target_unit_id": null,
+   "verdict": "correct",
+   "note": "akt słusznie nieustalony; nie przypisano złego aktu",
+   "excerpt": "rzmieniu dotychczasowym. 2. W roku 2025 przy ustalaniu wysokości dotacji, o której mowa w [[art. 15–21, art. 25 ust. 1–4 i 8, art. 26 ust. 1, 2 i 8, art. 28–30, art. 31 ust. 1, art. 40 i art. 41 ustawy zmienianej w art. 735]] ), przewidzianą kwotę potrzeb oświatowych zwiększ"
+  }
+ ],
+ "regression": [
+  {
+   "name": "long list with ranges (DU/1991/24 Art. 77a)",
+   "text": "Do udzielenia tego wsparcia stosuje się odpowiednio przepisy art. 13 ust. 2 i 3, art. 14, art. 15 ust. 1–2a, 2f–2j i 4, art. 16 ust. 1, 2 i 6 oraz art. 17–18a ustawy z dnia 24 kwietnia 2003 r.",
+   "cited": "art. 13",
+   "items": [
+    {
+     "kind": "art",
+     "n": "13",
+     "ust": "2 i 3"
+    },
+    {
+     "kind": "art",
+     "n": "14"
+    },
+    {
+     "kind": "art",
+     "n": "15",
+     "ust": "1–2a i 2f–2j i 4"
+    },
+    {
+     "kind": "art",
+     "n": "16",
+     "ust": "1 i 2 i 6"
+    },
+    {
+     "kind": "art",
+     "n": "17",
+     "to": "18a"
+    }
+   ],
+   "designator": "ustawy z dnia"
+  },
+  {
+   "name": "shared designator after 'i w' (DU/2012/996)",
+   "text": "zgodnie z § 9 ust. 1 pkt 2 i w § 45 ust. 2 rozporządzenia w sprawie warunków technicznych",
+   "cited": "§ 9",
+   "items": [
+    {
+     "kind": "par",
+     "n": "9",
+     "ust": "1",
+     "pkt": "2"
+    },
+    {
+     "kind": "par",
+     "n": "45",
+     "ust": "2"
+    }
+   ],
+   "designator": "rozporządzenia"
+  },
+  {
+   "name": "level word is not a letter (DU/2016/2024 Art. 20)",
+   "text": "Art. 20. Przepisy art. 105a ust. 3 pkt 3 lit. c i pkt 4 lit. d ustawy zmienianej w art. 1, w brzmieniu nadanym niniejszą ustawą",
+   "cited": "art. 105a",
+   "items": [
+    {
+     "kind": "art",
+     "n": "105a",
+     "ust": "3",
+     "pkt": "3 i 4",
+     "lit": "c i d"
+    }
+   ],
+   "designator": "ustawy zmienianej"
+  },
+  {
+   "name": "capital abbreviation (DU/2019/1141 § 227)",
+   "text": "postanowienia wydanego w trybie art. 759 § 2 K.p.c., postanowień",
+   "cited": "art. 759",
+   "items": [
+    {
+     "kind": "art",
+     "n": "759",
+     "par": "2"
+    }
+   ],
+   "designator": "K.p.c."
+  },
+  {
+   "name": "annex paragraph (DU/2024/1337)",
+   "text": "o którym mowa w § 15 ust. 1 załącznika nr 1 do rozporządzenia",
+   "cited": "§ 15",
+   "items": [
+    {
+     "kind": "par",
+     "n": "15",
+     "ust": "1"
+    }
+   ],
+   "designator": "załącznika"
+  },
+  {
+   "name": "quoted list in amendment (DU/2013/1247 Art. 18)",
+   "text": "o uprawnieniach określonych w § 1 oraz w art. 20 § 2 i art. 22, mając na względzie",
+   "cited": "art. 20",
+   "items": [
+    {
+     "kind": "art",
+     "n": "20",
+     "par": "2"
+    },
+    {
+     "kind": "art",
+     "n": "22"
+    }
+   ],
+   "designator": ", mając"
+  },
+  {
+   "name": "EU regulation letters range (DU/2013/21 Art. 102a)",
+   "text": "zaświadczenie o zgodności z wymogami, o których mowa w art. 13 ust. 1 lit. b–j rozporządzenia 1257/2013, wydane",
+   "cited": "art. 13",
+   "items": [
+    {
+     "kind": "art",
+     "n": "13",
+     "ust": "1",
+     "lit": "b–j"
+    }
+   ],
+   "designator": "rozporządzenia 1257"
+  },
+  {
+   "name": "Dz.U. after date title (DU/2015/1170 § 5)",
+   "text": "wpisanemu do rejestru, o którym mowa w art. 12 ust. 1 pkt 3 ustawy z dnia 18 grudnia 2003 r. o ochronie roślin (Dz. U. z 2014 r. poz. 621)",
+   "cited": "art. 12",
+   "items": [
+    {
+     "kind": "art",
+     "n": "12",
+     "ust": "1",
+     "pkt": "3"
+    }
+   ],
+   "designator": "ustawy z dnia"
+  },
+  {
+   "name": "anaphora to amending article (DU/2023/1723 Art. 46)",
+   "text": "Należności z tytułu opłat lub wpłat, o których mowa w art. 19a ust. 2 pkt 1 oraz ust. 3 ustawy zmienianej w art. 19, od podmiotów",
+   "cited": "art. 19a",
+   "items": [
+    {
+     "kind": "art",
+     "n": "19a",
+     "ust": "2 i 3",
+     "pkt": "1"
+    }
+   ],
+   "designator": "ustawy zmienianej"
+  },
+  {
+   "name": "year after comma is not an article",
+   "text": "stosuje się art. 5, 2024 r. poz. 1",
+   "cited": "art. 5",
+   "items": [
+    {
+     "kind": "art",
+     "n": "5"
+    }
+   ],
+   "designator": ", 2024"
+  }
+ ]
+}

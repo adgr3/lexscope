@@ -1,0 +1,145 @@
+{
+ "schema": "lexscope-judgment-sources-1",
+ "as_of": "2026-12-15",
+ "note": "Facts come only from ORZECZENIA.md, SAOS.md and JUDGMENTS.md. Unknown values stay null with a reason. Rights to a compilation (e.g. a dataset licence) and rights to the underlying source data are recorded separately; neither settles the other. Nothing here is legal advice.",
+ "sources": {
+  "saos": {
+   "title": "SAOS (sądy powszechne, SN, TK, KIO)",
+   "adapter": "saos-dump",
+   "availability": "mock_tested",
+   "availability_note": "Adapter API zrzutu z kursorem, wznowieniem i kanałem usunięć działa na lokalnej atrapie HTTP. Integracji z prawdziwym SAOS w tym module nie sprawdzono (N08).",
+   "version": null,
+   "version_note": "API nie podaje numeru wersji. Manifest zapisuje zapytanie, okno i czas pobrania.",
+   "address": {
+    "home": "https://www.saos.org.pl/",
+    "dump": "https://www.saos.org.pl/api/dump/judgments",
+    "deletions": "https://www.saos.org.pl/api/dump/deletedJudgments",
+    "documentation": "https://www.saos.org.pl/help/index.php/dokumentacja-api/api-pobierania-danych"
+   },
+   "deletions_format_note": "Dokumentacja (SAOS.md) wskazuje tylko adres kanału usunięć. Kształt odpowiedzi nie jest opisany; parser przyjmuje kopertę jak w zrzucie (items z id albo same liczby) i był sprawdzony wyłącznie na atrapie.",
+   "address_check": {"status": "not_rechecked_online", "date": "2026-12-16", "documented_in": "SAOS.md, ORZECZENIA.md", "note": "Adresy i dokumentacja przepisane z dokumentacji projektu (odczyt 15.12.2026). W P06 nie sprawdzono ich ponownie online: zadanie bez sieci."},
+   "terms": {
+    "compilation": {
+     "status": "not_verified",
+     "summary": "Brak regulaminu, licencji i limitów. Dokumentacja API pobierania zaprasza do hurtowego ściągania i synchronizacji, a robots.txt ma Disallow: /api/. Sprzeczny sygnał, decyzja należy do użytkownika.",
+     "checked": "2026-12-15",
+     "evidence": "SAOS.md, ORZECZENIA.md"
+    },
+    "source_data": {
+     "status": "not_verified",
+     "summary": "Orzeczenia sądów powszechnych, SN, TK i KIO. Teksty orzeczeń są dokumentami urzędowymi (art. 4 pkt 2 ustawy o prawie autorskim). Prawa producenta bazy danych i warunki ponownego wykorzystania (ustawa o otwartych danych) nie zostały ocenione. Anonimizacja nie jest pełna.",
+     "evidence": "ORZECZENIA.md"
+    }
+   },
+   "attribution": "Źródło: SAOS (saos.org.pl). Wymagany sposób uznania autorstwa nie jest znany.",
+   "coverage": {
+    "as_of": "2026-12-15",
+    "date_range": null,
+    "date_note": "Sądy powszechne nadal napływają (w lokalnej kopii do 2026-12-07). SN kończy się w 2016 r., TK w 2015 r., KIO w 2018 r. Sądów administracyjnych brak.",
+    "records": 546669,
+    "records_note": "Licznik info.totalResults API wyszukiwania z 15.12.2026 (SAOS.md). Zrzut nie podaje liczby rekordów, więc liczby stron dla okna nie da się oszacować.",
+    "by_court_type": {"common": 476917, "supreme": 38081, "constitutional": 9503, "kio": 22168, "administrative": 0}
+   },
+   "polite": {"interval_s": 2.0, "page_size": 50, "page_size_min": 10, "page_size_max": 100, "max_records_per_run": 5000, "max_retry_after_s": 300, "max_429": 1},
+   "estimates": {"json_bytes_per_record": 60000, "text_bytes_per_record": 41000, "source": "pilotaż C04, ORZECZENIA.md (ok. 41 KB tekstu i 60 KB JSON na rekord)"},
+   "online_query": {
+    "status": "not_integrated",
+    "url": "https://www.saos.org.pl/api/search/judgments",
+    "query_param": null,
+    "note": "Parametr pełnotekstowy API wyszukiwania nie jest opisany w SAOS.md. Bez weryfikacji nie wysyłamy zapytań."
+   }
+  },
+  "juddges-pl-nsa": {
+   "title": "JuDDGES pl-nsa (NSA i WSA, do 5 marca 2025)",
+   "adapter": "parquet-local",
+   "availability": "local_file",
+   "availability_note": "Czyta pliki Parquet wskazane przez użytkownika (--parquet) albo, EKSPERYMENTALNIE i tylko na jawne żądanie (--download), pobiera przypiętą rewizję z Hugging Face na komputer użytkownika (S09). Sprawdzone na syntetycznym Parquet i lokalnej atrapie HTTP; na prawdziwych plikach JuDDGES w tym module nie uruchamiano.",
+   "version": null,
+   "version_note": "Import lokalny: manifest zapisuje SHA-256 i liczbę wierszy wskazanych plików. Pobieranie (--download): przypięta rewizja 595f2301210eb513c392b437153aa2c5f6683240 z tools/juddges_hf.json.",
+   "address": {
+    "home": "https://huggingface.co/datasets/JuDDGES/pl-nsa",
+    "original_source": "https://orzeczenia.nsa.gov.pl/"
+   },
+   "columns": ["judgment_id", "docket_number", "judgment_date", "court_name", "judgment_type", "full_text"],
+   "columns_note": "Kolumny potwierdzone w publicznych metadanych JuDDGES/pl-nsa (datasets-server /info i karta zbioru, rewizja 595f2301, 17.12.2026); nie zgadywane z pl-nsa-enriched. Treści orzeczeń nie pobierano.",
+   "address_check": {"status": "rechecked_online", "date": "2026-12-17", "documented_in": "JUDGMENTS.md, tools/juddges_hf.json", "note": "Adres zbioru, rewizja, licencja opracowania i lista plików sprawdzone 17.12.2026 w publicznych metadanych Hugging Face (S09). Adresu CBOSA nie sprawdzano."},
+   "download": {"provider": "huggingface", "status": "experimental", "manifest": "tools/juddges_hf.json", "automatic": false, "note": "Tylko na jawne żądanie: sync judgments --source juddges-pl-nsa --download. Nigdy w setup."},
+   "terms": {
+    "compilation": {
+     "status": "verified",
+     "licence": "CC BY 4.0",
+     "summary": "CC BY 4.0 dla opracowania według karty zbioru (\"the actual packaging of these data\"). Pole licencji w metadanych repozytorium HF jest puste.",
+     "checked": "2026-12-17",
+     "evidence": "ORZECZENIA.md, JUDGMENTS.md"
+    },
+    "source_data": {
+     "status": "not_verified",
+     "summary": "Dane pierwotne pochodzą z CBOSA (NSA). Licencja opracowania nie rozstrzyga praw do danych źródłowych. Teksty orzeczeń: art. 4 pkt 2 ustawy o prawie autorskim. NSA (pismo z 6.12.2016) sprzeciwia się masowemu pobieraniu z CBOSA; prawo producenta bazy danych nie zostało ocenione.",
+     "evidence": "ORZECZENIA.md"
+    }
+   },
+   "attribution": "JuDDGES, zbiór pl-nsa (Hugging Face), licencja CC BY 4.0 dla opracowania. Dane pierwotne: CBOSA, Naczelny Sąd Administracyjny.",
+   "coverage": {
+    "as_of": "2026-12-15",
+    "date_range": [null, "2025-03-05"],
+    "date_note": "Karta zbioru: documents up to 2025-03-05. Lokalny pomiar pl-nsa-enriched: 1981-01-07 – 2025-03-05.",
+    "records": null,
+    "records_note": "Liczba rekordów pl-nsa nie jest znana. Lokalny pomiar pl-nsa-enriched: 2 254 392 rekordy (w tym 2 476 SN i 413 TK).",
+    "by_court_type": null
+   },
+   "online_query": {"status": "none", "url": null, "query_param": null, "note": "Źródło plikowe, bez zapytań w locie."}
+  },
+  "common-courts": {
+   "title": "Sądy powszechne (portal orzeczeń)",
+   "adapter": null,
+   "availability": "unavailable",
+   "availability_note": "Brak opublikowanego API, regulaminu i parsera. Sądy powszechne są dostępne przez SAOS.",
+   "version": null,
+   "version_note": null,
+   "address": {"home": "https://orzeczenia.ms.gov.pl/"},
+   "address_check": {"status": "not_rechecked_online", "date": "2026-12-16", "documented_in": "ORZECZENIA.md", "note": "Adresy i dokumentacja przepisane z dokumentacji projektu (odczyt 15.12.2026). W P06 nie sprawdzono ich ponownie online: zadanie bez sieci."},
+   "terms": {
+    "compilation": {"status": "not_applicable", "summary": "Brak pośredniego opracowania."},
+    "source_data": {
+     "status": "not_verified",
+     "summary": "Nie znaleziono regulaminu; robots.txt zwraca stronę główną. Dokumentacji ncourt-api nie znaleziono.",
+     "evidence": "ORZECZENIA.md"
+    }
+   },
+   "attribution": "Nieustalone.",
+   "coverage": {"as_of": "2026-12-15", "date_range": null, "date_note": null, "records": null, "records_note": "Nieznane.", "by_court_type": null},
+   "online_query": {"status": "none", "url": null, "query_param": null, "note": null}
+  },
+  "kio": {
+   "title": "Krajowa Izba Odwoławcza (UZP)",
+   "adapter": null,
+   "availability": "unavailable",
+   "availability_note": "Wyszukiwarka HTML bez API, paczka na Hugging Face bez adaptera w module użytkownika.",
+   "version": null,
+   "version_note": null,
+   "address": {"home": "https://orzeczenia.uzp.gov.pl/", "package": "PiotrSty/uzp-orzeczenia-pl (Hugging Face)"},
+   "address_check": {"status": "not_rechecked_online", "date": "2026-12-16", "documented_in": "ORZECZENIA.md", "note": "Adresy i dokumentacja przepisane z dokumentacji projektu (odczyt 15.12.2026). W P06 nie sprawdzono ich ponownie online: zadanie bez sieci."},
+   "terms": {
+    "compilation": {
+     "status": "not_verified",
+     "summary": "Paczka powołuje się na art. 4 pkt 2 ustawy o prawie autorskim. Licencji opracowania nie potwierdzono."
+    },
+    "source_data": {
+     "status": "not_verified",
+     "summary": "robots.txt: 404, regulaminu nie znaleziono. Paczka zawiera też dokumenty sądów, nie tylko KIO.",
+     "evidence": "ORZECZENIA.md"
+    }
+   },
+   "attribution": "Nieustalone.",
+   "coverage": {
+    "as_of": "2026-12-15",
+    "date_range": null,
+    "date_note": "Lokalna paczka uzp-kio: 2003-04-11 – 2026-12-07, pozyskana 17.09.2026.",
+    "records": 37044,
+    "records_note": "Wyszukiwarka UZP 15.12.2026: 37 044 dokumenty, w tym 35 762 KIO. Paczka uzp-kio: 34 715 rekordów.",
+    "by_court_type": null
+   },
+   "online_query": {"status": "none", "url": null, "query_param": null, "note": null}
+  }
+ }
+}

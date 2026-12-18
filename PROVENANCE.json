@@ -1,0 +1,595 @@
+{
+ "components": {
+  "code": {
+   "evidence": "LICENSE and pyproject.toml license = \"MIT\" set by the owner",
+   "files": 94,
+   "licence": "MIT (LICENSE, pyproject.toml)",
+   "provenance": "Written for this project.",
+   "status": "verified"
+  },
+  "docs": {
+   "files": 24,
+   "licence": "MIT (LICENSE: 'associated documentation files')",
+   "provenance": "Written for this project. Internal research reports excluded.",
+   "status": "verified"
+  },
+  "notices": {
+   "files": 11,
+   "licence": "Notice texts: MIT (LICENSE). licenses/Apache-2.0.txt: the Apache License 2.0 text, verbatim (SHA-256 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30, equal to https://www.apache.org/licenses/LICENSE-2.0.txt on 2026-12-16).",
+   "provenance": "Licence and provenance notices of the tree and of every package (SOURCES.md, licenses/README.md).",
+   "status": "verified"
+  },
+  "project": {
+   "files": 5,
+   "licence": "MIT (LICENSE)",
+   "provenance": "Project metadata and the dependency lock file.",
+   "status": "verified"
+  },
+  "sample": {
+   "evidence": "https://github.com/lexifina/poland-law/blob/main/LICENSE (raw, SHA-256 b2dd022b596f030b36bd033dfca844ccfd442c4e6698a225915268343b7f9827, checked 2026-12-16)",
+   "files": 3,
+   "licence": "Act text: not protected by copyright (art. 4 pkt 1 of the Polish Copyright Act). Lexifina's own material: CC0 1.0 per sample/SOURCE-LICENSE, whose scope is the Lexifina repository (sample/README.md). LexScope's unit split and fields: MIT.",
+   "provenance": "Konstytucja RP (DU/1997/483) from github.com/lexifina/poland-law at commit cf278f98bd13a315ac150044866e94fc9a50bf2f; text from the ELI API of the Kancelaria Sejmu.",
+   "status": "verified"
+  },
+  "tests": {
+   "files": 68,
+   "licence": "MIT (LICENSE)",
+   "provenance": "Synthetic fixtures written for this project; invented case numbers are listed in synthetic_signatures; test_*_cases.json hold short act fragments (art. 4 pkt 1 of the Polish Copyright Act).",
+   "status": "verified"
+  }
+ },
+ "dependencies": [
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "annotated-types",
+   "version": "0.8.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core",
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "anyio",
+   "version": "4.16.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "attrs",
+   "version": "26.1.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MPL-2.0",
+   "licence_source": "installed metadata",
+   "name": "certifi",
+   "version": "2026.11.20"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT-0",
+   "licence_source": "installed metadata",
+   "name": "cffi",
+   "version": "2.1.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core",
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "click",
+   "version": "8.5.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "evidence: https://pypi.org/pypi/colorama/0.4.6/json (2026-12-16); https://raw.githubusercontent.com/tartley/colorama/0.4.6/LICENSE.txt (2026-12-16)",
+   "name": "colorama",
+   "version": "0.4.6"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "Apache-2.0 OR BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "cryptography",
+   "version": "51.0.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "filelock",
+   "version": "4.6.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:semantic"
+   ],
+   "licence": "Apache 2.0",
+   "licence_source": "installed metadata",
+   "name": "flatbuffers",
+   "version": "26.12.11"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "fsspec",
+   "version": "2026.9.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core",
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "h11",
+   "version": "0.16.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "Apache-2.0",
+   "licence_source": "installed metadata",
+   "name": "hf-xet",
+   "version": "1.8.2"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "httpcore",
+   "version": "1.0.9"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "httpcore2",
+   "version": "2.18.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "httpx",
+   "version": "0.29.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "httpx-sse",
+   "version": "0.4.3"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "httpx2",
+   "version": "2.18.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "evidence: https://pypi.org/pypi/httpx2-jsfetch/1.0/json (2026-12-16)",
+   "name": "httpx2-jsfetch",
+   "version": "1.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "Apache-2.0",
+   "licence_source": "installed metadata",
+   "name": "huggingface-hub",
+   "version": "2.7.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core",
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "idna",
+   "version": "3.22"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "jsonschema",
+   "version": "4.26.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "jsonschema-specifications",
+   "version": "2025.9.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "mcp",
+   "version": "1.30.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:semantic"
+   ],
+   "installed_metadata": "http://morfeusz.sgjp.pl/doc/license/",
+   "licence": "BSD-2-Clause",
+   "licence_source": "evidence: http://morfeusz.sgjp.pl/doc/license/ (2026-12-16)",
+   "name": "morfeusz2",
+   "version": "1.99.16"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:semantic"
+   ],
+   "licence": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+   "licence_source": "installed metadata",
+   "name": "numpy",
+   "version": "2.5.5"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:semantic"
+   ],
+   "licence": "MIT License",
+   "licence_source": "installed metadata",
+   "name": "onnxruntime",
+   "version": "1.32.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "Apache-2.0 OR BSD-2-Clause",
+   "licence_source": "installed metadata",
+   "name": "packaging",
+   "version": "26.4"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:semantic"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "protobuf",
+   "version": "7.37.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit"
+   ],
+   "licence": "Apache-2.0",
+   "licence_source": "installed metadata",
+   "name": "pyarrow",
+   "version": "26.0.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "pycparser",
+   "version": "3.12"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "pydantic",
+   "version": "2.14.4"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "pydantic-core",
+   "version": "2.50.5"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "pydantic-settings",
+   "version": "2.16.4"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "pyjwt",
+   "version": "2.15.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "python-dotenv",
+   "version": "1.2.4"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "Apache-2.0",
+   "licence_source": "installed metadata",
+   "name": "python-multipart",
+   "version": "0.0.34"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "PSF-2.0",
+   "licence_source": "evidence: https://pypi.org/pypi/pywin32/312/json (2026-12-16)",
+   "name": "pywin32",
+   "version": "312"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "pyyaml",
+   "version": "6.0.5"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "referencing",
+   "version": "0.37.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "rpds-py",
+   "version": "2026.9.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "group:dev"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "ruff",
+   "version": "0.17.7"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "sse-starlette",
+   "version": "4.0.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "starlette",
+   "version": "1.10.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "Apache Software License",
+   "licence_source": "installed metadata",
+   "name": "tokenizers",
+   "version": "0.23.3"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "MPL-2.0 AND MIT",
+   "licence_source": "installed metadata",
+   "name": "tqdm",
+   "version": "4.70.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "truststore",
+   "version": "0.10.5"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core",
+    "extra:audit",
+    "extra:semantic"
+   ],
+   "licence": "PSF-2.0",
+   "licence_source": "installed metadata",
+   "name": "typing-extensions",
+   "version": "4.16.0"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "MIT",
+   "licence_source": "installed metadata",
+   "name": "typing-inspection",
+   "version": "0.4.5"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "BSD-3-Clause",
+   "licence_source": "installed metadata",
+   "name": "uvicorn",
+   "version": "0.57.0"
+  }
+ ],
+ "external": [
+  {
+   "name": "acts, history, vectors packages",
+   "note": "Separate artifacts with LICENSES/ notices (P05). Act text: art. 4 of the Polish Copyright Act, no licence attached. LexScope's elaboration (database structure, units, indexes, relations, history, vectors): CC BY 4.0 to the extent of the author's rights, owner decision 2026-12-16 (licence_status cc_by_4_0); attribution from tools/project.json.",
+   "source": "tools/setup_catalogue.json, licenses/"
+  },
+  {
+   "name": "embedding model sdadas/mmlw-e5-small",
+   "note": "Model card: apache-2.0 at revision 2c03d4d (no LICENSE file); base intfloat/multilingual-e5-small: mit (no LICENSE file); checked on Hugging Face 2026-12-16. Not redistributed (licence_status local_only); users download it (MODEL.md).",
+   "source": "tools/model_manifest.json"
+  },
+  {
+   "name": "findings package",
+   "note": "Only approved public records (editorial and privacy approval per record, FINDINGS.md). LexScope's own findings write-ups incl. D10, D11 and newer: CC BY 4.0 to the extent of the author's rights, owner decision 2026-12-16 (licence_status cc_by_4_0); attribution from tools/project.json, no separate attribution of the author's earlier Lean repository required (SOURCES.md).",
+   "source": "tools/public_findings.py, licenses/findings.md"
+  }
+ ],
+ "licence_question": {
+  "files": [
+   "LICENSE",
+   "sample/SOURCE-LICENSE",
+   "sample/README.md",
+   "NOTICE"
+  ],
+  "note": "Resolved by context (P05, 2026-12-16). LICENSE (MIT, also pyproject.toml) covers LexScope code, tests and documentation. sample/SOURCE-LICENSE is an unmodified copy of the Lexifina LICENSE (byte-identical to github.com/lexifina/poland-law main and commit cf278f9 on 2026-12-16); its 'this repository' means the Lexifina repository, so its CC0 1.0 covers only Lexifina material in sample/constitution.jsonl. sample/README.md, NOTICE and SOURCES.md say so; the original text stays unchanged.",
+  "status": "resolved"
+ }
+}

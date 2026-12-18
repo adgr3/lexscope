@@ -1,0 +1,25 @@
+[project]
+name = "lexscope"
+version = "0.1.0"
+description = "Local Polish law search with SQLite and MCP"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "cryptography>=42",
+    "mcp>=1.12,<2",
+]
+
+[project.optional-dependencies]
+audit = [
+    "pyarrow>=18",
+    "tokenizers>=0.21",
+]
+semantic = [
+    "morfeusz2==1.99.16",
+    "numpy>=2,<3",
+    "onnxruntime>=1.20",
+    "tokenizers>=0.21",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.9"]

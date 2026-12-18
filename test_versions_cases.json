@@ -1,0 +1,350 @@
+{
+ "release": "2026-12-15",
+ "description": "B02 hand-check of notice parsing. parse: short excerpts of official notices (public legal texts) with expected Dz.U. identifiers. handcheck: outcome of reading the notice pages for a stratified sample.",
+ "parse": [
+  {
+   "eli": "DU/2020/1549",
+   "notice": "DU/2026/375",
+   "why": "data w tytule pozycji wykazu (ustawa z 2004 r.) nie wyznacza rocznika",
+   "excerpt": "ogłasza się w załączniku do niniejszego obwieszczenia jednolity tekst rozporządzenia Ministra Zdrowia z dnia 7 września 2020 r. w sprawie kosztów, których wysokość nie jest zależna od parametrów\nwskazanych w art. 118 ust. 3 ustawy z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (Dz. U. z 2023 r. poz. 1976), z uwzględnieniem zmian wprowadzonych:\n1)\n\nrozporządzeniem Ministra Zdrowia z dnia 4 kwietnia 2025 r. zmieniającym rozporządzenie w sprawie kosztów, których wysokość nie jest zależna od parametrów wskazanych w art. 118 ust. 3 ustawy z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (Dz. U. poz. 455);\n\n2)\n\nrozporządzeniem Ministra Zdrowia z dnia 28 listopada 2025 r. zmieniającym rozporządzenie w sprawie kosztów, których wysokość nie jest zależna od parametrów wskazanych w art. 118 ust. 3 ustawy z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (Dz. U. poz. 1686).\n2. Podany w załączniku do niniejszego obwieszczenia tekst jednolity rozporządzenia nie obejmuje:\n\n1)\n\n§ 2 rozporządzenia Ministra Zdrowia z dnia 4 kwietnia 2025 r. zmieniającego rozporządzenie w sprawie kosztów, których wysokość nie jest zależna od parametrów wskazanych w art. 118 ust. 3 ustawy z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych (Dz. U. poz. 455), który stanow",
+   "base": [
+    "DU/2023/1976"
+   ],
+   "items": [
+    [
+     "DU/2025/455"
+    ],
+    [
+     "DU/2025/1686"
+    ]
+   ]
+  },
+  {
+   "eli": "DU/2001/1732",
+   "notice": "DU/2015/1236",
+   "why": "przypis o działach administracji wpleciony w wykaz przez pdftotext",
+   "excerpt": "ogłasza się\nw załączniku do niniejszego obwieszczenia jednolity tekst rozporządzenia Ministra Spraw Wewnętrznych i Administracji\nz dnia 6 grudnia 2001 r. w sprawie szczegółowych zasad otrzymywania i wysokości uposażenia zasadniczego policjantów, dodatków do uposażenia oraz ustalania wysługi lat, od której jest uzależniony wzrost uposażenia zasadniczego\n(Dz. U. Nr 152, poz. 1732), z uwzględnieniem zmian wprowadzonych:\n\n5)\n\nrozporządzeniem Ministra Spraw Wewnętrznych i Administracji z dnia 29 listopada 2004 r. zmieniającym rozporządzenie w sprawie szczegółowych zasad otrzymywania i wysokości uposażenia zasadniczego policjantów, dodatków\ndo uposażenia oraz ustalania wysługi lat, od której jest uzależniony wzrost uposażenia zasadniczego (Dz. U. Nr 255,\npoz. 2563);\n\n6)\n\nrozporządzeniem Ministra Spraw Wewnętrznych i Administracji z dnia 24 lutego 2005 r. zmieniającym rozporządzenie w sprawie szczegółowych zasad otrzymywania i wysokości uposażenia zasadniczego policjantów, dodatków\n1)\n\nMinister Spraw Wewnętrznych kieruje działem administracji rządowej – sprawy wewnętrzne, na podstawie § 1\nust. 2 rozporządzenia Prezesa Rady Ministrów z dnia 22 września 2014 r. w sprawie szczegółowego zakresu działania Ministra Spraw Wewnętrznych (Dz. U. poz. 1265).\n\n\nDziennik Ustaw\n\n–2–\n\nPoz. 1236\n\nl.g\nov\n.pl\n\ndo uposażenia oraz ustalania wysługi lat, od której jest uzależniony wzrost uposażenia zasadniczego (Dz. U. Nr 39,\npoz. 376);\n7)\n\nrozporządzeniem Ministra Spraw Wewnętrznych i Administracji z dnia 7 marca 2006 r. zmieniającym rozporządzenie w sprawie szczegółowych zasad otrzymywania i wysokości uposażenia zasadniczego policjantów, dodatków do\nuposażenia oraz ustalania wysługi lat, od której jest uzależniony wzrost uposażenia zasadniczego (Dz. U. Nr 50,\npoz. 372).\n2. Podany w załączniku do niniejszego obwieszczenia tekst jednolity rozporządzenia nie obejmuje:\n\n1)\n\n§ 2 rozporządzenia Ministra Spraw Wewnętrznych i Administracji z dnia 17 lipca 2002 r. zmieniającego rozporządzenie w sprawie szczegółowych zasad otrzymywania i wysokości uposażenia zasadniczego policjantów, dodatków\n\n\nDziennik Ustaw\n\n–3–\n\nPoz. 1236\n\nl.g\nov\n.pl\n\ndo uposażenia oraz ustalania wysługi lat, od której jest uzależniony wzrost uposażenia zasadniczego (Dz. U. Nr 121,\npoz. 1040), który stanow",
+   "base": [
+    "DU/2001/1732"
+   ],
+   "items": [
+    [
+     "DU/2004/2563"
+    ],
+    [
+     "DU/2005/376"
+    ],
+    [
+     "DU/2006/372"
+    ]
+   ]
+  },
+  {
+   "eli": "DU/2025/1001",
+   "notice": "DU/2025/1206",
+   "why": "„zakresu działania” w tytule aktu nie jest przypisem",
+   "excerpt": "ogłasza się w załączniku do niniejszego obwieszczenia jednolity tekst rozporządzenia Prezesa Rady Ministrów z dnia 25 lipca 2025 r. w sprawie szczegółowego zakresu działania Ministra Energii (Dz. U.\npoz. 1001), z uwzględnieniem zmiany wprowadzonej rozporządzeniem Prezesa Rady Ministrów z dnia 20 sierpnia 2025 r.\nzmieniającym rozporządzenie w sprawie szczegółowego zakresu działania Ministra Energii (Dz. U. poz. 1142).\n2. Podany w załączniku do niniejszego obwieszczenia tekst jednolity rozporządzenia nie obejmuje § 2 rozporządzenia\nPrezesa Rady Ministrów z dnia 20 sierpnia 2025 r. zmieniającego rozporządzenie w sprawie szczegółowego zakresu działania\nMinistra Energii (Dz. U. poz. 1142), który stanow",
+   "base": [
+    "DU/2025/1001"
+   ],
+   "items": [
+    [
+     "DU/2025/1142"
+    ]
+   ]
+  },
+  {
+   "eli": "DU/2005/1373",
+   "notice": "DU/2021/703",
+   "why": "miękki dywiz w „wprowa-dzonych” i numery pozycji w osobnych wierszach",
+   "excerpt": "ogłasza się w załączniku do niniejszego obwieszczenia jednolity tekst rozpo­\nrządzenia Ministra Finansów z dnia 22 sierpnia 2005 r. w sprawie naliczania odsetek za zwłokę oraz opłaty prolongacyjnej,\na także zakresu informacji, które muszą być zawarte w rachunkach (Dz. U. poz. 1373), z uwzględnieniem zmian wprowa­\ndzonych:\n1)\n\nrozporządzeniem Ministra Finansów z dnia 19 grudnia 2008 r. zmieniającym rozporządzenie w sprawie naliczania\nodsetek za zwłokę oraz opłaty prolongacyjnej, a także zakresu informacji, które muszą być zawarte w rachunkach\n(Dz. U. poz. 1633);\n\n2)\n\nrozporządzeniem Ministra Finansów z dnia 9 lutego 2011 r. zmieniającym rozporządzenie w sprawie naliczania odse­\ntek za zwłokę oraz opłaty prolongacyjnej, a także zakresu informacji, które muszą być zawarte w rachunkach (Dz. U.\npoz. 204);\n\n3)\n\nrozporządzeniem Ministra Finansów z dnia 17 grudnia 2015 r. zmieniającym rozporządzenie w sprawie naliczania\nodsetek za zwłokę oraz opłaty prolongacyjnej, a także zakresu informacji, które muszą być zawarte w rachunkach\n(Dz. U. poz. 2233).\n2. Podany w załączniku do niniejszego obwieszczenia tekst jednolity rozporządzenia nie obejmuje:\n\n1)\n\n§ 15 rozporządzenia Ministra Finansów z dnia 22 sierpnia 2005 r. w sprawie naliczania odsetek za zwłokę oraz opłaty\nprolongacyjnej, a także zakresu informacji, które muszą być zawarte w rachunkach (Dz. U. poz. 1373), który stanow",
+   "base": [
+    "DU/2005/1373"
+   ],
+   "items": [
+    [
+     "DU/2008/1633"
+    ],
+    [
+     "DU/2011/204"
+    ],
+    [
+     "DU/2015/2233"
+    ]
+   ]
+  },
+  {
+   "eli": "DU/2021/1081",
+   "notice": "DU/2024/549",
+   "why": "jedna pozycja z kilkoma adresami: akt zmieniający i jego zmiany",
+   "excerpt": "ogłasza się w załączniku do niniejszego obwieszczenia jednolity tekst rozporządzenia Ministra Zdrowia z dnia 14 czerwca 2021 r. w sprawie programu pilotażowego „Profilaktyka 40 PLUS” (Dz. U.\nz 2023 r. poz. 116), z uwzględnieniem zmian wprowadzonych rozporządzeniem Ministra Zdrowia z dnia 26 czerwca 2023 r.\nzmieniającym rozporządzenie w sprawie programu pilotażowego „Profilaktyka 40 PLUS” (Dz. U. poz. 1239, 1744 i 2785\noraz z 2024 r. poz. 464).\n2. Podany w załączniku do niniejszego obwieszczenia tekst jednolity rozporządzenia nie obejmuje § 2 i § 3 rozporządzenia Ministra Zdrowia z dnia 26 czerwca 2023 r. zmieniającego rozporządzenie w sprawie programu pilotażowego „Profilaktyka 40 PLUS” (Dz. U. poz. 1239, 1744 i 2785 oraz z 2024 r. poz. 464), które stanow",
+   "base": [
+    "DU/2023/116"
+   ],
+   "items": [
+    [
+     "DU/2023/1239",
+     "DU/2023/1744",
+     "DU/2023/2785",
+     "DU/2024/464"
+    ]
+   ]
+  },
+  {
+   "eli": "DU/2013/316",
+   "notice": "DU/2022/2196",
+   "why": "zmiana z odroczonym wejściem w życie",
+   "excerpt": "ogłasza się w załączniku do niniejszego obwieszczenia jednolity tekst\nrozporządzenia Ministra Środowiska z dnia 18 lutego 2013 r. w sprawie nadania statutu Wielkopolskiemu Parkowi\nNarodowemu z siedzibą w Jeziorach (Dz. U. z 2018 r. poz. 1595), z uwzględnieniem zmiany wprowadzonej rozporządzeniem Ministra Klimatu i Środowiska z dnia 27 lipca 2022 r. zmieniającym rozporządzenie w sprawie nadania statutu\nWielkopolskiemu Parkowi Narodowemu z siedzibą w Jeziorach (Dz. U. poz. 1676).\n2. Podany w załączniku do niniejszego obwieszczenia tekst jednolity rozporządzenia nie obejmuje § 2 rozporządzenia\nMinistra Klimatu i Środowiska z dnia 27 lipca 2022 r. zmieniającego rozporządzenie w sprawie nadania statutu Wielkopolskiemu Parkowi Narodowemu z siedzibą w Jeziorach (Dz. U. poz. 1676), który stanow",
+   "base": [
+    "DU/2018/1595"
+   ],
+   "items": [
+    [
+     "DU/2022/1676"
+    ]
+   ]
+  }
+ ],
+ "handcheck": [
+  {
+   "eli": "DU/2003/2181",
+   "notice": "DU/2019/2311",
+   "status": "text/sparse",
+   "category": "later_amendments",
+   "verdict": "correct",
+   "note": "16 pozycji wykazu = 16 aktów ELI do 2019 r.; 4 późniejsze. Wyłączenia: najpierw 8 (okno 3 stron), po poprawce 15."
+  },
+  {
+   "eli": "DU/2015/167",
+   "notice": "DU/2017/1854",
+   "status": "sparse",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": "1 zmiana, 1 wyłączenie."
+  },
+  {
+   "eli": "DU/2007/1272",
+   "notice": "DU/2014/1731",
+   "status": "text",
+   "category": "later_amendments",
+   "verdict": "correct",
+   "note": "Zmiana z 2017 r. po obwieszczeniu z 2014 r."
+  },
+  {
+   "eli": "DU/2002/1034",
+   "notice": "DU/2014/45",
+   "status": "text",
+   "category": "later_amendments",
+   "verdict": "correct",
+   "note": "2 pozycje (stary zapis Nr, poz.), zmiana z 2023 r."
+  },
+  {
+   "eli": "DU/2017/1598",
+   "notice": "DU/2019/1997",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "eli": "DU/2006/172",
+   "notice": "DU/2018/1294",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "eli": "DU/2016/1498",
+   "notice": "DU/2021/1841",
+   "status": "sparse",
+   "category": "later_amendments",
+   "verdict": "correct",
+   "note": "Tekst bazowy z 2018 r.; zmiana z 2017 r. przed bazą; 2 późniejsze."
+  },
+  {
+   "eli": "DU/2017/2051",
+   "notice": "DU/2023/1742",
+   "status": "sparse",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": "2 zmiany przed bazą 2021/504."
+  },
+  {
+   "eli": "DU/2017/744",
+   "notice": "DU/2025/1230",
+   "status": "sparse",
+   "category": "notice_unverified",
+   "verdict": "correct",
+   "note": "ELI przypisuje DU/2024/1080 (inny obszar Natura 2000) – nadmiarowe powiązanie ELI."
+  },
+  {
+   "eli": "DU/2021/1081",
+   "notice": "DU/2024/549",
+   "status": "text",
+   "category": "later_amendments",
+   "verdict": "correct",
+   "note": "Jedna pozycja z 4 adresami (akt zmieniający i jego zmiany) – rozpoznane jako zmiany pośrednie."
+  },
+  {
+   "eli": "DU/2023/1702",
+   "notice": "DU/2025/416",
+   "status": "text",
+   "category": "later_amendments",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "eli": "DU/2016/1924",
+   "notice": "DU/2022/102",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": "Wyłączenia: liczba 1, choć obejmują odnośnik i § 2 (licznik liczy cytowane bloki)."
+  },
+  {
+   "eli": "DU/2003/1825",
+   "notice": "DU/2021/169",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "eli": "DU/1992/155",
+   "notice": "DU/2026/1648",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "correct after fix",
+   "note": "Zmiany z 1993 i 1999 r. bez daty w ELI; najpierw undated → unverified, po poprawce porządek pozycji Dz.U. przed bazą."
+  },
+  {
+   "eli": "DU/1927/477",
+   "notice": "DU/1936/336",
+   "status": "text (legacy)",
+   "category": "later_amendments",
+   "verdict": "plausible, dates only",
+   "note": "PDF to cały numer Dz.U.; wykaz nieczytany. Zmiana z 2007 r."
+  },
+  {
+   "eli": "DU/1984/233",
+   "notice": "DU/1989/251",
+   "status": "empty",
+   "category": "notice_unverified",
+   "verdict": "correct",
+   "note": "Brak warstwy tekstowej."
+  },
+  {
+   "eli": "DU/1985/77",
+   "notice": "DU/1989/63",
+   "status": "text (legacy)",
+   "category": "later_amendments",
+   "verdict": "plausible, dates only",
+   "note": "Spis treści numeru, nie obwieszczenie; orzeczenie TK z 2012 r."
+  },
+  {
+   "eli": "DU/1974/236",
+   "notice": "DU/1996/663",
+   "status": "sparse (legacy)",
+   "category": "notice_unverified",
+   "verdict": "correct",
+   "note": "Brak dat obwieszczenia w ELI."
+  },
+  {
+   "eli": "DU/1975/191",
+   "notice": "DU/1996/662",
+   "status": "text (legacy)",
+   "category": "notice_unverified",
+   "verdict": "correct",
+   "note": "Brak dat obwieszczenia w ELI."
+  },
+  {
+   "eli": "DU/1997/844",
+   "notice": "DU/2003/1650",
+   "status": "sparse (legacy)",
+   "category": "later_amendments",
+   "verdict": "plausible, dates only",
+   "note": "5 zmian po 2003 r."
+  },
+  {
+   "eli": "DU/2014/954",
+   "notice": "DU/2026/1170",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": "7 zmian przed bazą 2025/518."
+  },
+  {
+   "eli": "DU/2017/622",
+   "notice": "DU/2024/110",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "eli": "DU/2022/2729",
+   "notice": "DU/2026/150",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": ""
+  },
+  {
+   "eli": "DU/2013/316",
+   "notice": "DU/2022/2196",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "correct",
+   "note": "Ostrzeżenie relations changes_after_publication było fałszywe: zmiana ogłoszona przed obwieszczeniem, w życie 27.12.2022."
+  },
+  {
+   "eli": "DU/2002/201",
+   "notice": "DU/2017/613",
+   "status": "text",
+   "category": "later_amendments",
+   "verdict": "correct",
+   "note": "Pozycja 5 zawiera zmianę aktu zmieniającego (2016/2238)."
+  },
+  {
+   "eli": "DU/2020/1549",
+   "notice": "DU/2026/375",
+   "status": "text",
+   "category": "later_amendments",
+   "verdict": "wrong before fix",
+   "note": "Rocznik brany z daty ustawy w tytule (2004) zamiast z daty aktu zmieniającego (2025)."
+  },
+  {
+   "eli": "DU/2005/459",
+   "notice": "DU/2023/99",
+   "status": "text",
+   "category": "notice_unverified",
+   "verdict": "correct",
+   "note": "ELI podaje 2007/1648 i 2017/1991, których obwieszczenie nie wymienia. Wymaga ręcznej kontroli."
+  },
+  {
+   "eli": "DU/2001/1732",
+   "notice": "DU/2015/1236",
+   "status": "text",
+   "category": "later_amendments",
+   "verdict": "wrong before fix",
+   "note": "Przypis wpleciony w wykaz dawał DU/2014/1265 i psuł pozycję 6."
+  },
+  {
+   "eli": "DU/2025/1001",
+   "notice": "DU/2025/1206",
+   "status": "text",
+   "category": "notice_matches_eli",
+   "verdict": "wrong before fix",
+   "note": "Filtr przypisów odrzucał pozycje z „zakresu działania” w tytule (10 aktów)."
+  },
+  {
+   "eli": "DU/2023/920",
+   "notice": "DU/2026/1677",
+   "status": "text",
+   "category": "notice_unverified",
+   "verdict": "correct",
+   "note": "Obwieszczenia brak na rocznej liście ELI, daty NULL."
+  }
+ ]
+}

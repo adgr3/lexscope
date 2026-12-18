@@ -1,0 +1,53 @@
+LexScope · NOTICE
+
+LexScope code (programs, tests, documentation, web reader, JSON catalogues) is licensed under
+the MIT License, see LICENSE. Kod LexScope jest na licencji MIT (LICENSE).
+
+<!-- project:notice -->
+LexScope's own data elaborations (database structure, division into units, indexes,
+relations, history, act embeddings/vectors) and LexScope's own findings write-ups are licensed
+by Mateusz Kardas under the
+  Creative Commons Attribution 4.0 International (CC BY 4.0)
+  https://creativecommons.org/licenses/by/4.0/ (deed in Polish: https://creativecommons.org/licenses/by/4.0/deed.pl),
+to the extent of the rights held by the author; the texts of normative acts are not subject to copyright. Owner decision of 2026-12-16.
+Opracowania danych i znaleziska LexScope: Creative Commons Uznanie autorstwa 4.0 Międzynarodowe (CC BY 4.0),
+w zakresie praw przysługujących autorowi; teksty aktów normatywnych nie są przedmiotem prawa autorskiego.
+
+Attribution / oznaczenie: LexScope, Mateusz Kardas, https://github.com/mateuszkardas/lexscope, CC BY 4.0
+Point to the repository above and indicate whether you changed the material. Do not apply
+additional terms or technical measures that restrict others under the licence.
+
+Not covered by CC BY 4.0: the texts of normative acts and official documents (outside
+copyright, see below), third-party material (model weights, Python dependencies, Lexifina's
+material) and personal data. Publication of an individual finding also needs its editorial
+and privacy approval (FINDINGS.md); the licence does not replace that review.
+<!-- /project:notice -->
+
+The MIT License and CC BY 4.0 above do not cover the following:
+
+- Text of Polish normative acts and official documents is not subject to copyright: art. 4
+  pkt 1 and 2 of ustawa z dnia 4 lutego 1994 r. o prawie autorskim i prawach pokrewnych
+  (ELI DU/1994/83). No licence is attached to these texts. Source of the act text and
+  metadata: Kancelaria Sejmu, ELI API (https://api.sejm.gov.pl/eli) and Dziennik Ustaw.
+  Consolidated texts (teksty ujednolicone) carry the notice "©Kancelaria Sejmu", which is kept.
+- sample/constitution.jsonl is copied from Lexifina (https://github.com/lexifina/poland-law,
+  commit cf278f98bd13a315ac150044866e94fc9a50bf2f). sample/SOURCE-LICENSE is an unmodified
+  copy of the Lexifina LICENSE. Its words "this repository" mean the Lexifina repository; its
+  CC0 1.0 dedication covers Lexifina's material, not LexScope code. See sample/README.md.
+- Data packages (acts, history, vectors, findings) and the model package carry their own
+  terms in LICENSES/ next to the package manifest.
+- The embedding model sdadas/mmlw-e5-small (model card: Apache-2.0; base model
+  intfloat/multilingual-e5-small, model card: MIT) keeps its own licence and is not
+  redistributed by LexScope. Users download it from Hugging Face (MODEL.md). Vectors computed
+  with it are LexScope's elaboration (CC BY 4.0 above); the model licences do not restrict
+  outputs.
+- Python dependencies are installed by the user from PyPI under their own licences
+  (uv.lock, SOURCES.md). LexScope does not bundle them. Optional morphological analysis uses
+  Morfeusz 2 (Instytut Podstaw Informatyki PAN) with the SGJP inflectional data
+  (Z. Saloni, W. Gruszczyński, M. Woliński, R. Wołosz, D. Skowrońska and others), two-clause
+  BSD licence, http://morfeusz.sgjp.pl/doc/license/.
+- Court judgments are never published by LexScope, neither texts nor fragments, summaries,
+  indexes or embeddings. The optional judgment import runs on the user's computer.
+
+A licence does not settle personal data questions (GDPR recital 26). Full matrix of
+components, sources, versions, terms and decisions: SOURCES.md.

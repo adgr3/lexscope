@@ -1,0 +1,141 @@
+{
+ "schema": "lexscope-setup-catalogue-1",
+ "note": "Component metadata for doctor, status and setup (SETUP.md). No size is known until a release manifest (lexscope-release.json, S10) or a local package is read: unknown values are null with a reason, never guessed. Sizes measured on a local copy are reported separately by the program and labelled measured_locally.",
+ "indexes": {
+  "acts": {"path": "acts.sqlite", "kind": "sqlite", "tables": ["acts"], "title": "Akty: metadane, status i zakres"},
+  "units": {"path": "units.sqlite", "kind": "sqlite", "tables": ["units"], "title": "Jednostki redakcyjne"},
+  "lookup": {"path": "lookup.sqlite", "kind": "sqlite", "tables": ["metadata", "words"], "title": "Indeks wyszukiwania jednostek (FTS5, budowany lokalnie przy instalacji)"},
+  "relations": {"path": "relations.sqlite", "kind": "sqlite", "tables": ["nodes", "edges"], "title": "Relacje ELI między aktami"},
+  "references": {"path": "references.sqlite", "kind": "sqlite", "tables": ["links", "targets"], "title": "Odesłania między jednostkami"},
+  "notices": {"path": "notices.sqlite", "kind": "sqlite", "tables": ["notices", "pages"], "title": "Obwieszczenia o tekście jednolitym"},
+  "versions": {"path": "versions.sqlite", "kind": "sqlite", "tables": ["versions"], "title": "Kategorie faktycznej wersji aktów"},
+  "identity": {"path": "identity.sqlite", "kind": "sqlite", "tables": ["releases", "units", "unit_revisions"], "title": "Trwałe ID i rewizje jednostek"},
+  "findings": {"path": "findings.sqlite", "kind": "sqlite", "tables": ["findings"], "title": "Znaleziska"},
+  "vectors": {"path": "vectors", "kind": "vectors", "title": "Wektory jednostek (embeddingi)"},
+  "model": {"path": "models/mmlw", "kind": "model", "root": "target", "title": "Model MMLW (ONNX, CPU)"}
+ },
+ "components": {
+  "acts": {
+   "title": "Akty prawne: tekst, jednostki, trwałe ID, wyszukiwanie, faktyczna wersja i relacje ELI",
+   "indexes": ["acts", "units", "lookup", "identity", "versions", "relations"],
+   "licence": "Tekst aktów: poza prawem autorskim (art. 4 pkt 1 i 2 ustawy o prawie autorskim), dane ELI: art. 5 ustawy o otwartych danych. Opracowanie LexScope (struktura bazy, jednostki, indeksy, relacje, odesłania): CC BY 4.0, w zakresie praw przysługujących autorowi; teksty aktów normatywnych nie są przedmiotem prawa autorskiego. Oznaczenie: pole attribution manifestu, tools/project.json (SOURCES.md).",
+   "licence_status": "cc_by_4_0",
+   "provenance": "ELI API Kancelarii Sejmu i PDF Dziennika Ustaw, indeksy budowane przez lexscope release build (SYNC.md).",
+   "source": {"status": "github_release", "url": null, "url_from": "tools/project.json repository_url", "reason": "Paczka jest zasobem wydania GitHub Releases projektu (S10). Adres powstaje wyłącznie z repository_url w tools/project.json i tagu z --release-tag; rozmiary podaje dopiero podpisany manifest wydania lexscope-release.json. Żadne wydanie nie jest jeszcze opublikowane. Do tego czasu wydanie buduje się lokalnie poleceniem release build."},
+   "sizes": {
+    "transfer": {"bytes": null, "reason": "Znany dopiero z manifestu wydania (--release-tag, --package-dir) albo lokalnej paczki."},
+    "unpacked": {"bytes": null, "reason": "Zależy od zakresu wydania; znany z manifestu wydania albo lokalnej paczki."},
+    "peak_update": {"bytes": null, "reason": "Szczyt = shipped_bytes z manifestu paczki obok zachowanej poprzedniej wersji (PACKAGES.md). Znany z manifestu wydania (--release-tag, --package-dir) albo lokalnej paczki (--package)."}
+   }
+  },
+  "findings": {
+   "title": "Znaleziska z wcześniejszego badania prawa",
+   "indexes": ["findings"],
+   "requires": ["acts"],
+   "licence": "Własne opracowania znalezisk LexScope, także D10, D11 i nowsze: CC BY 4.0, w zakresie praw przysługujących autorowi; teksty aktów normatywnych nie są przedmiotem prawa autorskiego. Oznaczenie: pole attribution manifestu, tools/project.json. Każdy rekord wymaga zatwierdzenia redakcyjnego i oceny prywatności (FINDINGS.md, SOURCES.md).",
+   "licence_status": "cc_by_4_0",
+   "provenance": "Publiczny plik z tools/public_findings.py: wyłącznie rekordy z listy akceptacji, zbudowany od zera (FINDINGS.md). Roboczy findings.sqlite z importu nie jest pakowany.",
+   "source": {"status": "github_release", "url": null, "url_from": "tools/project.json repository_url", "reason": "Paczka jest zasobem wydania GitHub Releases projektu (S10). Adres powstaje wyłącznie z repository_url w tools/project.json i tagu z --release-tag; rozmiary podaje dopiero podpisany manifest wydania lexscope-release.json. Żadne wydanie nie jest jeszcze opublikowane."},
+   "sizes": {
+    "transfer": {"bytes": null, "reason": "Znany dopiero z manifestu wydania (--release-tag, --package-dir) albo lokalnej paczki."},
+    "unpacked": {"bytes": null, "reason": "Znany dopiero z manifestu wydania (--release-tag, --package-dir) albo lokalnej paczki."},
+    "peak_update": {"bytes": null, "reason": "Import pisze plik tymczasowy obok docelowego, rozmiar paczki jest nieznany."}
+   }
+  },
+  "history": {
+   "title": "Rozszerzenia: obwieszczenia o tekście jednolitym i odesłania między jednostkami",
+   "indexes": ["notices", "references"],
+   "optional_paths": ["notices", "references"],
+   "requires": ["acts"],
+   "licence": "Obwieszczenia i akty: art. 4 pkt 1 i 2 ustawy o prawie autorskim. Opracowanie LexScope (historia, rewizje, trwałe ID, wersje): CC BY 4.0, w zakresie praw przysługujących autorowi; teksty aktów normatywnych nie są przedmiotem prawa autorskiego. Oznaczenie: pole attribution manifestu, tools/project.json (SOURCES.md).",
+   "licence_status": "cc_by_4_0",
+   "provenance": "ELI API i obwieszczenia o tekście jednolitym, indeksy z release build (VERSIONS.md, UNITS.md).",
+   "source": {"status": "github_release", "url": null, "url_from": "tools/project.json repository_url", "reason": "Paczka jest zasobem wydania GitHub Releases projektu (S10). Adres powstaje wyłącznie z repository_url w tools/project.json i tagu z --release-tag; rozmiary podaje dopiero podpisany manifest wydania lexscope-release.json. Żadne wydanie nie jest jeszcze opublikowane."},
+   "sizes": {
+    "transfer": {"bytes": null, "reason": "Znany dopiero z manifestu wydania (--release-tag, --package-dir) albo lokalnej paczki."},
+    "unpacked": {"bytes": null, "reason": "Zakres historii (N02) nie jest jeszcze ustalony."},
+    "peak_update": {"bytes": null, "reason": "Szczyt = shipped_bytes z manifestu paczki obok zachowanej poprzedniej wersji (PACKAGES.md). Znany z manifestu wydania (--release-tag, --package-dir) albo lokalnej paczki (--package)."}
+   }
+  },
+  "model": {
+   "title": "Model embeddingów sdadas/mmlw-e5-small (ONNX na CPU)",
+   "indexes": ["model"],
+   "embeddings": true,
+   "licence_from": "model_manifest",
+   "licence_status": "local_only",
+   "provenance": "Hugging Face sdadas/mmlw-e5-small w rewizji z tools/model_manifest.json, eksport ONNX przez tools/convert_model.py (MODEL.md).",
+   "source_from": "model_manifest",
+   "source": {"status": "producer_download", "url": null, "reason": "LexScope nie rozpowszechnia wag. Model pobiera się od producenta (Hugging Face) w przypiętej rewizji tylko po jawnym --model-download, albo wskazuje istniejący katalog przez --model-dir. Eksport ONNX wymaga środowiska z torch (MODEL.md). Bez modelu działa FTS5."},
+   "sizes": {
+    "transfer": {"bytes": null, "from": "model_manifest_upstream", "reason": "Suma plików upstream z tools/model_manifest.json."},
+    "unpacked": {"bytes": null, "from": "model_manifest_runtime", "reason": "Suma plików runtime z tools/model_manifest.json."},
+    "peak_update": {"bytes": null, "from": "model_manifest_download", "reason": "Pliki upstream i eksport ONNX w katalogu tymczasowym obok poprzedniej kopii."}
+   }
+  },
+  "vectors": {
+   "title": "Gotowe wektory jednostek dla modelu MMLW",
+   "indexes": ["vectors"],
+   "requires": ["acts", "model"],
+   "embeddings": true,
+   "licence": "Opracowanie LexScope z tekstów aktów (art. 4 pkt 1) i modelu MMLW (karta: Apache-2.0, model bazowy: MIT; licencje modeli nie zastrzegają wyników). Wektory: CC BY 4.0, w zakresie praw przysługujących autorowi; teksty aktów normatywnych nie są przedmiotem prawa autorskiego. Wag modelu paczka nie zawiera. Oznaczenie: pole attribution manifestu, tools/project.json (SOURCES.md).",
+   "licence_status": "cc_by_4_0",
+   "provenance": "Budowane na GPU przez tools/vectors.py w osobnym środowisku, przyrostowo według VECTORS.md.",
+   "source": {"status": "github_release", "url": null, "url_from": "tools/project.json repository_url", "reason": "Paczka jest zasobem wydania GitHub Releases projektu (S10). Adres powstaje wyłącznie z repository_url w tools/project.json i tagu z --release-tag; rozmiary podaje dopiero podpisany manifest wydania lexscope-release.json. Żadne wydanie nie jest jeszcze opublikowane. Lokalna budowa wymaga środowiska z torch."},
+   "sizes": {
+    "transfer": {"bytes": null, "reason": "Znany dopiero z manifestu wydania (--release-tag, --package-dir) albo lokalnej paczki."},
+    "unpacked": {"bytes": null, "reason": "Zależy od liczby fragmentów wydania."},
+    "peak_update": {"bytes": null, "reason": "Szczyt = shipped_bytes z manifestu paczki obok zachowanej poprzedniej wersji (PACKAGES.md). Znany z manifestu wydania (--release-tag, --package-dir) albo lokalnej paczki (--package)."}
+   }
+  },
+  "judgments": {
+   "title": "Orzeczenia (osobny moduł, tylko po jawnym wyborze źródła)",
+   "indexes": [],
+   "requires_source_choice": true,
+   "licence": "Zależy od źródła, patrz judgment_sources.",
+   "licence_status": "not_distributed",
+   "provenance": "Zależy od źródła, patrz judgment_sources.",
+   "source": {"status": "not_implemented", "url": null, "reason": "Instalator nie pobiera orzeczeń. Osobno: lexscope sync judgments z jawnym źródłem (N08, JUDGMENTS.md)."},
+   "sizes": {
+    "transfer": {"bytes": null, "reason": "Zależy od wybranych źródeł i lat."},
+    "unpacked": {"bytes": null, "reason": "Zależy od wybranych źródeł i lat."},
+    "peak_update": {"bytes": null, "reason": "Zależy od wybranych źródeł i lat."}
+   }
+  }
+ },
+ "judgment_sources": {
+  "saos": {
+   "title": "SAOS (sądy powszechne, SN, TK, KIO)",
+   "origin": "https://www.saos.org.pl/",
+   "licence": "Nie zweryfikowano: brak regulaminu i licencji, robots.txt zabrania /api/ (SAOS.md). Teksty orzeczeń: art. 4 pkt 2 ustawy o prawie autorskim.",
+   "status": "mock_tested",
+   "reason": "lexscope sync judgments --source saos działa na lokalnej atrapie API; integracji z prawdziwym SAOS nie sprawdzono. Warunki nie są zweryfikowane (tools/judgment_sources.json)."
+  },
+  "juddges-pl-nsa": {
+   "title": "JuDDGES pl-nsa (NSA i WSA, do 5 marca 2025)",
+   "origin": "https://huggingface.co/datasets/JuDDGES/pl-nsa",
+   "licence": "CC BY 4.0 dla opracowania według karty zbioru. Teksty orzeczeń: art. 4 pkt 2 ustawy o prawie autorskim.",
+   "status": "local_file",
+   "reason": "lexscope sync judgments --source juddges-pl-nsa --parquet PLIK czyta lokalny Parquet bez pobierania; sprawdzone na syntetycznych danych. Prawa do danych źródłowych (CBOSA) nie są zweryfikowane."
+  },
+  "common-courts": {
+   "title": "Sądy powszechne (portal orzeczeń)",
+   "origin": null,
+   "licence": "Nie zweryfikowano.",
+   "status": "unavailable",
+   "reason": "Brak API, regulaminu i parsera (N08). Sądy powszechne są dostępne przez SAOS."
+  },
+  "kio": {
+   "title": "Krajowa Izba Odwoławcza (UZP)",
+   "origin": "https://orzeczenia.uzp.gov.pl/",
+   "licence": "Nie zweryfikowano: regulaminu nie znaleziono (ORZECZENIA.md).",
+   "status": "unavailable",
+   "reason": "Brak adaptera w module użytkownika (N08): wyszukiwarka HTML bez API, paczka HF niepodłączona."
+  }
+ },
+ "profiles": {
+  "basic": {"title": "Akty i znaleziska", "components": ["acts", "findings"], "judgments": false},
+  "extended": {"title": "Akty, znaleziska i historia", "components": ["acts", "findings", "history"], "judgments": false},
+  "research": {"title": "Jak extended, z możliwością wyboru źródeł orzeczeń", "components": ["acts", "findings", "history"], "judgments": true},
+  "manual": {"title": "Ręczny wybór komponentów (--component)", "components": [], "judgments": true}
+ }
+}

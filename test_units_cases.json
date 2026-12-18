@@ -1,0 +1,124 @@
+[
+  {
+    "name": "quoted_amendment_articles_stay_inside_amending_article",
+    "source": "DU/2017/2110 (shortened lines)",
+    "type": "Ustawa",
+    "text": "oraz niektórych innych ustaw1)\nArt. 1. W ustawie z dnia 27 sierpnia 2004 r. o świadczeniach opieki zdrowotnej finansowanych ze środków publicznych wprowadza się następujące zmiany:\n12) po art. 48d dodaje się art. 48e i art. 48f w brzmieniu:\n„Art. 48e. 1. Program pilotażowy opracowuje, ustala, nadzoruje i kontroluje minister właściwy do spraw zdrowia.\nArt. 48f. Świadczeniobiorca korzystający ze świadczeń opieki\nzdrowotnej w ramach programu pilotażowego.”.\nArt. 2. W ustawie z dnia 17 grudnia 2004 r. o odpowiedzialności za naruszenie dyscypliny finansów publicznych wprowadza się zmiany.\nArt. 4. 1. Do oceny projektów programów polityki zdrowotnej przekazanych\norganowi prowadzącemu rejestr.\n",
+    "labels": ["Początek", "Art. 1", "Art. 2", "Art. 4"],
+    "flags": {"Art. 1": ["quoted_headings"]},
+    "absent": {"Art. 2": ["quoted_headings", "suspected_quoted_heading"]}
+  },
+  {
+    "name": "closed_quote_then_outer_article_and_footnote",
+    "source": "DU/2010/529 (shortened lines)",
+    "type": "Ustawa",
+    "text": "Art. 1. W ustawie wprowadza się następujące zmiany:\nd) w pkt 8 kropkę zastępuje się przecinkiem i dodaje się pkt 9 w brzmieniu:\n„9) „palarnia” — wyodrębnione konstrukcyjnie\nod innych pomieszczeń i ciągów komunikacyjnych pomieszczenie, odpowiednio oznaczone, służące wyłącznie do palenia wyrobów tytoniowych zaopatrzone w wywiewną\nwentylację mechaniczną lub system filtra-\n\n1) Zmiany wymienionej ustawy zostały ogłoszone w Dz. U.\n\nz 1997 r. Nr 88, poz. 554 i Nr 121, poz. 770\n\fcji powietrza.”.\nArt. 2. W ustawie z dnia 11 marca 2004 r. o podatku od towarów i usług w art. 4 w ust. 1 w pkt 9 kropkę\nzastępuje się średnikiem i dodaje się pkt 10 w brzmieniu:\n„10) wymagań określonych w przepisach o zawartości niektórych substancji w dymie papierosowym.”.\nArt. 3. Dotychczasowe przepisy wykonawcze wydane na podstawie art. 4 zachowują moc.\nArt. 4. Ustawa wchodzi w życie po upływie 6 miesięcy od dnia ogłoszenia.\n",
+    "labels": ["Art. 1", "Art. 2", "Art. 3", "Art. 4"],
+    "flags": {"Art. 1": ["footnote_glued"]},
+    "absent": {"Art. 3": ["quoted_headings", "suspected_quoted_heading", "footnote_glued"], "Art. 2": ["footnote_glued"]}
+  },
+  {
+    "name": "unclosed_quote_keeps_next_outer_article",
+    "source": "DU/2003/1380 pattern (two-column OCR order, quote never closed)",
+    "type": "Ustawa",
+    "text": "Art. 5. W ustawie w art. 23 w ust. 1 w pkt 2 lit. e) otrzymuje brzmienie:\n„e) wykonywał pracę w okresie tymczasowego aresztowania lub odbywania kary pozbawienia wolności,\nArt. 6. Czynności procesowe w zakresie postępowania wykonawczego.\nArt. 7. Ustawa wchodzi w życie z dniem ogłoszenia.\n",
+    "labels": ["Art. 5", "Art. 6", "Art. 7"],
+    "flags": {},
+    "absent": {"Art. 5": ["quoted_headings"]}
+  },
+  {
+    "name": "defined_term_quote_is_not_an_amendment",
+    "source": "DU/2023/852 pattern",
+    "type": "Ustawa",
+    "text": "Art. 113i. 1. Przedsiębiorca może złożyć wniosek o obniżenie kary pieniężnej za naruszenie zakazu, zwany dalej „wnioskiem\no obniżenie kary pieniężnej\n2. Wniosek o obniżenie kary pieniężnej może być złożony przez\nprzedsiębiorcę.\nArt. 113j. 1. Wniosek przedsiębiorcy o odstąpienie od wymierzenia kary.\n",
+    "labels": ["Art. 113i", "Art. 113j"],
+    "flags": {},
+    "absent": {"Art. 113i": ["quoted_headings"]}
+  },
+  {
+    "name": "flattened_superscripts_commercial_companies_code",
+    "source": "DU/2000/1037 (art. 21, 21¹–21³, 22; shortened lines)",
+    "type": "Ustawa",
+    "text": "Art. 20. Wspólnicy albo akcjonariusze spółki kapitałowej powinni być\ntraktowani jednakowo w takich samych okolicznościach.\nArt. 21. § 1. Sąd rejestrowy może orzec o rozwiązaniu wpisanej do rejestru\nspółki kapitałowej w przypadku, gdy:\nArt. 211. § 1. Spółka dominująca uczestnicząca w grupie spółek.\nArt. 212. § 1. Spółka dominująca uczestnicząca w grupie spółek może wydać spółce zależnej.\nArt. 213. § 1. Spółka zależna uczestnicząca w grupie spółek.\nArt. 22. § 1. Spółką jawną jest spółka osobowa, która prowadzi przedsiębiorstwo\npod własną firmą, a nie jest inną spółką handlową.\n",
+    "labels": ["Art. 20", "Art. 21", "Art. 211", "Art. 212", "Art. 213", "Art. 22"],
+    "flags": {"Art. 211": ["suspected_superscript"], "Art. 212": ["suspected_superscript"], "Art. 213": ["suspected_superscript"]},
+    "absent": {"Art. 21": ["suspected_superscript"], "Art. 22": ["suspected_superscript"], "Art. 20": ["suspected_superscript"]}
+  },
+  {
+    "name": "flattened_superscript_after_letter_is_a_heading",
+    "source": "DU/1997/348 (art. 4e, 4e¹)",
+    "type": "Ustawa",
+    "text": "Art. 4e. 1. Przedsiębiorstwo energetyczne zajmujące się skraplaniem gazu ziemnego.\n2. Przepisu ust. 1 nie stosuje się do terminali skroplonego gazu ziemnego\nprzeznaczonych do magazynowania tego gazu.\nArt. 4e1. Usługi przesyłania, dystrybucji, magazynowania paliw gazowych,\nskraplania gazu ziemnego lub regazyfikacji skroplonego gazu ziemnego.\nArt. 4e2. (uchylony)\nArt. 4f. 1. Świadczenie usług przesyłania.\n",
+    "labels": ["Art. 4e", "Art. 4e1", "Art. 4e2", "Art. 4f"],
+    "flags": {"Art. 4e1": ["suspected_superscript"], "Art. 4e2": ["suspected_superscript"]},
+    "absent": {"Art. 4f": ["suspected_superscript"]}
+  },
+  {
+    "name": "decimal_paragraph_numbers",
+    "source": "DU/2003/2072 (text layer in Mac CE font encoding, kept as is)",
+    "type": "Rozporządzenie",
+    "text": "§ 1. Rozporzàdzenie okreÊla przepisy ˝eglugowe\nnormujàce szczegó∏owe zasady ruchu.\n§ 2. Przepisy ˝eglugowe, o których mowa w § 1,\nstanowià za∏àcznik do rozporzàdzenia.\n§ 3. Rozporzàdzenie wchodzi w ˝ycie po up∏ywie\n14 dni od dnia og∏oszenia.\nRozdzia∏ 1\nPrzepisy ogólne\n§ 1.01. Znaczenie okreÊleƒ\nU˝yte w niniejszych przepisach okreÊlenia oznaczajà:\n§ 1.02. Kierownik statku\n1. Statki i scalone materia∏y p∏ywajàce.\n§ 1.03. Obowiàzki za∏ogi oraz innych osób przebywajàcych na statku\n1. Cz∏onkowie za∏ogi powinni wykonywaç polecenia kierownika.\n",
+    "labels": ["§ 1", "§ 2", "§ 3", "§ 1.01", "§ 1.02", "§ 1.03"],
+    "flags": {"§ 1.01": ["decimal_numbering", "font_mojibake"], "§ 1": ["font_mojibake"]},
+    "absent": {"§ 1": ["duplicate_label", "decimal_numbering"]}
+  },
+  {
+    "name": "paragraph_with_glued_section_number_is_not_decimal",
+    "source": "DU/1976/19 (shortened, OCR noise removed)",
+    "type": "Rozporządzenie",
+    "text": "§ 4.1. Umowa może być rozwiązana w każdym czasie.\n§ 5.1. Zakład pracy nie może wypowiedzieć umowy.\n",
+    "labels": ["§ 4", "§ 5"],
+    "flags": {},
+    "absent": {"§ 4": ["decimal_numbering"]}
+  },
+  {
+    "name": "ocr_dollar_for_paragraph_sign",
+    "source": "DU/1993/161 (Tesseract output)",
+    "type": "Rozporządzenie",
+    "ocr": true,
+    "text": "Dziennik Ustaw Nr 36\n—\n710\n—\nPoz. 160\ni 161\n$ 27. Traci moc rozporządzenie Rady Ministrów z dnia\n$ 28. Rozporządzenie wchodzi w życie z dniem ogło-\n29 czerwca 1993 r.\n",
+    "labels": ["Początek", "§ 27", "§ 28"],
+    "flags": {"§ 27": ["ocr_marker"]},
+    "absent": {}
+  },
+  {
+    "name": "dollar_without_ocr_is_not_a_heading",
+    "source": "DU/1993/161 (same text, not marked as OCR)",
+    "type": "Rozporządzenie",
+    "text": "Poz. 160\n$ 27. Traci moc rozporządzenie Rady Ministrów z dnia\n$ 28. Rozporządzenie wchodzi w życie z dniem ogło-\n",
+    "labels": ["Bez podziału"],
+    "flags": {"Bez podziału": ["no_heading"]},
+    "absent": {}
+  },
+  {
+    "name": "regulation_with_articles_falls_back",
+    "source": "DU/1928/346",
+    "type": "Rozporządzenie",
+    "text": "..J\n\nArt. 3.\n\nRozporządzenie\n\nniniejsze\n\nwchodzi\n\nw życie z dniem ogłoszenia.\nPr,zydent Rzeczypospolitej: I. Mościcki\n",
+    "labels": ["Początek", "Art. 3"],
+    "flags": {"Art. 3": ["marker_fallback"]},
+    "absent": {}
+  },
+  {
+    "name": "roman_article_numbers",
+    "source": "DU/1964/94 (shortened)",
+    "type": "Ustawa",
+    "text": "USTAWA\nz dnia 23 kwietnia 1964 r.\nPrzepisy wprowadzające kodeks cywilny\nRozdział I\nPrzepisy ogólne\nArt. I.\nKodeks cywilny wchodzi w życie z dniem 1 stycznia 1965 r.\nArt. II.\n§ 1. Z dniem wejścia w życie kodeksu cywilnego tracą moc wszelkie przepisy\n§ 2. W szczególności tracą moc przepisy wymienione w artykułach poniższych\nArt. III.\nUstawa wchodzi w życie z dniem ogłoszenia.\n",
+    "labels": ["Początek", "Art. I", "Art. II", "Art. III"],
+    "flags": {"Art. II": ["marker_fallback", "roman_numbering"]},
+    "absent": {}
+  },
+  {
+    "name": "several_positions_in_one_pdf",
+    "source": "DU/2000/100 (Tesseract output of a page with positions 98-100, shortened)",
+    "type": "Rozporządzenie",
+    "eli": "DU/2000/100",
+    "ocr": true,
+    "text": "Dziennik Ustaw Nr 8\n— 597 —\nPoz. 98, 99\ni 100\n98\nROZPORZĄDZENIE PREZESA RADY MINISTRÓW\nz dnia 4 lutego 2000 r.\nzmieniające rozporządzenie w sprawie szczegółowego zakresu działania Ministra Pracy\n$ 2. Rozporządzenie wchodzi w życie z dniem ogłoszenia.\nPrezes Rady Ministrów: J. Buzek\n99\nROZPORZĄDZENIE PREZESA RADY MINISTRÓW\nz dnia 4 lutego 2000 r.\nzmieniające rozporządzenie w sprawie szczegółowego zakresu działania Ministra Rolnictwa i Rozwoju Wsi.\nPrezes Rady Ministrów: J. Buzek\n100\nROZPORZĄDZENIE PREZESA RADY MINISTRÓW\nz dnia 4 lutego 2000 r.\nzmieniające rozporządzenie w sprawie szczegółowego zakresu działania Ministra Skarbu Państwa.\n$ 2. Rozporządzenie wchodzi w życie z dniem ogło-\nszenia\nPrezes Rady Ministrów: J. Buzek\n\f",
+    "labels": ["Początek", "Poz. 98", "§ 2", "Poz. 99", "Poz. 100", "§ 2"],
+    "flags": {"Poz. 98": ["other_position"], "Poz. 99": ["other_position"], "Poz. 100": ["position_heading"]},
+    "absent": {"Początek": ["other_position"], "Poz. 100": ["other_position"]},
+    "flags_at": {"2": ["other_position"], "5": ["ocr_marker"]},
+    "absent_at": {"5": ["other_position"]}
+  }
+]

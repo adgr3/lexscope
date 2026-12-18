@@ -1,0 +1,11 @@
+{
+ "schema": "lexscope-package-keys-1",
+ "note": "Ed25519 public keys trusted for lexscope packages (PACKAGES.md). Only public keys belong here. No production key has been generated or published yet, so every package and every release manifest (lexscope-release.json, S10) is refused unless the installer runs with --dev and an explicit --dev-trust-key (tests and local experiments).",
+ "keys": [
+  {
+   "name": "production",
+   "status": "not_yet_published",
+   "public_key": null
+  }
+ ]
+}

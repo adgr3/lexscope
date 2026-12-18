@@ -1,0 +1,322 @@
+{
+ "schema": "lexscope-juddges-hf-1",
+ "experimental": true,
+ "note": "Experimental (S09). Pinned Hugging Face revisions with per-part SHA-256 (LFS oid) and size, read from public metadata on 2026-12-17. Metadata only: no Parquet data or judgment content was fetched. Downloads happen only on the user's computer after an explicit choice.",
+ "datasets": {
+  "juddges-pl-nsa": {
+   "repo": "JuDDGES/pl-nsa",
+   "repo_type": "dataset",
+   "revision": "595f2301210eb513c392b437153aa2c5f6683240",
+   "last_modified": "2025-04-24T11:36:09Z",
+   "doi": "10.57967/hf/8776",
+   "page": "https://huggingface.co/datasets/JuDDGES/pl-nsa",
+   "licence": "CC BY 4.0",
+   "licence_scope": "Karta zbioru (sekcja Licensing Information): licencja obejmuje opracowanie (\"the actual packaging of these data\"), nie dane źródłowe. Pole licencji w metadanych repozytorium jest puste (cardData bez license).",
+   "terms": [
+    "Opracowanie JuDDGES: CC BY 4.0 według karty zbioru; wymagane uznanie autorstwa (JuDDGES, pl-nsa, DOI 10.57967/hf/8776).",
+    "Dane źródłowe: CBOSA (orzeczenia.nsa.gov.pl). Prawa do danych źródłowych i prawo producenta bazy danych nie zostały ocenione; NSA (pismo z 6.12.2016) sprzeciwia się masowemu pobieraniu z CBOSA (ORZECZENIA.md).",
+    "Karta: pseudonimizacja zgodnie z art. 4 pkt 5 RODO. Teksty mogą zawierać dane osobowe; zostają na tym komputerze."
+   ],
+   "limitations": [
+    "Karta: dokumenty do 2025-03-05, ostatnia aktualizacja 2025-03-06; części nowszych orzeczeń może brakować. Przypięta rewizja się nie zmienia.",
+    "Karta opisuje full_text jako sentencję, a schemat Parquet ma osobne kolumny sentence, reasons_for_judgment i full_text. Moduł indeksuje full_text; czy zawiera uzasadnienie, nie sprawdzono na danych.",
+    "Liczba rekordów nieznana z metadanych (tag 1M<n<10M; lokalny pomiar pl-nsa-enriched: 2 254 392). judgment_id ma postać ścieżki CBOSA (/doc/...).",
+    "Bez pomiaru na prawdziwych plikach: czas importu i rozmiar segment.sqlite to szacunki."
+   ],
+   "columns_required": [
+    "judgment_id",
+    "docket_number",
+    "judgment_date",
+    "court_name",
+    "judgment_type",
+    "full_text"
+   ],
+   "columns_seen": [
+    "country",
+    "court_type",
+    "source",
+    "judgment_id",
+    "docket_number",
+    "judgment_type",
+    "finality",
+    "judgment_date",
+    "submission_date",
+    "court_name",
+    "judges",
+    "presiding_judge",
+    "judge_rapporteur",
+    "case_type_description",
+    "keywords",
+    "related_docket_numbers",
+    "challenged_authority",
+    "decision",
+    "extracted_legal_bases",
+    "official_collection",
+    "glosa_information",
+    "thesis",
+    "sentence",
+    "reasons_for_judgment",
+    "dissenting_opinion",
+    "full_text"
+   ],
+   "columns_note": "datasets-server /info (konwersja częściowa, 200 000 wierszy): judgment_date timestamp[ms, tz=Europe/Warsaw], pozostałe wymagane kolumny string/large_string.",
+   "disk_factor": 3.0,
+   "disk_factor_basis": "Szacunek bez pomiaru na prawdziwych danych: datasets-server /info podaje 5 856 952 467 B nieskompresowanych dla 200 000 wierszy przy ok. 2,75 GB Parquet (współczynnik ok. 2,1 dla wszystkich kolumn); segment.sqlite trzyma tekst i indeks FTS5, więc przyjęto 3,0 × rozmiar części.",
+   "verified": {
+    "date": "2026-12-17",
+    "endpoints": [
+     "https://huggingface.co/api/datasets/JuDDGES/pl-nsa (sha, lastModified, siblings: 46 plików data/data_N.parquet)",
+     "https://huggingface.co/api/datasets/JuDDGES/pl-nsa/tree/595f2301210eb513c392b437153aa2c5f6683240/data?expand=true (rozmiary i lfs.oid = SHA-256)",
+     "https://huggingface.co/datasets/JuDDGES/pl-nsa/resolve/595f2301210eb513c392b437153aa2c5f6683240/README.md (sekcje Data Fields, Licensing, Personal Information)",
+     "https://datasets-server.huggingface.co/info?dataset=JuDDGES/pl-nsa (cechy kolumn)",
+     "HEAD na adres resolve części data_45.parquet (302 do *.hf.co, X-Repo-Commit, X-Linked-Etag = SHA-256, Accept-Ranges: bytes)"
+    ]
+   },
+   "files": [
+    {
+     "path": "data/data_0.parquet",
+     "size": 684463419,
+     "sha256": "88f22687cd83f5efaed9f738936b0e5e44c7569e6fb4ca5d7b75c4d9d0d97347"
+    },
+    {
+     "path": "data/data_1.parquet",
+     "size": 689367601,
+     "sha256": "4b2e1b6579fc8b358af1ddd4310a9e07f15e3a1ee5fe7bac01c83d70982dd3e9"
+    },
+    {
+     "path": "data/data_2.parquet",
+     "size": 681958636,
+     "sha256": "a409b5d9332333ca0bb638b5e1522f8ba5ae25d4371d67185b5eef485ac3a5d8"
+    },
+    {
+     "path": "data/data_3.parquet",
+     "size": 685022384,
+     "sha256": "5d0d814fc8fbeb70290db4ed4ea34432e0467dbae3b1ef7c59a5252ebdd8d8ee"
+    },
+    {
+     "path": "data/data_4.parquet",
+     "size": 689491658,
+     "sha256": "fc1286dadd102be9751ed8740032cd1a5f99c0f658f8af22993a5f62e891c677"
+    },
+    {
+     "path": "data/data_5.parquet",
+     "size": 685503047,
+     "sha256": "0624e0b0537b9f8a52b17f30a1bee83f4bdcc54c28ac47a8c66c7ea37267caef"
+    },
+    {
+     "path": "data/data_6.parquet",
+     "size": 690006871,
+     "sha256": "884184fbc09ff9240fda9ee4025f1eb1c3a582929b9c7ba39ed8995535eee4b8"
+    },
+    {
+     "path": "data/data_7.parquet",
+     "size": 684411581,
+     "sha256": "c71303f20035a9322ef5315aade8e8f95d9cd28c9e9c26409777ec65b6c3ede7"
+    },
+    {
+     "path": "data/data_8.parquet",
+     "size": 686556939,
+     "sha256": "3605b7c63607b2eb45a961a2638d027c78e5414f986340deb32ee9d4d83e6c92"
+    },
+    {
+     "path": "data/data_9.parquet",
+     "size": 695218931,
+     "sha256": "2452d82d6f516eaa377dd63bf6e4c4b16cd7b274228c78455993f2cba70a254a"
+    },
+    {
+     "path": "data/data_10.parquet",
+     "size": 685657015,
+     "sha256": "6ac9a3a9c11e63935b28be326a343a0ac149b982cb096654c6eddd06e6d313d2"
+    },
+    {
+     "path": "data/data_11.parquet",
+     "size": 689098390,
+     "sha256": "5a0318f149d109396ecf3869a170073ec4269be0cc4dff566cb388759f41e06b"
+    },
+    {
+     "path": "data/data_12.parquet",
+     "size": 689585090,
+     "sha256": "1aae78df49b8cb789d2ec2816c76f1dc9babb4b726d5b15b7788a9e7128001f8"
+    },
+    {
+     "path": "data/data_13.parquet",
+     "size": 683569533,
+     "sha256": "0f5d90c24ae11535eee227739bfc61e9a2f0ed02e9e72471e32a257a2088b3f5"
+    },
+    {
+     "path": "data/data_14.parquet",
+     "size": 687048206,
+     "sha256": "810692e0340d2d1a33d683de7a4c50f29f2f525bbec409d1ab4ef14fa1d590ca"
+    },
+    {
+     "path": "data/data_15.parquet",
+     "size": 687226292,
+     "sha256": "16eca46fc0d2de72bfd21a0ec203a5945ec9cce1c382296b703b1f3030a667cf"
+    },
+    {
+     "path": "data/data_16.parquet",
+     "size": 687520013,
+     "sha256": "cf9946c0d654a8599dac18e761195f551316c802ca2ddbbf58f1a3c6b645af37"
+    },
+    {
+     "path": "data/data_17.parquet",
+     "size": 688201517,
+     "sha256": "d9be7277045582b984e3f0aab656ad39588e8aa957d9587f65eebfd924bd34a0"
+    },
+    {
+     "path": "data/data_18.parquet",
+     "size": 685321381,
+     "sha256": "d530c437507ba0c44f5c4ef9f9253099a218e71f5dd712d0d4ba214ccc5d759b"
+    },
+    {
+     "path": "data/data_19.parquet",
+     "size": 692312618,
+     "sha256": "c553094f08c5f3c5017ad46ccc5788a41396196657b458d8ff8cffa58976ac89"
+    },
+    {
+     "path": "data/data_20.parquet",
+     "size": 687854974,
+     "sha256": "8b6b67be8c80a6c0a186f6d9e2079781c51f4bc5eaca49d7aabd8c66ddacd4b8"
+    },
+    {
+     "path": "data/data_21.parquet",
+     "size": 679950657,
+     "sha256": "21553eb68364cc62c939a8b3deb76b1f59fab497b165d80648472206d9f73a5c"
+    },
+    {
+     "path": "data/data_22.parquet",
+     "size": 688219089,
+     "sha256": "6e030327ed4a0f4465feebf500ab9b04249f225d48373a6fb44c65dbb5beefbc"
+    },
+    {
+     "path": "data/data_23.parquet",
+     "size": 686278816,
+     "sha256": "d5ab4f7a64ad7c7b0a9d037496de19acc4e4b2facb82ae8b11728dd2583ec1ec"
+    },
+    {
+     "path": "data/data_24.parquet",
+     "size": 688004671,
+     "sha256": "a7e105ee78692fc9cdef0471adb9d17f8f7c2ca5b05172c0811fa597209d00aa"
+    },
+    {
+     "path": "data/data_25.parquet",
+     "size": 682625563,
+     "sha256": "cadc0a6c35ef822b6251a5dc9e4885f6ab8aec23844b6c4ad60410a4541e1dbe"
+    },
+    {
+     "path": "data/data_26.parquet",
+     "size": 691043208,
+     "sha256": "39eaebadee92af3249de8ff1319e9525dc054982d6028bd15c0562a34c6d83b9"
+    },
+    {
+     "path": "data/data_27.parquet",
+     "size": 691637222,
+     "sha256": "d2bf48ef65d3dc0601075296d93b520cc890353a35d959885f419b7758ed1237"
+    },
+    {
+     "path": "data/data_28.parquet",
+     "size": 686451307,
+     "sha256": "f09afe0c948e05f4b24bfac8c6bc46db07167a176d16febaac7d1e8937852833"
+    },
+    {
+     "path": "data/data_29.parquet",
+     "size": 686621838,
+     "sha256": "7f0be357d12fb2ce54f37859243db89ae87bf5b898232076a15d00deb63b98bc"
+    },
+    {
+     "path": "data/data_30.parquet",
+     "size": 684792493,
+     "sha256": "f3d918244ca73553d75ab5b683871e9c9e335c789fc4084d2bd59c99bfa66657"
+    },
+    {
+     "path": "data/data_31.parquet",
+     "size": 685680485,
+     "sha256": "533da46189ccc44905f257a765acc67518da83e0d123f4d38129f15e65d19eb5"
+    },
+    {
+     "path": "data/data_32.parquet",
+     "size": 689908943,
+     "sha256": "86f72570968a0004bb75721fea2ecf94183fc5b8925f61751d32fb082e35f86d"
+    },
+    {
+     "path": "data/data_33.parquet",
+     "size": 684764917,
+     "sha256": "c7cd1ce68e2dd8031dcf11fd0bd7bcbafff26c95c0659d3ed53ef098198f51e2"
+    },
+    {
+     "path": "data/data_34.parquet",
+     "size": 691143651,
+     "sha256": "38c7c5e0d561a985714cd6ee2af49a6f809d84d91e1ef9fa36aa594c37cb8f1e"
+    },
+    {
+     "path": "data/data_35.parquet",
+     "size": 683183026,
+     "sha256": "11b02329008ab17d544cab9477b78215fa11a9f785d5e85963859734b2430f16"
+    },
+    {
+     "path": "data/data_36.parquet",
+     "size": 684252045,
+     "sha256": "86ff00ab158a999c117701a5b6ecaa356a81b8003f4195ee689d69665cd67607"
+    },
+    {
+     "path": "data/data_37.parquet",
+     "size": 687781616,
+     "sha256": "7c8f8428d40b027522a73b29502ab4551b3c17ca6045a63b829f02bff6a092ab"
+    },
+    {
+     "path": "data/data_38.parquet",
+     "size": 689247596,
+     "sha256": "a101743148ef153739b46f2ee38b25044976e6b3254a4b36efdc9712c991b4a8"
+    },
+    {
+     "path": "data/data_39.parquet",
+     "size": 711860302,
+     "sha256": "8db0d027b58bbe935443cecc64516bc67779e7c2782b93694669f834ad5be404"
+    },
+    {
+     "path": "data/data_40.parquet",
+     "size": 756447487,
+     "sha256": "0bc4a16f96c25c96c2cd06aac85f6ea4df832655cde370a0701f28f0f0bbc69b"
+    },
+    {
+     "path": "data/data_41.parquet",
+     "size": 756656104,
+     "sha256": "087fbea0f2b85a6bd5e17653259ec33e7a0b6f2e162bd12cf697c1678481c6ec"
+    },
+    {
+     "path": "data/data_42.parquet",
+     "size": 753767805,
+     "sha256": "877819d2609c65697e5d961fea17982e356f98fd4219d7e9d1f96e2a067f734a"
+    },
+    {
+     "path": "data/data_43.parquet",
+     "size": 763513401,
+     "sha256": "3825a1402e63658e8c3001a82c392b3f2881e00ac82cb959021cc5cd088827a6"
+    },
+    {
+     "path": "data/data_44.parquet",
+     "size": 755463782,
+     "sha256": "eb776072f12ae5cae710550b9255a23849dffa5c97b9312d5e9393336f86bb22"
+    },
+    {
+     "path": "data/data_45.parquet",
+     "size": 52056126,
+     "sha256": "0c597b2bb5860bbf933cef8a4b251f6ca55310a86f582067063d05cf15d8ee10"
+    }
+   ]
+  }
+ },
+ "compatible_not_enabled": {
+  "JuDDGES/pl-court-raw": {
+   "revision": "b0f2bb881fb649434ac15208bc633786fa342d09",
+   "last_modified": "2025-04-07T12:53:56Z",
+   "parts": 9,
+   "bytes": 9217840711,
+   "records": 437450,
+   "licence": "CC BY 4.0 (opracowanie, karta zbioru)",
+   "source_data": "orzeczenia.ms.gov.pl (portal sądów powszechnych, warunki niezweryfikowane)",
+   "columns": "Wszystkie sześć wymaganych kolumn obecne (cardData.dataset_info i datasets-server /info, 2026-12-17); judgment_date timestamp[us] bez strefy.",
+   "reason": "Zgodny schematem, ale nie włączony: rekordy sądów powszechnych wymagają osobnego ID źródła w rejestrze i katalogu instalatora (tools/setup_catalogue.json, tools/setup_plan.py), a warunki portalu sądów powszechnych nie są zweryfikowane."
+  }
+ }
+}
