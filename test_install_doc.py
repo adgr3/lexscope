@@ -1,5 +1,6 @@
-"""Release test of the install instruction (B06): agents/install.md is the text of
-https://mkardas.com/prawo.md and must work downloaded on its own.
+"""Release test of the install instruction (B06, U08): agents/install.md is the text of
+https://mkardas.com/prawo.md and must work downloaded on its own, for installation,
+program update (beta.1, beta.2 and update) and law sync.
 
 Rejects the draft paragraph, placeholder ellipses, old tags, placeholders and incomplete
 commands; parses every lexscope.py call of its code blocks with the real CLI parser and
@@ -14,24 +15,36 @@ from pathlib import Path
 
 import lexscope
 from tools import project
+from tools import version as ver
 
 ROOT = Path(__file__).resolve().parent
 DOC = ROOT / "agents" / "install.md"
 SPEC = ROOT / "docs" / "BETA2_INSTALL.md"
-TAG = "v0.1.0-beta.2"
+TAG = "v0.1.0-beta.3"
+VERSION = TAG[1:]
+# the only other version the page may name: the folder of a beta.2 installation, which
+# step C detects by name (beta.2 has no update command)
+OLD_FOLDER = "lexscope-0.1.0-beta.2"
 KEY = "18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5"
 SENTENCE = (
     "Zainstaluj mi LexScope według https://mkardas.com/prawo.md i sprawdź, "
     "czy mogę pytać o przepisy."
+)
+# the four sentences users paste (README, blog); the first one is SENTENCE's prefix
+SENTENCES = (
+    "Zainstaluj mi LexScope według https://mkardas.com/prawo.md",
+    "Zaktualizuj mi LexScope według https://mkardas.com/prawo.md",
+    "Sprawdź, co się zmieniło w prawie od ostatniej synchronizacji.",
+    "Zsynchronizuj mi prawo. Pobierz najnowsze ustawy i rozporządzenia.",
 )
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```", re.MULTILINE | re.DOTALL)
 VARS = {"P", "C", "D", "K", "L"}
 # values with spaces and Polish letters, as on a real machine
 SAMPLE = {
     "L": "/tmp/Zażółć Gęślą/.local/share/lexscope",
-    "C": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.2",
+    "C": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.3",
     "D": "/tmp/Zażółć Gęślą/.local/share/lexscope/data",
-    "P": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.2/.venv/bin/python",
+    "P": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.3/.venv/bin/python",
     "K": KEY,
     "HOME": "/tmp/Zażółć Gęślą",
     "TMPDIR": "/tmp",
@@ -119,10 +132,17 @@ class InstallDoc(unittest.TestCase):
                 self.assertFalse(line.rstrip().endswith(("\\", "`")), line)
 
     def test_only_the_current_tag(self):
+        self.assertEqual(TAG, ver.TAG)  # the page installs the version of this code
         self.assertIn(TAG, self.text)
         self.assertNotRegex(self.text, r"v0\.1\.0-beta\.1\b")
         tags = set(re.findall(r"v\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?", self.text))
         self.assertEqual(tags, {TAG})
+        # other versions only as the beta.2 folder name of the detection step
+        for m in re.finditer(r"\d+\.\d+\.\d+-[a-z]+\.\d+", self.text):
+            if m[0] != VERSION:
+                start = m.start() - len("lexscope-")
+                self.assertEqual(self.text[start : m.end()], OLD_FOLDER, m[0])
+        self.assertIn(OLD_FOLDER, self.text)
 
     def test_self_contained_links(self):
         for target in re.findall(r"\]\(([^)]+)\)", self.text):
@@ -131,14 +151,17 @@ class InstallDoc(unittest.TestCase):
         for needed in (
             f"{url}/releases/tag/{TAG}",
             f"{url}/archive/refs/tags/{TAG}.zip",
-            f"{url}/releases/download/{TAG}/lexscope-0.1.0-beta.2-source.zip",
-            f"{url}/releases/download/{TAG}/lexscope-0.1.0-beta.2-source.zip.sha256",
+            f"{url}/releases/download/{TAG}/lexscope-{VERSION}-source.zip",
+            f"{url}/releases/download/{TAG}/lexscope-{VERSION}-source.zip.sha256",
             f"{url}/releases/download/{TAG}/lexscope-release.json",
             f"{url}/releases/download/{TAG}/lexscope-release.sig",
         ):
             self.assertIn(needed, self.text)
         self.assertIn(SENTENCE, self.text)
+        for sentence in SENTENCES:
+            self.assertIn(sentence, self.text)
         self.assertIn(KEY, self.text)
+        self.assertEqual(KEY, ver.UPDATE_DEV_KEY)
         self.assertIn("bfca09b0f9c4200c", self.text)
 
     def test_annex_covers_both_shells_and_every_step(self):
@@ -162,12 +185,54 @@ class InstallDoc(unittest.TestCase):
             "Get-FileHash",
             "sha256sum -c",
             "Expand-Archive",
+            "update --check",
+            "update --target",
+            "sync --status",
+            "sync --check",
+            "sync --dry-run",
+            "sync --target",
         ):
             self.assertIn(cmd, joined, cmd)
         self.assertIn("ac6da0dfba84", self.text)  # exact Ollama model digest
-        self.assertNotRegex(self.text, r"(?i)\b8b\b|large")  # beta.2: small only
+        self.assertNotRegex(self.text, r"(?i)\b8b\b|large")  # semantic: small only
         self.assertNotRegex(joined, r"\|\s*(sh|bash|iex|Invoke-Expression)\b")
         self.assertNotIn("irm ", joined)
+
+    def test_update_and_sync_guidance(self):
+        """U08: intents, detection of older installs, honest sync reporting."""
+        assistant = self.text.split("## Instrukcja dla asystenta")[1]
+        for needed in (
+            "Rozpoznaj prośbę",
+            "Aktualizacja programu",
+            "Sprawdzenie zmian w prawie",
+            "Synchronizacja prawa",
+            "beta.1",
+            "beta.2",
+            "~/lexscope/data",
+            "up_to_date",
+            "update_available",
+            "restart",
+            "cleanup",
+            "base.as_of",
+            "last_success",
+            "last_check",
+            "amended_local_acts",
+            "awaiting_text",
+            "needs_ocr",
+            "get_sync_status",
+            "check_law_changes",
+            "get_update_info",
+            "eli.gov.pl",
+        ):
+            self.assertIn(needed, assistant, needed)
+        # sync exit codes the agent must explain: partial, interrupted, offline
+        for code in ("Kod 8", "Kod 4", "Kod 6"):
+            self.assertIn(code, assistant, code)
+        self.assertRegex(assistant, r"\| 8 \| `sync`")
+        # consent before a sync; a check needs none
+        self.assertRegex(assistant, r"zawsze najpierw zapytaj o zgodę")
+        # no claim of legal currency
+        self.assertIn("nie stwierdza, że przepis obowiązuje", assistant)
 
     def test_every_block_defines_what_it_uses(self):
         for lang, code in self.blocks:

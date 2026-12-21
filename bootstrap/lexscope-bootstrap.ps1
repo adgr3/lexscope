@@ -23,7 +23,10 @@ Options: -Check (read-only plan), -Offline (no network, UV_OFFLINE=1), -Uv PATH,
   -Python PATH (>= 3.11 with FTS5), -ReleaseTag TAG, -DevTrustKey HEX,
   -Target DIR (data directory for the next command; default: data beside an
   unpacked lexscope-<version> folder, else data inside it), -Semantic (also the
-  optional extra qwen, numpy, for setup --semantic small; about 17 MB more).
+  optional extra qwen, numpy, for setup --semantic small; about 17 MB more; without
+  it, DIR\lexscope-config.json of an existing installation that chose semantic small
+  turns it on, so a new code folder of an update keeps numpy; semantic_source in the
+  output says which).
 
 Output: exactly one JSON object on stdout (schema lexscope-bootstrap-1, ASCII,
 non-ASCII characters as \uXXXX); short progress lines on stderr; full tool output
@@ -43,7 +46,7 @@ param(
     [string]$Uv = '',
     [string]$UvArchive = '',
     [string]$Python = '',
-    [string]$ReleaseTag = 'v0.1.0-beta.2',
+    [string]$ReleaseTag = 'v0.1.0-beta.3',
     [string]$DevTrustKey = '',
     [string]$Target = '',
     [switch]$Semantic
@@ -77,6 +80,18 @@ if (-not $Target) {
     # later version reuses the same installation; a checkout keeps data inside
     if ((Split-Path -Leaf $Root) -like 'lexscope-*') { $Target = Join-Path (Split-Path -Parent $Root) 'data' }
     else { $Target = Join-Path $Root 'data' }
+}
+# U07: an existing installation that chose semantic small keeps the qwen extra
+$SemanticSource = $null
+if ($Semantic) { $SemanticSource = 'flag' }
+else {
+    $CfgPath = Join-Path $Target 'lexscope-config.json'
+    if (Test-Path -LiteralPath $CfgPath -PathType Leaf) {
+        try {
+            $Cfg = [System.IO.File]::ReadAllText($CfgPath, [System.Text.Encoding]::UTF8) | ConvertFrom-Json
+            if ($Cfg.semantic -and $Cfg.semantic.choice -eq 'small') { $Semantic = $true; $SemanticSource = 'config' }
+        } catch { $SemanticSource = $null }
+    }
 }
 $Boot = Join-Path $Root 'data\bootstrap'
 $Log = Join-Path $Boot 'bootstrap.log'
@@ -152,7 +167,7 @@ function Emit([string]$status, [int]$code) {
     if ($haveVenv) { $venvOut = $VenvPy }
     $actions = ($S.Actions | ForEach-Object { J $_ }) -join ', '
     $json = '{"schema": "lexscope-bootstrap-1", "status": ' + (J $status) + ', "exit_code": ' + $code +
-        ', "stage": ' + (J $S.Stage) + ', "mode": ' + (J $mode) + ', "offline": ' + (J ([bool]$Offline)) + ', "semantic": ' + (J ([bool]$Semantic)) +
+        ', "stage": ' + (J $S.Stage) + ', "mode": ' + (J $mode) + ', "offline": ' + (J ([bool]$Offline)) + ', "semantic": ' + (J ([bool]$Semantic)) + ', "semantic_source": ' + (J $SemanticSource) +
         ', "os": ' + (J $S.Os) + ', "arch": ' + (J $S.Arch) + ', "libc": null' +
         ', "root": ' + (J $Root) + ', "target": ' + (J $Target) + ', "bootstrap_dir": ' + (J $Boot) +
         ', "uv": {"path": ' + (J $S.UvPath) + ', "version": ' + (J $S.UvVersion) + ', "source": ' + (J $S.UvSource) +

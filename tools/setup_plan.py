@@ -834,9 +834,21 @@ def inspect_installation(target, catalogue, release=None, model=None, sample_db=
         sem_status = semantic.status(target, chosen)
     except (OSError, ValueError, KeyError) as e:
         sem_status = {"choice": "none", "sets": {}, "error": str(e)}
+    sync = None  # beta.3 U05: local ELI sync overlay, read-only, distinct dates
+    if active is not None and (target / "sync").is_dir():
+        from tools import sync_read
+
+        try:
+            sync = sync_read.summary(target=target)
+        except (OSError, ValueError, KeyError, sqlite3.Error) as e:
+            sync = {
+                "available": False,
+                "error": {"code": "unreadable", "message": str(e)},
+            }
     return {
         "target": str(target),
         "marker": str(marker),
+        "sync": sync,
         "semantic": sem_status,
         "embeddings_compat": compat,
         "active_release": str(active) if active else None,
@@ -1997,6 +2009,24 @@ def envelope(command, exit_name, **body):
 
 def run_doctor(env, inst):
     problems, warnings, info = doctor_issues(env, inst)
+    sync = inst.get("sync") or {}
+    if sync.get("warning"):  # the overlay is ignored by every reader (U05)
+        warnings.append(
+            _issue(
+                "sync_overlay_ignored",
+                sync["warning"]["message"],
+                "lexscope.py sync --rollback --target D albo sync --yes --target D",
+            )
+        )
+    if (sync.get("retry_queue") or {}).get("total"):
+        info.append(
+            _issue(
+                "sync_retry_queue",
+                f"Synchronizacja: {sync['retry_queue']['total']} dokumentów w kolejce "
+                f"ponowień ({sync['retry_queue']['by_reason']}).",
+                "lexscope.py sync --yes --target D ponowi je przy kolejnym przebiegu",
+            )
+        )
     return envelope(
         "doctor",
         "blocked" if problems else "ok",

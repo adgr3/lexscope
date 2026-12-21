@@ -98,11 +98,66 @@ def _identity(app):
     return app.identity
 
 
+def _sync_revision(app, key):
+    """The overlay revision of a unit read from the sync overlay (beta.3 U05), as a
+    row like identity.describe gives, or None (the base serves the unit)."""
+    sync = getattr(app, "sync", None)
+    if not sync:
+        return None
+    try:
+        u = app.unit(key, 0, 1)
+    except ValueError:
+        return None
+    if u.get("origin") != "sync" or u.get("status") != "current":
+        return None
+    with closing(ro(sync.units)) as db:
+        body = db.execute("SELECT body FROM units WHERE id=?", (u["id"],)).fetchone()[0]
+    return {
+        "unit_id": u["unit_id"],
+        "eli": u["eli"],
+        "release": f"sync:{sync.generation}",
+        "revision_id": u["revision_id"],
+        "fragment_id": u["id"],
+        "label": u["label"],
+        "match": u["match"],
+        "confidence": u["confidence"],
+        "content_sha256": identity.content_sha(body),
+        "origin": "sync",
+        "synced": sync.synced,
+    }
+
+
 def unit_history(app, uid, limit=20, offset=0):
-    """Revisions a unit appears in (oldest release first), label changes, tombstone."""
+    """Revisions a unit appears in (oldest release first), label changes, tombstone.
+    A unit served by the sync overlay ends with its overlay revision (release
+    sync:gen-NNNN); a unit new in the overlay has only that one."""
     check_page(limit, offset, 100)
     path = _identity(app)
-    found = identity.resolve(path, unit_key(uid))
+    key = unit_key(uid)
+    synced = _sync_revision(app, key)
+    found = identity.resolve(path, key)
+    if found is None and synced:
+        found = identity.resolve(path, synced["unit_id"])
+    if found is None and synced:
+        rows = [synced]
+        return {
+            "unit_id": synced["unit_id"],
+            "eli": synced["eli"],
+            "title": app.finder.titles.get(synced["eli"]),
+            "status": "current",
+            "resolved_from": None if uid == synced["unit_id"] else uid,
+            "first_release": synced["release"],
+            "first_revision": synced["revision_id"],
+            "removed": None,
+            "label_changes": [],
+            "text_versions": 1,
+            **page_window(1, limit, offset),
+            "revisions": rows[offset : offset + limit],
+            "validity": None,
+            "validity_note": VALIDITY,
+            "note": REVISION_NOTE,
+            "sync": app.sync_info(synced["eli"]),
+        }
     if found is None:
         raise ValueError("Unknown segment ID in this release")
     with closing(ro(path)) as db:
@@ -115,6 +170,8 @@ def unit_history(app, uid, limit=20, offset=0):
     for r in rows:
         r.pop("valid_from", None)
         r.pop("valid_until", None)
+    if synced:
+        rows.append({k: v for k, v in synced.items() if k not in ("unit_id", "eli")})
     labels = []
     for before, after in pairwise(rows):
         if before["label"] != after["label"]:
@@ -151,6 +208,34 @@ def unit_history(app, uid, limit=20, offset=0):
         "validity": None,
         "validity_note": VALIDITY,
         "note": REVISION_NOTE,
+        **({"sync": app.sync_info(unit["eli"])} if synced else {}),
+    }
+
+
+def _sync_act_revision(app, eli):
+    """Revision row of an act text held by the sync overlay, or None."""
+    sync = getattr(app, "sync", None)
+    if not sync or eli not in sync.with_text:
+        return None
+    row = sync.acts[eli]
+    with closing(ro(sync.units)) as db:
+        rev = db.execute(
+            "SELECT revision_id FROM unit_ids WHERE eli=? LIMIT 1", (eli,)
+        ).fetchone()
+    return {
+        "revision_id": rev[0] if rev else None,
+        "eli": eli,
+        "source_kind": row["variant"],
+        "source": row["source"],
+        "pdf_sha256": row["pdf_sha256"],
+        "text_sha256": row["text_sha256"],
+        "engine": row["engine"],
+        "eli_change_date": row["change_date"],
+        "first_release": f"sync:{row['first_generation']}",
+        "releases": [f"sync:{sync.generation}"],
+        "fetched": sync.synced,
+        "origin": "sync",
+        "validity": None,
     }
 
 
@@ -162,6 +247,32 @@ def act_history(app, eli):
     path = _identity(app)
     with closing(ro(path)) as db:
         act = db.execute("SELECT * FROM acts WHERE eli=?", (eli,)).fetchone()
+        sync = getattr(app, "sync", None)
+        if act is None and sync and eli in sync.acts:  # published after the base
+            rev = _sync_act_revision(app, eli)
+            row = sync.acts[eli]
+            return {
+                "eli": eli,
+                "title": app.finder.titles.get(eli) or row["title"],
+                "in_this_release": False,
+                "in_sync_overlay": True,
+                "first_release": f"sync:{row['first_generation']}",
+                "last_release": f"sync:{sync.generation}",
+                "units": None,
+                "revisions": [rev] if rev else [],
+                "act_dates": {
+                    "published": json.loads(row["record"]).get("promulgation"),
+                    "signed": None,
+                    "entry_into_force": row["entry"],
+                },
+                "notice": None,
+                "version": None,
+                "amending_acts": None,
+                "validity": None,
+                "validity_note": VALIDITY,
+                "note": REVISION_NOTE,
+                "sync": app.sync_info(eli),
+            }
         if act is None:
             raise ValueError(f"Unknown ELI {eli}")
         order = dict(db.execute("SELECT release,ordinal FROM releases"))
@@ -185,6 +296,9 @@ def act_history(app, eli):
         r["releases"] = sorted(seen.get(r["revision_id"], []), key=order.get)
         r["validity"] = None
     revisions.sort(key=lambda r: (order.get(r["first_release"], 0), r["revision_id"]))
+    rev = _sync_act_revision(app, eli)
+    if rev:
+        revisions.append(rev)
     present = eli in app.finder.titles
     result = {
         "eli": eli,
@@ -263,6 +377,9 @@ def act_history(app, eli):
                 k: found.get(k)
                 for k in ("category", "notice", "amendments", "listed", "later")
             }
+    info = app.sync_info(eli) if hasattr(app, "sync_info") else None
+    if info:
+        result["sync"] = info
     return result
 
 
@@ -320,6 +437,9 @@ def coverage(root, judgments=None, sections=(), judgments_root=None, lists=None)
     full["judgments_module"] = judgments_coverage(judgments_root, bool(judgments))
     out = summarize(full, sections)
     out["release"] = root.name
+    from tools import sync_read  # beta.3 U05: the local sync overlay, read-only
+
+    out["sync"] = sync_read.summary(root)
     out["vectors"] = {
         "indexes": vectors(root),
         "note": "Wyszukiwanie semantyczne wymaga modelu zgodnego z indeksem (--model).",
@@ -410,6 +530,9 @@ def explore(app, uid, judgments_root=None, shared_judgments=False):
         caveats.append(
             "Akt spoza domyślnego zakresu (historia): wyszukiwany tylko na życzenie."
         )
+    sync = app.sync_info(eli) if hasattr(app, "sync_info") else None
+    if sync:
+        caveats.extend(sync["caveats"])
     caveats.append(
         "Daty obowiązywania tej jednostki są nieznane. Brak daty nie oznacza obowiązywania bezterminowego."
     )
@@ -432,6 +555,10 @@ def explore(app, uid, judgments_root=None, shared_judgments=False):
         "version": version,
         "caveats": caveats,
     }
+    if u.get("origin"):
+        out["unit"]["origin"] = u["origin"]
+    if sync:
+        out["sync"] = sync
     if app.identity:
         h = app.unit_history(key, 5, 0)
         out["history"] = {
@@ -448,7 +575,7 @@ def explore(app, uid, judgments_root=None, shared_judgments=False):
         }
     else:
         out["history"] = {"available": False, "note": "Brak identity.sqlite."}
-    with closing(ro(app.units)) as db:
+    with closing(ro(app.finder.units_db(eli))) as db:
         same = [
             r[0]
             for r in db.execute(
@@ -482,6 +609,8 @@ def explore(app, uid, judgments_root=None, shared_judgments=False):
             "outgoing": refs["outgoing"]["total"],
             "incoming": refs["incoming"]["total"],
         }
+        if refs.get("sync"):
+            out["references"]["note"] = refs["sync"]["note"]
     else:
         out["references"] = {"available": False}
     from tools import findings as F

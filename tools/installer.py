@@ -1477,6 +1477,17 @@ def _run(a, mode, interactive, probes, ask, say):
     execution, exit_name = execute(
         target, plan, choices, trust, env["python"].get("executable")
     )
+    # only a target composed by setup (its state file); setup that does nothing on a
+    # development release writes nothing
+    served = (target / STATE_FILE).is_file() and any(
+        x in ("installed", "updated", "repaired", "kept")
+        for x in execution.get("components", {}).values()
+    )
+    if exit_name in ("ok", "partial") and served:  # U07: code version of the target
+        from tools import update
+
+        with contextlib.suppress(OSError):
+            execution["program"] = update.record(target, "setup")
     if (
         interactive
         and exit_name in ("ok", "partial")

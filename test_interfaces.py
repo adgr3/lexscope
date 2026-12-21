@@ -772,7 +772,12 @@ class McpTests(unittest.IsolatedAsyncioTestCase):
             self.assertLessEqual(names, {t.name for t in tools})
             for tool in tools:
                 self.assertTrue(tool.annotations.readOnlyHint, tool.name)
-                self.assertFalse(tool.annotations.openWorldHint, tool.name)
+                # only check_law_changes asks a network source (ELI feed, U06)
+                self.assertEqual(
+                    tool.annotations.openWorldHint,
+                    tool.name == "check_law_changes",
+                    tool.name,
+                )
 
             async def call(name, **args):
                 result = await s.call_tool(name, args)

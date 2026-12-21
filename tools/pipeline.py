@@ -75,7 +75,9 @@ def now():
 
 
 def log(*parts, **_):
-    print("[pipeline]", *parts, flush=True)
+    # stderr: user commands with --json (package rollback, sync, setup) keep exactly one
+    # JSON object on stdout, also when they take over a stale lock (U10)
+    print("[pipeline]", *parts, file=sys.stderr, flush=True)
 
 
 # Network guard -------------------------------------------------------------------------

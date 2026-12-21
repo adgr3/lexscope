@@ -102,6 +102,17 @@ TIMEOUT = 60
 CHUNK = 1 << 20
 DOWNLOADS = Path("downloads") / "releases"
 TEST_ORIGIN = None  # tests only: "http://127.0.0.1:PORT" instead of https://github.com
+# Release candidates before publication (U10/U11): a local mirror with the same paths as
+# github.com, e.g. http://10.0.2.2:8765 from a QEMU guest. The dev key pin still applies.
+ORIGIN_ENV = "LEXSCOPE_RELEASE_ORIGIN"
+
+
+def override():
+    """TEST_ORIGIN or the LEXSCOPE_RELEASE_ORIGIN mirror, None for GitHub."""
+    import os
+
+    value = TEST_ORIGIN or os.environ.get(ORIGIN_ENV, "").strip()
+    return value.rstrip("/") or None
 
 
 class ReleaseError(pk.PackageError):
@@ -356,7 +367,7 @@ def check_files(rel, components=None, hashes=True):
 
 
 def origin():
-    return (TEST_ORIGIN or GITHUB).rstrip("/")
+    return (override() or GITHUB).rstrip("/")
 
 
 def asset_url(tag, name):
@@ -368,13 +379,15 @@ def asset_url(tag, name):
 
 
 def allowed_hosts():
-    return (urlsplit(TEST_ORIGIN).hostname,) if TEST_ORIGIN else GITHUB_HOSTS
+    o = override()
+    return (urlsplit(o).hostname,) if o else GITHUB_HOSTS
 
 
 def _allowed(url):
     u = urlsplit(url)
-    if TEST_ORIGIN:
-        t = urlsplit(TEST_ORIGIN)
+    o = override()
+    if o:
+        t = urlsplit(o)
         return (u.scheme, u.hostname, u.port) == (t.scheme, t.hostname, t.port)
     return u.scheme == "https" and (u.hostname or "").lower() in GITHUB_HOSTS
 

@@ -227,14 +227,11 @@ def local_text_kind(source):
 
 def local_act(app, eli):
     """Kind, version date and source of the local text of an act in this release."""
-    with closing(_ro(app.root / "acts.sqlite")) as db:
-        row = db.execute(
-            "SELECT source,metadata FROM acts WHERE eli=?", (eli,)
-        ).fetchone()
-    if row is None:
+    found = app.act_source(eli)  # the overlay text when sync replaced it (U05)
+    if found is None:
         raise ValueError(f"Unknown ELI {eli}: not in this release")
-    meta = json.loads(row["metadata"] or "{}")
-    kind = local_text_kind(row["source"])
+    source_file, meta = found
+    kind = local_text_kind(source_file)
     published = meta.get("promulgation")
     links_db = app.root / "relations.sqlite"
     if not published and links_db.exists():
@@ -251,7 +248,7 @@ def local_act(app, eli):
     return {
         "eli": eli,
         "title": app.finder.titles.get(eli),
-        "source_file": row["source"],
+        "source_file": source_file,
         "text_kind": kind,
         "text_kind_pl": KIND_PL[kind],
         "version_date": version_date,
@@ -276,7 +273,7 @@ def cached_files(app, eli):
 
 
 def local_units(app, eli):
-    with closing(_ro(app.units)) as db:
+    with closing(_ro(app.finder.units_db(eli))) as db:
         rows = db.execute(
             "SELECT id,label,flags,body FROM units WHERE eli=? ORDER BY seq", (eli,)
         ).fetchall()

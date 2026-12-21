@@ -1,8 +1,10 @@
 """Search exact statute references or combine FTS5 with offline document embeddings."""
 
 import argparse
+import contextlib
 import hashlib
 import json
+import math
 import re
 import sqlite3
 import tempfile
@@ -164,6 +166,8 @@ class SemanticUnavailable(ValueError):
 # lookup.sqlite layout (B03): a prebuilt lookup package is used only when its format
 # equals this one, otherwise setup builds the index locally.
 LOOKUP_FORMAT = "lexscope-lookup-1"
+# Units of the sync overlay (tools/overlay.py FIRST_ROWID) never collide with a base.
+FIRST_OVERLAY_ROWID = 100_000_000
 LOOKUP_TOKENIZER = "tokenize='unicode61 remove_diacritics 2'"
 
 
@@ -373,6 +377,69 @@ class LocalVectors:
         return chunk_span(self.splitter, text, token_offset, self.window)
 
 
+def _idf(n, total):
+    """IDF of FTS5 bm25() (fts5_aux.c): log((N - n + 0.5) / (n + 0.5)), at least 1e-6."""
+    return max(math.log((total - n + 0.5) / (n + 0.5)), 1e-6)
+
+
+def _quote(token):
+    return '"' + token.replace('"', '""') + '"'
+
+
+def overlay_bm25(idx, table, oidx, otable, groups, weight, hits):
+    """BM25 of overlay hits on the statistics of the whole law: {rowid: value}.
+
+    bm25() takes the IDF of a phrase from its own index. The overlay holds a few
+    thousand units dominated by a few long acts, so a word common there (spółek in a
+    replaced Kodeks spółek handlowych) or rare in the law but present in a new act gets
+    an IDF far from its IDF in the base, and overlay hits would not compare with base
+    hits. bm25() of an OR or AND query is a sum over its phrases, so each group (one
+    query word with its variants, or a whole phrase) is scored apart on the overlay
+    hits and weighted by IDF(base + overlay) / IDF(overlay) of the group: FTS5 doc
+    counts per token from fts5vocab, per phrase from a MATCH count. groups: lists of
+    folded tokens; a group with one multi-word string is a phrase."""
+    if not hits:
+        return {}
+    for conn, t in ((idx, table), (oidx, otable)):
+        conn.execute(
+            f"CREATE VIRTUAL TABLE IF NOT EXISTS temp.vocab_{t} USING "
+            f"fts5vocab(main,{t},row)"
+        )
+    nb = idx.execute(f"SELECT count(*) FROM {table}_docsize").fetchone()[0]
+    no = oidx.execute(f"SELECT count(*) FROM {otable}_docsize").fetchone()[0]
+
+    def docs(conn, t, token):
+        if " " in token:  # a phrase: rows matching it
+            return conn.execute(
+                f"SELECT count(*) FROM {t} WHERE {t} MATCH ?", (_quote(token),)
+            ).fetchone()[0]
+        row = conn.execute(
+            f"SELECT doc FROM temp.vocab_{t} WHERE term=?", (token,)
+        ).fetchone()
+        return row[0] if row else 0
+
+    out = dict.fromkeys(hits, 0.0)
+    marks = ",".join("?" * len(hits))
+    for group in groups:
+        group = list(dict.fromkeys(group))
+        over = {v: docs(oidx, otable, v) for v in group}
+        present = [v for v in group if over[v]]
+        if not present:
+            continue
+        base = {v: docs(idx, table, v) for v in present}
+        # variants weighted by how many overlay units carry them
+        low = sum(_idf(over[v], no) * over[v] for v in present)
+        high = sum(_idf(base[v] + over[v], nb + no) * over[v] for v in present)
+        ratio = high / low if low > 0 else 1.0
+        for rid, value in oidx.execute(
+            f"SELECT rowid,bm25({otable},{weight},1) FROM {otable} WHERE {otable} "
+            f"MATCH ? AND rowid IN ({marks})",
+            (" OR ".join(_quote(v) for v in present), *hits),
+        ):
+            out[rid] += value * ratio
+    return out
+
+
 def fuse(rankings, k):
     """Reciprocal-rank fusion: each (ranking, weight) adds weight / (k + rank from 0).
     Shared by the acts search (Finder) and the judgments module (N10)."""
@@ -389,36 +456,53 @@ class Finder:
     # Vector weight 2.0 (was 1.3) chosen in C02 on the dev set and the control "tune"
     # split only (EVAL.md); the held-out split was not used.
     WEIGHTS: ClassVar[dict] = {"text": 1, "semantic": 2.0, "inflected": 1, "phrase": 1}
+    # beta.3 U09: units of acts whose title holds at least TITLE_SHARE of the query
+    # keywords (two at least) weigh TITLE_BOOST times more, in every FTS mode. Chosen
+    # on data/candidates/beta3/u09 (new acts of a real sync, base and replaced-text
+    # controls); base controls moved by one position at most.
+    TITLE_BOOST = 1.5
+    TITLE_SHARE = 0.75
     # Source priors in fused modes: consolidated text (U), headers and future text,
-    # originals that have later amendments.
+    # originals that have later amendments. Acts published after the base (sync
+    # overlay, U09) count as current text: the consolidated prior unless a later
+    # synced act amends them, never the future prior (nearly all of them enter into
+    # force after their publication). Hybrid MRR of new acts .657 -> .753, base and
+    # replaced-text controls unchanged (data/candidates/beta3/u09).
     PRIORS: ClassVar[dict] = {
         "consolidated": 1.28,
         "header_or_future": 0.5,
         "amended_original": 0.82,
     }
 
-    def __init__(self, root, model=None):
+    def __init__(self, root, model=None, sync=True):
+        """sync=False reads the base alone; by default the active sync overlay of the
+        installation (D/sync, tools/sync_read.py) is read next to it when valid."""
         self.root = root
         with closing(ro(root / "acts.sqlite")) as db:
-            self.titles = dict(db.execute("SELECT eli,title FROM acts"))
+            self.base_titles = dict(db.execute("SELECT eli,title FROM acts"))
             # Acts outside the default scope (N02 --history). Search leaves them out
             # unless asked; an explicit address still reaches them.
             try:
-                self.history = {
+                self.base_history = {
                     e
                     for (e,) in db.execute(
                         "SELECT eli FROM acts WHERE json_extract(metadata,'$.scope')='history'"
                     )
                 }
             except sqlite3.OperationalError:  # acts.sqlite without metadata
-                self.history = set()
+                self.base_history = set()
+            as_of = None
+            with contextlib.suppress(sqlite3.OperationalError):
+                row = db.execute("SELECT value FROM meta WHERE key='as_of'").fetchone()
+                as_of = row[0] if row else None
         with closing(ro(root / "lookup.sqlite")) as db:
             meta = tuple(db.execute("SELECT * FROM metadata").fetchone())
         # Older lookups have no default-scope table: they search all units and drop
         # history hits afterwards (the same results, other term statistics).
         self.current = (
             "words_current"
-            if self.history and "words_current" in lookup_tables(root / "lookup.sqlite")
+            if self.base_history
+            and "words_current" in lookup_tables(root / "lookup.sqlite")
             else None
         )
         if meta != (
@@ -427,6 +511,68 @@ class Finder:
         ):
             raise ValueError("Rebuild lookup.sqlite after release changes")
         self.vectors = LocalVectors(root, model, meta) if model else None
+        # beta.3 U05: the sync overlay (new acts, replaced texts, status changes)
+        self.sync, self.sync_warning = None, None
+        if sync:
+            from tools import sync_read
+
+            self.sync, self.sync_warning = sync_read.load(root, self.base_titles, as_of)
+        self.titles = dict(self.base_titles)
+        self.history = set(self.base_history)
+        if self.sync:
+            self.titles.update(self.sync.new_titles)
+            self.history = (self.base_history - self.sync.current) | self.sync.history
+
+    def _title_match(self, q, inflect):
+        """eli -> True when the act title holds (nearly) every query keyword; None when
+        the query has fewer than two keywords."""
+        words = [w for w in WORD.findall(fold(q)) if len(w) > 2]
+        try:
+            from tools.inflection import STOP, keywords, variants
+
+            stop = {fold(w) for w in STOP}
+            words = [w for w in dict.fromkeys(words) if w not in stop]
+            forms = (
+                [set(variants(w)) | {fold(w)} for w in keywords(q)]
+                if inflect
+                else [{w} for w in words]
+            )
+        except ImportError:
+            forms = [{w} for w in dict.fromkeys(words)]
+        if len(forms) < 2:
+            return None
+        need = max(2, math.ceil(self.TITLE_SHARE * len(forms)))
+        cache = {}
+
+        def titled(eli):
+            if eli not in cache:
+                have = set(WORD.findall(fold(self.titles.get(eli) or "")))
+                cache[eli] = sum(bool(f & have) for f in forms) >= need
+            return cache[eli]
+
+        return titled
+
+    def units_db(self, eli):
+        """units.sqlite holding the current text of an act (overlay or base)."""
+        if self.sync and eli in self.sync.with_text:
+            return self.sync.units
+        return self.root / "units.sqlite"
+
+    def sync_block(self, mode=None, hits=None, overlay_vectors=None):
+        """What the result owes to the sync overlay (None without one)."""
+        if self.sync_warning:
+            return {"active": False, "warning": self.sync_warning}
+        if not self.sync:
+            return None
+        out = self.sync.block()
+        if hits is not None:
+            out["hits_from_sync"] = hits
+        if mode in ("semantic", "hybrid"):
+            # U09: which texts fetched by sync have vectors in this generation
+            out["semantic_note"], out["vectors"] = self.sync.vectors_note(
+                overlay_vectors
+            )
+        return out
 
     def find(self, q, limit=10, mode="hybrid", history=False):
         """Shared search for CLI, MCP, web and the evaluator.
@@ -437,28 +583,47 @@ class Finder:
         semantic (vectors only) and hybrid (inflected plus vectors). An address such as
         'art. 52 kp' overrides the mode. Without vectors, hybrid falls back to text.
         history=True includes acts outside the default scope (N02); by default they are
-        left out, so a release with history answers as one without it."""
+        left out, so a release with history answers as one without it.
+
+        With a sync overlay (beta.3 U05, tools/sync_read.py) every FTS query is run on
+        the base lookup and on the overlay lookup, and the hits of both are merged into
+        one ranking by BM25 before the reciprocal-rank fusion; the overlay values are
+        recomputed on the term statistics of the whole law (overlay_bm25, U09), since
+        bm25() of the small overlay index alone does not compare. Base hits of acts whose
+        text the overlay replaced (FTS, vectors, addresses) are dropped, acts the overlay
+        moved to history are hidden like base history acts, and each hit has origin base
+        or sync. Overlay units have vectors when sync computed them for the active
+        generation with the model of the attached base index (U09)."""
         if not 1 <= limit <= 50 or not 1 <= len(q.strip()) <= 500 or mode not in MODES:
             raise ValueError("Invalid search options")
+        asked = mode
         direct = address(q)
+        sync = self.sync
         hide = self.history if not history else set()
-        cap = 300 if hide else 100  # room for hits dropped by the scope filter
+        drop = sync.shadowed if sync else set()
+        cap = 300 if hide or drop else 100  # room for hits dropped by the filters
         table = self.current if hide and self.current else "words"
-        fts_cap = 100 if table == "words_current" else cap
-        with closing(ro(self.root / "units.sqlite")) as db:
+        fts_cap = 100 if table == "words_current" and not drop else cap
+        otable = "words_current" if hide else "words"
+        with contextlib.ExitStack() as stack:
+            db = stack.enter_context(closing(ro(self.root / "units.sqlite")))
+            odb = stack.enter_context(closing(ro(sync.units))) if sync else None
             scores = {}
             sem = {}
-            lex = []
-            morph = []
-            phrase = []
+            overlay_vectors = None
+            lex, morph, phrase = [], [], []
+            olex, omorph, ophrase = [], [], []
+            bm25, texts = {}, set()
             highlight = []
             relaxed = False
             fallback = None
             inflected = None
             if direct:
                 mode = "address"
+                # an act whose text is in the overlay is read there only
+                src = odb if sync and direct[0] in sync.with_text else db
                 scores = dict(
-                    db.execute(
+                    src.execute(
                         "SELECT rowid,1 FROM units WHERE eli=? AND label=? ORDER BY seq",
                         direct,
                     )
@@ -486,68 +651,104 @@ class Finder:
                     if not terms:
                         return {"mode": mode, "relaxed": False, "results": []}
                     expr = " AND ".join('"' + term + '"' for term in terms)
-                    with closing(ro(self.root / "lookup.sqlite")) as idx:
-                        lex = [
-                            r[0]
-                            for r in idx.execute(
-                                f"SELECT rowid FROM {table} WHERE {table} MATCH ? ORDER BY bm25({table},0.3,1) LIMIT {fts_cap}",
-                                (expr,),
-                            )
-                        ]
-                        if mode == "text" and not lex:
-                            # Natural questions rarely have every word in one unit:
-                            # fall back to any keyword, ranked by BM25.
-                            relaxed = True
-                            lex = [
-                                r[0]
-                                for r in idx.execute(
-                                    f"SELECT rowid FROM {table} WHERE {table} MATCH ? ORDER BY bm25({table},0.3,1) LIMIT {fts_cap}",
-                                    (" OR ".join('"' + t + '"' for t in highlight),),
-                                )
-                            ]
-                        if mode in ("hybrid", "inflected"):
-                            try:
-                                from tools.inflection import (
-                                    expansion,
-                                    keywords,
-                                    variants,
-                                )
+                    idx = stack.enter_context(closing(ro(self.root / "lookup.sqlite")))
+                    oidx = (
+                        stack.enter_context(closing(ro(sync.lookup))) if sync else None
+                    )
 
-                                inflected = expansion(q)
-                            except ImportError as e:
-                                if mode == "inflected":
-                                    raise ValueError(
-                                        f"Inflected search needs {e.name}. Run uv sync --locked --extra audit --extra semantic."
-                                    ) from e
-                                # hybrid in the basic or qwen environment (B07): plain FTS5
-                                # words plus vectors, inflection only with the semantic extra
-                                inflected = None
-                                fallback = (
-                                    "hybrid without inflection: "
-                                    f"{e.name} is not installed (FTS5 words and vectors)"
+                    def match(kind, query, weight, groups=()):
+                        """(base ranking, overlay ranking) of one FTS5 query; the BM25
+                        values (lower is better) are kept in bm25[kind] for the merge."""
+                        sql = (
+                            "SELECT rowid,bm25({t},"
+                            f"{weight},1) AS s FROM {{t}} WHERE {{t}} MATCH ? "
+                            "ORDER BY s LIMIT {n}"
+                        )
+                        base = idx.execute(
+                            sql.format(t=table, n=fts_cap), (query,)
+                        ).fetchall()
+                        over = (
+                            oidx.execute(
+                                sql.format(t=otable, n=cap), (query,)
+                            ).fetchall()
+                            if oidx
+                            else []
+                        )
+                        bm25[kind] = dict(base) | dict(over)
+                        if over:
+                            bm25[kind].update(
+                                overlay_bm25(
+                                    idx,
+                                    table,
+                                    oidx,
+                                    otable,
+                                    groups,
+                                    weight,
+                                    [r for r, _ in over],
                                 )
-                            if inflected:
-                                morph = [
-                                    r[0]
-                                    for r in idx.execute(
-                                        f"SELECT rowid FROM {table} WHERE {table} MATCH ? ORDER BY bm25({table},0.12,1) LIMIT {fts_cap}",
-                                        (inflected,),
-                                    )
-                                ]
-                                highlight += [
-                                    v for w in keywords(q) for v in variants(w)
-                                ]
-                            if len(terms) > 1:
-                                phrase = [
-                                    r[0]
-                                    for r in idx.execute(
-                                        f"SELECT rowid FROM {table} WHERE {table} MATCH ? ORDER BY bm25({table},0.3,1) LIMIT {fts_cap}",
-                                        ('"' + " ".join(terms) + '"',),
-                                    )
-                                ]
+                            )
+                        return [r for r, _ in base], [r for r, _ in over]
+
+                    lex, olex = match("text", expr, 0.3, [[t] for t in terms])
+                    if mode == "text" and not lex and not olex:
+                        # Natural questions rarely have every word in one unit:
+                        # fall back to any keyword, ranked by BM25.
+                        relaxed = True
+                        lex, olex = match(
+                            "text",
+                            " OR ".join('"' + t + '"' for t in highlight),
+                            0.3,
+                            [[t] for t in highlight],
+                        )
+                    if mode in ("hybrid", "inflected"):
+                        try:
+                            from tools.inflection import (
+                                expansion,
+                                keywords,
+                                variants,
+                            )
+
+                            inflected = expansion(q)
+                        except ImportError as e:
+                            if mode == "inflected":
+                                raise ValueError(
+                                    f"Inflected search needs {e.name}. Run uv sync --locked --extra audit --extra semantic."
+                                ) from e
+                            # hybrid in the basic or qwen environment (B07): plain FTS5
+                            # words plus vectors, inflection only with the semantic extra
+                            inflected = None
+                            fallback = (
+                                "hybrid without inflection: "
+                                f"{e.name} is not installed (FTS5 words and vectors)"
+                            )
+                        if inflected:
+                            morph, omorph = match(
+                                "inflected",
+                                inflected,
+                                0.12,
+                                [variants(w) for w in keywords(q)],
+                            )
+                            highlight += [v for w in keywords(q) for v in variants(w)]
+                        if len(terms) > 1:
+                            phrase, ophrase = match(
+                                "phrase",
+                                '"' + " ".join(terms) + '"',
+                                0.3,
+                                [[" ".join(terms)]],
+                            )
                 if mode in ("semantic", "hybrid"):
+                    # U09: vectors of the overlay units scored with the same query
+                    overlay_vectors = sync.vector_index(self.vectors) if sync else None
                     try:
-                        sem = self.vectors.search(q, 300 if hide else 100)
+                        sem = (
+                            self.vectors.search(
+                                q,
+                                300 if hide or drop else 100,
+                                extra=(overlay_vectors,),
+                            )
+                            if overlay_vectors is not None
+                            else self.vectors.search(q, 300 if hide or drop else 100)
+                        )
                     except SemanticUnavailable as e:
                         if mode == "semantic":
                             raise ValueError(
@@ -565,51 +766,122 @@ class Finder:
                             f"hybrid requested, semantic index unavailable: {e} "
                             f"Text search ({words}) only."
                         )
-                if hide:
-                    every = set(lex) | set(morph) | set(phrase) | set(sem)
-                    marks = ",".join("?" * len(every))
-                    out = {
-                        rid
-                        for rid, eli in db.execute(
-                            f"SELECT rowid,eli FROM units WHERE rowid IN ({marks})",
-                            tuple(every),
-                        )
-                        if eli in hide
-                    }
+                if hide or drop:
+                    # base hits: history acts (unless asked) and acts whose text the
+                    # overlay replaced, from every ranking including the vectors
+                    every = tuple(set(lex) | set(morph) | set(phrase) | set(sem))
+                    out = set()
+                    for i in range(0, len(every), 500):
+                        part = every[i : i + 500]
+                        marks = ",".join("?" * len(part))
+                        out |= {
+                            rid
+                            for rid, eli in db.execute(
+                                f"SELECT rowid,eli FROM units WHERE rowid IN ({marks})",
+                                part,
+                            )
+                            if eli in hide or eli in drop
+                        }
                     lex, morph, phrase = (
                         [r for r in ranking if r not in out][:100]
                         for ranking in (lex, morph, phrase)
                     )
                     sem = dict([(r, v) for r, v in sem.items() if r not in out][:100])
+                if sync:
+                    # overlay hits: acts the overlay still serves (a newer base may
+                    # have taken some over) and not hidden as history
+                    elis = sync.elis(
+                        set(olex)
+                        | set(omorph)
+                        | set(ophrase)
+                        | {r for r in sem if r >= FIRST_OVERLAY_ROWID}
+                    )
+                    keep = {
+                        rid
+                        for rid, eli in elis.items()
+                        if eli in sync.with_text and eli not in hide
+                    }
+                    olex, omorph, ophrase = (
+                        [r for r in ranking if r in keep][:100]
+                        for ranking in (olex, omorph, ophrase)
+                    )
+                    sem = dict(
+                        [
+                            (r, v)
+                            for r, v in sem.items()
+                            if r < FIRST_OVERLAY_ROWID or r in keep
+                        ][:100]
+                    )
                 w = self.WEIGHTS
+                if sync:
+                    # one ranking per FTS query: base and overlay hits by BM25, the
+                    # overlay values on the statistics of the whole law (overlay_bm25)
+                    lex, morph, phrase = (
+                        sorted(b + o, key=lambda r, k=kind: bm25[k][r])[:100]
+                        for kind, b, o in (
+                            ("text", lex, olex),
+                            ("inflected", morph, omorph),
+                            ("phrase", phrase, ophrase),
+                        )
+                    )
+                    olex = omorph = ophrase = []
+                    texts = set(lex) | set(morph) | set(phrase)
                 scores = fuse(
                     [
                         (lex, w["text"]),
+                        (olex, w["text"]),
                         (sem, w["semantic"]),
                         (morph, w["inflected"]),
+                        (omorph, w["inflected"]),
                         (phrase, w["phrase"]),
+                        (ophrase, w["phrase"]),
                     ],
                     self.RRF_K,
                 )
-                if mode in ("hybrid", "inflected") and scores:
-                    marks = ",".join("?" * len(scores))
-                    for rid, label, source, flags in db.execute(
-                        f"SELECT rowid,label,source,flags FROM units WHERE rowid IN ({marks})",
-                        tuple(scores),
+                titled = (
+                    self._title_match(q, inflected is not None)
+                    if mode != "semantic"
+                    else None
+                )
+                if scores and (mode in ("hybrid", "inflected") or titled):
+                    fused = mode in ("hybrid", "inflected")
+                    for src, part in (
+                        (db, [r for r in scores if r < FIRST_OVERLAY_ROWID]),
+                        (odb, [r for r in scores if r >= FIRST_OVERLAY_ROWID]),
                     ):
-                        if source.endswith("-U.pdf"):
-                            scores[rid] *= self.PRIORS["consolidated"]
-                        if label == "Początek" or "future_entry" in flags:
-                            scores[rid] *= self.PRIORS["header_or_future"]
-                        if "original_with_amendments" in flags:
-                            scores[rid] *= self.PRIORS["amended_original"]
+                        if not part:
+                            continue
+                        marks = ",".join("?" * len(part))
+                        for rid, eli, label, source, flags in src.execute(
+                            f"SELECT rowid,eli,label,source,flags FROM units WHERE rowid IN ({marks})",
+                            part,
+                        ):
+                            if titled and titled(eli):
+                                scores[rid] *= self.TITLE_BOOST
+                            if not fused:
+                                continue
+                            new = sync is not None and eli in sync.new_titles
+                            if source.endswith("-U.pdf") or (
+                                new and eli not in sync.amended
+                            ):
+                                scores[rid] *= self.PRIORS["consolidated"]
+                            if label == "Początek" or (
+                                "future_entry" in flags and not new
+                            ):
+                                scores[rid] *= self.PRIORS["header_or_future"]
+                            if "original_with_amendments" in flags:
+                                scores[rid] *= self.PRIORS["amended_original"]
+            texts = texts | set(olex) | set(omorph) | set(ophrase)
             results = []
             for rid in sorted(scores, key=scores.get, reverse=True)[:limit]:
+                synced = rid >= FIRST_OVERLAY_ROWID
                 r = dict(
-                    db.execute(
+                    (odb if synced else db)
+                    .execute(
                         "SELECT id,eli,label,page_start,page_end,flags,body FROM units WHERE rowid=?",
                         (rid,),
-                    ).fetchone()
+                    )
+                    .fetchone()
                 )
                 body = r.pop("body")
                 r["flags"] = json.loads(r["flags"])
@@ -626,7 +898,11 @@ class Finder:
                 r["score"] = round(scores[rid], 6)
                 r["matches"] = (
                     (["address"] if direct else [])
-                    + (["text"] if rid in lex or rid in morph or rid in phrase else [])
+                    + (
+                        ["text"]
+                        if rid in lex or rid in morph or rid in phrase or rid in texts
+                        else []
+                    )
                     + (["semantic"] if rid in sem else [])
                 )
                 if rid in sem:
@@ -634,6 +910,8 @@ class Finder:
                         1
                     ]
                     r["similarity"] = round(sem[rid][0], 4)
+                if sync or self.sync_warning:
+                    r["origin"] = "sync" if synced else "base"
                 results.append(r)
             found = {"mode": mode, "relaxed": relaxed, "results": results}
             if getattr(self.vectors, "eli", None):
@@ -645,6 +923,13 @@ class Finder:
                     "included": bool(history),
                     "acts_outside_default_scope": len(self.history),
                 }
+            block = self.sync_block(
+                asked,
+                sum(1 for r in results if r.get("origin") == "sync"),
+                overlay_vectors,
+            )
+            if block:
+                found["sync"] = block
             return found
 
 

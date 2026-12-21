@@ -48,6 +48,7 @@ OWN_TARGET = (
     "downloads",
     "semantic",
     "models",
+    "sync",  # beta.3 user sync overlay from ELI (tools/overlay.py)
     "lexscope-config.json",
     "lexscope-setup-state.json",
 )
@@ -376,6 +377,10 @@ def uninstall_plan(target, code_root=ROOT):
     legacy = target.parent  # beta.1: the data directory inside the code folder
     if target.name == "data" and legacy != code_root and _is_code_tree(legacy):
         code_dirs.append(legacy)
+    if code_root.name.startswith("lexscope-"):  # U07: folders an update kept beside
+        for p in sorted(code_root.parent.glob("lexscope-*")):
+            if p.is_dir() and p not in code_dirs and _is_code_tree(p):
+                code_dirs.append(p)
     code = []
     for c in code_dirs:
         rec = {"path": str(c), "remove": False, "keep_reason": None, "unknown": []}
@@ -402,7 +407,7 @@ def uninstall_plan(target, code_root=ROOT):
     if code_root in removable and code_root.name.startswith("lexscope-"):
         rest = []
         for p in base.iterdir():
-            if p == code_root or (p == target and not data["keep"]):
+            if p in removable or (p == target and not data["keep"]):
                 continue
             if any(p.match(pat) for pat in OWN_BASE_PATTERNS) and p.is_file():
                 continue

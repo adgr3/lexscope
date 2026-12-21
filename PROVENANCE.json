@@ -2,7 +2,7 @@
  "components": {
   "code": {
    "evidence": "LICENSE and pyproject.toml license = \"MIT\" set by the owner",
-   "files": 101,
+   "files": 110,
    "licence": "MIT (LICENSE, pyproject.toml)",
    "provenance": "Written for this project.",
    "status": "verified"
@@ -33,7 +33,7 @@
    "status": "verified"
   },
   "tests": {
-   "files": 74,
+   "files": 81,
    "licence": "MIT (LICENSE)",
    "provenance": "Synthetic fixtures written for this project; invented case numbers are listed in synthetic_signatures; test_*_cases.json hold short act fragments (art. 4 pkt 1 of the Polish Copyright Act).",
    "status": "verified"
@@ -408,6 +408,16 @@
    "licence_source": "installed metadata",
    "name": "pyjwt",
    "version": "2.15.1"
+  },
+  {
+   "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",
+   "groups": [
+    "core"
+   ],
+   "licence": "BSD-3-Clause, Apache-2.0, dependency licenses",
+   "licence_source": "installed metadata",
+   "name": "pypdfium2",
+   "version": "5.15.2"
   },
   {
    "distribution": "installed by the user from PyPI (uv sync --locked); not redistributed by LexScope",

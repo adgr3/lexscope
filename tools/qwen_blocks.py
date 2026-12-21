@@ -241,13 +241,18 @@ class BlockIndex:
         if qwen.digest(self.name) != self.hash:
             raise ValueError("Model changed. Rebuild the index.")
 
-    def search(self, q, k, check=True):
+    def search(self, q, k, check=True, extra=()):
         if check:
             self.check_model()
-        return self.query(q, k)
+        return self.query(q, k, extra)
 
-    def query(self, q, k):
-        """One /api/embed call, then a blockwise scan of the memory-mapped matrix."""
+    def query(self, q, k, extra=()):
+        """One /api/embed call, then a blockwise scan of the memory-mapped matrix.
+
+        extra: further indexes of the same model and preprocessing (the vectors of the
+        sync overlay, tools/sync_vectors.OverlayVectors) scored with the same query
+        vector; cosine similarities of one model compare directly, so the k best units
+        of all of them are returned, best first."""
         import numpy as np
 
         query = qwen.embed(self.name, [QUERY_PREFIX + q])[0].astype(np.float32)
@@ -261,6 +266,10 @@ class BlockIndex:
                 best[rid] = (float(scores[i]), int(self.keys[i, 1]))
                 if len(best) == k:
                     break
+        if extra:
+            for index in extra:
+                best.update(index.top(query, k))
+            best = dict(sorted(best.items(), key=lambda x: -x[1][0])[:k])
         return best
 
     def chunk_span(self, text, token_offset):

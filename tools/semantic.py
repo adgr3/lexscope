@@ -729,7 +729,14 @@ class Semantic:
 
         return SemanticUnavailable(message)
 
-    def search(self, q, k):
+    @property
+    def model(self):
+        """(Ollama model name, digest, dim) of the index, or None when unusable."""
+        idx = self.index
+        return (idx.name, idx.hash, idx.dim) if idx is not None else None
+
+    def search(self, q, k, extra=()):
+        """extra: vectors of the sync overlay for the same model (BlockIndex.query)."""
         if self.problem:
             raise self._unavailable(self.problem)
         idx = self.index
@@ -739,7 +746,7 @@ class Semantic:
                 if state["state"] != "ok":
                     raise self._unavailable(model_message(state))
                 self.checked = time.monotonic()
-            return idx.query(q, k)
+            return idx.query(q, k, extra)
         except OSError as e:
             self.checked = 0.0
             raise self._unavailable(f"Ollama does not answer ({e}).") from e

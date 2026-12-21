@@ -26,7 +26,10 @@
 #   --target DIR     data directory for the next command (default: data beside an
 #                    unpacked lexscope-<version> folder, else data inside it)
 #   --semantic       also the optional extra qwen (numpy) for semantic search with
-#                    the ready Qwen index (setup --semantic small); about 17 MB more
+#                    the ready Qwen index (setup --semantic small); about 17 MB more.
+#                    Without it, DIR/lexscope-config.json of an existing installation
+#                    that chose semantic small turns it on (U07: a new code folder of an
+#                    update keeps numpy); semantic_source in the output says which.
 #
 # Output: exactly one JSON object on stdout (schema lexscope-bootstrap-1);
 # short progress lines on stderr; full tool output in data/bootstrap/bootstrap.log.
@@ -42,7 +45,7 @@
 UV_VERSION="0.13.7"
 MIN_UV="0.13.0"
 PYTHON_REQUEST="3.12"
-RELEASE_TAG="v0.1.0-beta.2"
+RELEASE_TAG="v0.1.0-beta.3"
 UV_BASE_URL="https://github.com/astral-sh/uv/releases/download"
 # SHA-256 from https://github.com/astral-sh/uv/releases/download/0.13.7/sha256.sum
 SHA_X86_64_LINUX_GNU="c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83"
@@ -107,6 +110,15 @@ if [ -z "$TARGET" ]; then
         lexscope-*) TARGET="$(dirname -- "$ROOT")/data" ;;
         *) TARGET="$ROOT/data" ;;
     esac
+fi
+# U07: an existing installation that chose semantic small keeps the qwen extra
+SEMANTIC_SOURCE=""
+if [ "$SEMANTIC" = 1 ]; then
+    SEMANTIC_SOURCE=flag
+elif [ -f "$TARGET/lexscope-config.json" ] && tr -d ' \t\r\n' < "$TARGET/lexscope-config.json" 2>/dev/null \
+        | sed -n 's/.*"semantic":{\([^}]*\)}.*/\1/p' | grep -q '"choice":"small"'; then
+    SEMANTIC=1
+    SEMANTIC_SOURCE=config
 fi
 BOOT="$ROOT/data/bootstrap"
 LOG="$BOOT/bootstrap.log"
@@ -173,7 +185,7 @@ emit() {
     fts=null
     if [ -n "$PY" ]; then fts=true; fi
     out=$(cat <<EOF
-{"schema": "lexscope-bootstrap-1", "status": $(json_str "$1"), "exit_code": $2, "stage": $(json_str "$STAGE"), "mode": $(json_str "$([ "$CHECK" = 1 ] && echo check || echo install)"), "offline": $([ "$OFFLINE" = 1 ] && echo true || echo false), "semantic": $([ "$SEMANTIC" = 1 ] && echo true || echo false), "os": $(json_str "$OS"), "arch": $(json_str "$ARCH"), "libc": $(json_str "$LIBC"), "root": $(json_str "$ROOT"), "target": $(json_str "$TARGET"), "bootstrap_dir": $(json_str "$BOOT"), "uv": {"path": $(json_str "$UV"), "version": $(json_str "$UV_FOUND_VERSION"), "source": $(json_str "$UV_SOURCE"), "pinned_version": $(json_str "$UV_VERSION"), "min_version": $(json_str "$MIN_UV")}, "python": {"path": $(json_str "$PY"), "version": $(json_str "$PY_VERSION"), "source": $(json_str "$PY_SOURCE"), "fts5": $fts, "venv_python": $(json_str "$(venv_python)")}, "sizes": {"downloaded_bytes": $DOWNLOADED, "uv_archive_bytes": $(json_num "$UV_ARCHIVE_BYTES"), "estimated_python_bytes": $EST_PYTHON_BYTES, "estimated_packages_bytes": $EST_PACKAGES_BYTES, "free_bytes": $(json_num "$FREE_BYTES"), "recommended_free_bytes": $RECOMMENDED_FREE_BYTES, "bootstrap_dir_bytes": $(json_num "$(dir_bytes "$BOOT")"), "venv_bytes": $(json_num "$(dir_bytes "$ROOT/.venv")")}, "actions": [$ACTIONS], "created_paths": [$(json_str "$BOOT"), $(json_str "$ROOT/.venv")], "next_command": $(json_str "$NEXT"), "next_argv": [$NEXT_ARGV], "next_cwd": $(json_str "$ROOT"), "next_command_complete": $complete, "next_note": "Shows the setup plan only. Replace KLUCZ with the dev public key of the release; ask the user before running setup without --dry-run.", "log": $(json_str "$LOG"), "error": $err}
+{"schema": "lexscope-bootstrap-1", "status": $(json_str "$1"), "exit_code": $2, "stage": $(json_str "$STAGE"), "mode": $(json_str "$([ "$CHECK" = 1 ] && echo check || echo install)"), "offline": $([ "$OFFLINE" = 1 ] && echo true || echo false), "semantic": $([ "$SEMANTIC" = 1 ] && echo true || echo false), "semantic_source": $(json_str "$SEMANTIC_SOURCE"), "os": $(json_str "$OS"), "arch": $(json_str "$ARCH"), "libc": $(json_str "$LIBC"), "root": $(json_str "$ROOT"), "target": $(json_str "$TARGET"), "bootstrap_dir": $(json_str "$BOOT"), "uv": {"path": $(json_str "$UV"), "version": $(json_str "$UV_FOUND_VERSION"), "source": $(json_str "$UV_SOURCE"), "pinned_version": $(json_str "$UV_VERSION"), "min_version": $(json_str "$MIN_UV")}, "python": {"path": $(json_str "$PY"), "version": $(json_str "$PY_VERSION"), "source": $(json_str "$PY_SOURCE"), "fts5": $fts, "venv_python": $(json_str "$(venv_python)")}, "sizes": {"downloaded_bytes": $DOWNLOADED, "uv_archive_bytes": $(json_num "$UV_ARCHIVE_BYTES"), "estimated_python_bytes": $EST_PYTHON_BYTES, "estimated_packages_bytes": $EST_PACKAGES_BYTES, "free_bytes": $(json_num "$FREE_BYTES"), "recommended_free_bytes": $RECOMMENDED_FREE_BYTES, "bootstrap_dir_bytes": $(json_num "$(dir_bytes "$BOOT")"), "venv_bytes": $(json_num "$(dir_bytes "$ROOT/.venv")")}, "actions": [$ACTIONS], "created_paths": [$(json_str "$BOOT"), $(json_str "$ROOT/.venv")], "next_command": $(json_str "$NEXT"), "next_argv": [$NEXT_ARGV], "next_cwd": $(json_str "$ROOT"), "next_command_complete": $complete, "next_note": "Shows the setup plan only. Replace KLUCZ with the dev public key of the release; ask the user before running setup without --dry-run.", "log": $(json_str "$LOG"), "error": $err}
 EOF
 )
     printf '%s\n' "$out"

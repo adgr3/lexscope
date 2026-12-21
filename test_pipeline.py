@@ -550,6 +550,22 @@ class PipelineTests(unittest.TestCase):
         state = self.build("locked", previous=FIX["r1"], offline=True)
         self.assertEqual(state["status"], "verified")
 
+    def test_stale_lock_notice_goes_to_stderr(self):
+        """sync, setup and package commands with --json keep one JSON object on stdout
+        when they take over the lock of a killed run (U10)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / ".lock"
+            path.write_text('{"pid": 999999999}')
+            out, err = io.StringIO(), io.StringIO()
+            with (
+                contextlib.redirect_stdout(out),
+                contextlib.redirect_stderr(err),
+                pl.Lock(path, "test"),
+            ):
+                pass
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("taking over stale lock", err.getvalue())
+
     def test_refuses_to_write_into_other_releases(self):
         with self.assertRaisesRegex(pl.PipelineError, "--previous"):
             self.build("r1", previous=FIX["r1"], offline=True)
@@ -600,8 +616,12 @@ class PipelineTests(unittest.TestCase):
             pl.promote(FIX["releases"] / "next", marker)
         self.assertEqual(pl.active(marker), (FIX["releases"] / "next").resolve())
         self.assertEqual(marker.read_text().strip(), "../releases/next")
-        with quiet():
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             pl.rollback(marker)
+        # package rollback --json prints its JSON on stdout: notes go to stderr (U10)
+        self.assertEqual(out.getvalue(), "")
+        self.assertIn("active release", err.getvalue())
         self.assertEqual(pl.active(marker), FIX["r1"].resolve())
         log = [
             json.loads(x)

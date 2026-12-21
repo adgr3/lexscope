@@ -9,7 +9,7 @@ $P lexscope.py --release "$R" --model "$M" mcp --judgments "$J" --sources "$SRC"
 $P lexscope.py mcp            # bez wydania: tylko search_law i get_article na próbce
 ```
 
-Od beta.2 wpis klienta wskazuje **target instalacji**, a nie folder wydania. Ma postać `command`: Python z `.venv`, `args`: `[".../lexscope.py", "--target", D, "mcp"]`. Serwer rozwiązuje `D/releases/ACTIVE` przy każdym starcie, a wybór semantyczny bierze z ustawień instalacji. Po aktualizacji danych wpis zostaje bez zmian. Po nowej wersji kodu (nowy katalog `lexscope-WERSJA`) trzeba go zapisać ponownie przez `mcp-config KLIENT --target D --write`. Stary wpis z `--release` (beta.1) zostaje wtedy zamieniony, bez duplikatu.
+Od beta.2 wpis klienta wskazuje **target instalacji**, a nie folder wydania. Ma postać `command`: Python z `.venv`, `args`: `[".../lexscope.py", "--target", D, "mcp"]`. Serwer rozwiązuje `D/releases/ACTIVE` i aktywną warstwę synchronizacji `D/sync/ACTIVE` przy każdym starcie, a wybór semantyczny bierze z ustawień instalacji. Po aktualizacji danych i po synchronizacji wpis zostaje bez zmian. Po nowej wersji kodu (nowy katalog `lexscope-WERSJA`) trzeba go zapisać ponownie przez `mcp-config KLIENT --target D --write`. Robi to `lexscope.py update`. Stary wpis z `--release` (beta.1) zostaje wtedy zamieniony, bez duplikatu.
 
 Trzy poziomy sprawdzenia warto nazywać osobno:
 
@@ -19,7 +19,7 @@ Trzy poziomy sprawdzenia warto nazywać osobno:
 
 Zwykły czat w przeglądarce nie ma dostępu do lokalnych procesów i nie uruchomi serwera stdio. Do instalacji i używania LexScope potrzebny jest klient działający na komputerze użytkownika.
 
-Wpis dla klienta (Codex, Claude Desktop, Antigravity, Claude Code, inny klient stdio) pokazuje i na żądanie dopisuje `lexscope.py mcp-config` ([agents/clients.md](agents/clients.md), [SETUP.md](SETUP.md#konfiguracja-klienta-mcp-n07)). Domyślnie tylko podgląd. `--write` scala wpis bez naruszania innych serwerów, z kopią zapasową. Synchronizacja i instalacja danych działają wyłącznie w CLI, poza narzędziami serwera.
+Wpis dla klienta (Codex, Claude Desktop, Antigravity, Claude Code, inny klient stdio) pokazuje i na żądanie dopisuje `lexscope.py mcp-config` ([agents/clients.md](agents/clients.md), [SETUP.md](SETUP.md#konfiguracja-klienta-mcp-n07)). Domyślnie tylko podgląd. `--write` scala wpis bez naruszania innych serwerów, z kopią zapasową. Instalacja, aktualizacja programu i synchronizacja prawa działają wyłącznie w CLI, poza narzędziami serwera. Serwer tylko o nich informuje (sekcja „Aktualizacja i synchronizacja”).
 
 ## Narzędzia
 
@@ -43,10 +43,23 @@ Wpis dla klienta (Codex, Claude Desktop, Antigravity, Claude Code, inny klient s
 | search_judgments, get_judgment | orzeczenia po sygnaturze lub słowach, tekst stronami; z `--judgments-root` także `mode: hybrid` (JUDGMENTS.md) | `judgment_id` stały |
 | eli_source | oficjalne źródło ELI aktu lub jednostki: linki, rodzaj i data wersji tekstu lokalnego; na żądanie pobranie i porównanie (sekcja „Źródło ELI”) | nowe (S07) |
 | search_law, get_article | strony PDF wydania (bez wydania: artykuły próbki) | identyfikatory z prefiksem |
+| get_sync_status | daty lokalnej bazy: wydanie bazowe, ostatnia synchronizacja, ostatnie sprawdzenie, aktywna warstwa, kolejka ponowień; bez sieci | nowe (beta.3) |
+| check_law_changes | zmiany w ELI od ostatniej synchronizacji, jak `sync --check`; pyta eli.gov.pl na żądanie, niczego nie zapisuje | nowe (beta.3) |
+| get_update_info | wersja programu, foldery tej instalacji i dokładne polecenia CLI aktualizacji i synchronizacji; bez sieci | nowe (beta.3) |
 
 Narzędzie dodane przez inny moduł przez `server.tool()` dostaje te same adnotacje, kształt błędów i limit rozmiaru odpowiedzi. Nazwy zdefiniowane w `tools/mcp_tools.py` mają pierwszeństwo przed starszymi definicjami w `tools/explorer.py`.
 
 get_coverage zawsze zwraca `judgments_module` (moduł użytkownika: liczby na źródło, zakres dat, mianownik portalu z rejestru albo null, `deduplicated: null` z notą; bez modułu `installed: false` z instrukcją) i skrót `measures`. `sections: ["measures"]` dodaje pełny blok liczników: licznik, mianownik ze źródłem mianownika, filtr, procent tylko przy znanym mianowniku, brakujące akty z list ELI, OCR, niepewne wersje, powtórzone oznaczenia i duplikaty. Ten sam raport pokazuje CLI `coverage` i WWW „O danych”.
+
+## Aktualizacja i synchronizacja (beta.3)
+
+Serwer niczego nie aktualizuje i nie pobiera do bazy. Trzy narzędzia mówią agentowi, w jakim stanie jest instalacja i jak ją zmienić przez CLI:
+
+- `get_sync_status` czyta lokalny stan bez sieci, tak jak `sync --status`: data wydania bazowego, ostatnia udana synchronizacja, ostatnie sprawdzenie, aktywna warstwa w `D/sync`, dokumenty czekające na ponowienie.
+- `check_law_changes` na żądanie pyta kanał zmian ELI (eli.gov.pl) o zmiany od ostatniej synchronizacji, tak jak `sync --check` (parametr `act`, np. „Kodeks pracy”, zawęża do jednego aktu): nowe akty, nowe akty zmieniające, zmiany statusu, nowe teksty jednolite, akty z bazy zmienione nowelą, akty bez tekstu w ELI. Nie wysyła treści pytań użytkownika, nie pobiera tekstów i niczego nie zapisuje (datę sprawdzenia zapisuje tylko CLI). Gdy eli.gov.pl nie odpowiada, wynik to mówi, a lokalne wyszukiwanie działa dalej.
+- `get_update_info` bez sieci opisuje instalację: wersja programu, folder kodu, prywatny Python, target, stan synchronizacji i gotowe polecenia CLI dla tej instalacji w wersji POSIX i PowerShell (`check_program_update`, `update_program`, `check_law_changes`, `sync_law`, `sync_status`, `sync_rollback`, `selftest` i inne), każde z informacją, czy używa sieci i czy zmienia pliki.
+
+Instrukcja serwera przekazuje klientowi tę samą zasadę: prośby w rodzaju „zsynchronizuj”, „zaktualizuj”, „pobierz najnowsze przepisy” obsługuje `get_update_info` i polecenia CLI z jego wyniku. Wykonuje je agent z dostępem do terminala, po zgodzie użytkownika. Agent bez terminala może tylko sprawdzić zmiany i mówi, że ich pobranie wymaga takiego agenta. Odpowiedź o aktualności podaje daty wydania, synchronizacji i sprawdzenia, mówi, że nowela nie ujednolica tekstu aktu zmienianego, i nie twierdzi, że przepis obowiązuje. Przebieg dla agenta: [agents/install.md](agents/install.md), kroki 7–10 i aneks N–O, [agents/usage.md](agents/usage.md).
 
 ## Źródło ELI (S07)
 
@@ -107,7 +120,7 @@ test_mcp (test_hostile_content) sprawdza to na wrogich danych w jednostce, stron
 
 ## Tylko odczyt
 
-- Wszystkie narzędzia mają `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`.
+- Wszystkie narzędzia mają `readOnlyHint=true`, `destructiveHint=false`, `idempotentHint=true`, `openWorldHint=false`. Wyjątek: `check_law_changes` ma `openWorldHint=true`, bo na żądanie pyta eli.gov.pl. Też niczego nie zapisuje.
 - SQLite otwierany jest tylko przez URI `mode=ro`. Kod narzędzi nie wywołuje budowy, importu ani zapisu plików. test_mcp sprawdza to statycznie na `mcp_tools.py`, `records.py` i `ids.py`.
 - test_mcp uruchamia każde narzędzie na kopii wydania bez prawa zapisu (`chmod a-w`). Robi to w procesie, w którym `sqlite3.connect` bez `mode=ro` oraz zapis przez `open` lub `os.open` w wydaniu kończą się błędem. Na końcu sprawdza, że sumy wszystkich plików się nie zmieniły i nie powstały pliki `-wal`, `-shm` ani `-journal`.
 - Na pełnym wydaniu z 15 grudnia 2026 r. sesja wszystkich narzędzi zostawiła identyczne sumy SHA-256 baz i tę samą listę plików (data/d04-mcp.txt, plik lokalny).

@@ -339,8 +339,15 @@ def build_parser():
         choices=SECTIONS,
         help="with the summary, one full block (repeatable)",
     )
-    sync_parser = sub.add_parser("sync")
+    sync_parser = sub.add_parser(
+        "sync",
+        help="user: --check/--dry-run/--yes/--status/--rollback --target D (ELI overlay,"
+        " tools/overlay.py); developer build: --out DIR",
+    )
     sync.options(sync_parser)
+    from tools import overlay  # beta.3 U03/U04: incremental sync from ELI
+
+    overlay.options(sync_parser)
     from tools import judgment_sources  # N08: sources, sync judgments (JUDGMENTS.md)
 
     judgment_sources.options(sub, sync_parser)
@@ -359,6 +366,9 @@ def build_parser():
     from tools import lifecycle  # B06: selftest, clients, uninstall (INSTALL.md)
 
     lifecycle.options(sub)
+    from tools import update  # U07: program update from GitHub Releases
+
+    update.options(sub)
     return parser
 
 
@@ -381,10 +391,19 @@ def main():
         a.target = a.install_target  # setup, doctor, status, mcp-config, selftest
     if a.cmd in lifecycle.COMMANDS:
         raise SystemExit(lifecycle.main(a))
+    if a.cmd == "update":
+        from tools import update
+
+        raise SystemExit(update.main(a))
     if a.cmd in setup_plan.COMMANDS:
         raise SystemExit(setup_plan.main(a))
     if a.cmd == "package":
         raise SystemExit(packages.main(a))
+    if a.cmd == "sync" and getattr(a, "sync_target", None) is None:
+        from tools import overlay  # user-side sync never starts the developer build
+
+        if (code := overlay.cli(a, parser)) is not None:
+            raise SystemExit(code)
     if (code := judgment_sources.dispatch(a, parser)) is not None:
         raise SystemExit(code)
     if a.cmd == "judgments":
@@ -461,6 +480,8 @@ def main():
                         print("semantic: " + status["problem"], file=sys.stderr)
         except (ValueError, OSError) as err:
             parser.exit(1, f"error: {err}\n")
+        if app.finder.sync_warning:  # beta.3 U05: a broken overlay is ignored, visibly
+            print("sync: " + app.finder.sync_warning["message"], file=sys.stderr)
         if a.cmd in release_cmds and a.cmd != "web":
             try:
                 result = {

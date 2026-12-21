@@ -1,0 +1,418 @@
+{
+ "source": "https://eli.gov.pl/api/changes/acts?since=2026-12-16T00:00:00 (21.12.2026), trimmed: fields and reference lists",
+ "items": [
+  {
+   "ELI": "DU/2026/1686",
+   "publisher": "DU",
+   "type": "Ustawa",
+   "title": "Ustawa z dnia 19 listopada 2026 r. o zmianie ustawy o ochronie przyrody oraz niektórych innych ustaw",
+   "status": "obowiązujący",
+   "inForce": "IN_FORCE",
+   "promulgation": "2026-12-15",
+   "announcementDate": "2026-11-19",
+   "entryIntoForce": "2028-01-01",
+   "changeDate": "2026-12-17T13:01:36",
+   "textPDF": true,
+   "textHTML": false,
+   "texts": [
+    {
+     "fileName": "D20261686.pdf",
+     "type": "O"
+    }
+   ],
+   "references": {
+    "Akty zmienione": [
+     {
+      "id": "DU/2017/623",
+      "date": "2028-01-01"
+     },
+     {
+      "id": "DU/2004/880",
+      "date": "2028-01-01"
+     },
+     {
+      "id": "DU/2004/2507",
+      "date": "2028-01-01"
+     },
+     {
+      "id": "DU/1996/3",
+      "date": "2028-01-01"
+     }
+    ]
+   },
+   "displayAddress": "Dz.U. 2026 poz. 1686",
+   "year": 2026,
+   "pos": 1686
+  },
+  {
+   "ELI": "DU/2026/1709",
+   "publisher": "DU",
+   "type": "Ustawa",
+   "title": "Ustawa z dnia 19 listopada 2026 r. o usprawnieniu procesu inwestycyjnego w zakresie kluczowych inwestycji infrastrukturalnych",
+   "status": "obowiązujący",
+   "inForce": "IN_FORCE",
+   "promulgation": "2026-12-16",
+   "announcementDate": "2026-11-19",
+   "entryIntoForce": "2026-12-31",
+   "changeDate": "2026-12-18T12:10:31",
+   "textPDF": true,
+   "textHTML": false,
+   "texts": [
+    {
+     "fileName": "D20261709.pdf",
+     "type": "O"
+    }
+   ],
+   "references": {
+    "Akty zmienione": [
+     {
+      "id": "DU/2011/981",
+      "date": "2026-12-31"
+     },
+     {
+      "id": "DU/1997/348",
+      "date": "2026-12-31"
+     },
+     {
+      "id": "DU/1994/414",
+      "date": "2026-12-31"
+     }
+    ]
+   },
+   "displayAddress": "Dz.U. 2026 poz. 1709",
+   "year": 2026,
+   "pos": 1709
+  },
+  {
+   "ELI": "DU/2026/1695",
+   "publisher": "DU",
+   "type": "Rozporządzenie",
+   "title": "Rozporządzenie Ministra Finansów i Gospodarki z dnia 10 grudnia 2026 r. w sprawie zwolnienia z obowiązku prowadzenia przy użyciu programów komputerowych i przesyłania części ksiąg rachunkowych i ewidencji środków trwałych oraz wartości niematerialnych i prawnych na podstawie ustawy o podatku dochodowym od osób fizycznych",
+   "status": "obowiązujący",
+   "inForce": "IN_FORCE",
+   "promulgation": "2026-12-15",
+   "announcementDate": "2026-12-10",
+   "entryIntoForce": "2026-12-16",
+   "changeDate": "2026-12-16T11:28:41",
+   "textPDF": true,
+   "textHTML": false,
+   "texts": [
+    {
+     "fileName": "D20261695.pdf",
+     "type": "O"
+    }
+   ],
+   "references": {},
+   "displayAddress": "Dz.U. 2026 poz. 1695",
+   "year": 2026,
+   "pos": 1695
+  },
+  {
+   "ELI": "DU/2026/1705",
+   "publisher": "DU",
+   "type": "Obwieszczenie",
+   "title": "Obwieszczenie Marszałka Sejmu Rzeczypospolitej Polskiej z dnia 4 grudnia 2026 r. w sprawie ogłoszenia jednolitego tekstu ustawy o ograniczeniu prowadzenia działalności gospodarczej przez osoby pełniące funkcje publiczne",
+   "status": "obowiązujący",
+   "inForce": "IN_FORCE",
+   "promulgation": "2026-12-16",
+   "announcementDate": "2026-12-04",
+   "changeDate": "2026-12-18T12:07:59",
+   "textPDF": true,
+   "textHTML": false,
+   "texts": [
+    {
+     "fileName": "D20261705.pdf",
+     "type": "O"
+    }
+   ],
+   "references": {
+    "Tekst jednolity dla aktu": [
+     {
+      "id": "DU/1997/679"
+     }
+    ]
+   },
+   "displayAddress": "Dz.U. 2026 poz. 1705",
+   "year": 2026,
+   "pos": 1705
+  },
+  {
+   "ELI": "DU/2006/1496",
+   "publisher": "DU",
+   "type": "Rozporządzenie",
+   "title": "Rozporządzenie Prezesa Rady Ministrów z dnia 7 listopada 2006 r. w sprawie rozkładu czasu służby funkcjonariuszy Centralnego Biura Antykorupcyjnego",
+   "status": "uchylony",
+   "inForce": "NOT_IN_FORCE",
+   "promulgation": "2006-11-10",
+   "announcementDate": "2006-11-07",
+   "entryIntoForce": "2006-11-10",
+   "validFrom": "2006-11-10",
+   "repealDate": "2026-12-18",
+   "changeDate": "2026-12-18T08:39:19",
+   "textPDF": true,
+   "textHTML": false,
+   "texts": [
+    {
+     "fileName": "D20061496.pdf",
+     "type": "O"
+    }
+   ],
+   "references": {},
+   "displayAddress": "Dz.U. 2006 nr 203 poz. 1496",
+   "year": 2006,
+   "pos": 1496
+  },
+  {
+   "ELI": "DU/1997/724",
+   "publisher": "DU",
+   "type": "Ustawa",
+   "title": "Ustawa z dnia 21 sierpnia 1997 r. o ochronie zwierząt.",
+   "status": "akt posiada tekst jednolity",
+   "inForce": "IN_FORCE",
+   "promulgation": "1997-09-23",
+   "announcementDate": "1997-08-21",
+   "entryIntoForce": "1997-10-24",
+   "validFrom": "1997-10-24",
+   "changeDate": "2026-12-16T10:30:42",
+   "textPDF": true,
+   "textHTML": true,
+   "texts": [
+    {
+     "fileName": "text.html",
+     "type": "H"
+    },
+    {
+     "fileName": "D19970724.pdf",
+     "type": "O"
+    },
+    {
+     "fileName": "D19970724Lj.pdf",
+     "type": "U"
+    }
+   ],
+   "references": {
+    "Akty uchylone": [
+     {
+      "id": "DU/1932/417",
+      "date": "1997-10-24"
+     },
+     {
+      "id": "DU/1928/332",
+      "date": "1997-10-24"
+     }
+    ],
+    "Akty zmieniające": [
+     {
+      "id": "DU/2026/755",
+      "date": "2028-06-11"
+     },
+     {
+      "id": "DU/2026/737",
+      "date": "2026-06-23"
+     },
+     {
+      "id": "DU/2026/1005",
+      "date": "2027-07-28"
+     },
+     {
+      "id": "DU/2025/1795",
+      "date": "2026-03-18"
+     }
+    ],
+    "Akty zmienione": [
+     {
+      "id": "DU/1997/554",
+      "date": "1997-10-24"
+     },
+     {
+      "id": "DU/1971/115",
+      "date": "1997-10-24"
+     },
+     {
+      "id": "DU/1971/114",
+      "date": "1997-10-24"
+     },
+     {
+      "id": "DU/1969/95",
+      "date": "1997-10-24"
+     }
+    ],
+    "Inf. o tekście jednolitym": [
+     {
+      "id": "DU/2026/1485"
+     },
+     {
+      "id": "DU/2023/1580"
+     },
+     {
+      "id": "DU/2022/572"
+     },
+     {
+      "id": "DU/2020/638"
+     }
+    ]
+   },
+   "displayAddress": "Dz.U. 1997 nr 111 poz. 724",
+   "year": 1997,
+   "pos": 724
+  },
+  {
+   "ELI": "DU/1997/679",
+   "publisher": "DU",
+   "type": "Ustawa",
+   "title": "Ustawa z dnia 21 sierpnia 1997 r. o ograniczeniu prowadzenia działalności gospodarczej przez osoby pełniące funkcje publiczne.",
+   "status": "akt posiada tekst jednolity",
+   "inForce": "IN_FORCE",
+   "promulgation": "1997-09-11",
+   "announcementDate": "1997-08-21",
+   "entryIntoForce": "1998-01-01",
+   "validFrom": "1998-01-01",
+   "changeDate": "2026-12-18T12:07:45",
+   "textPDF": true,
+   "textHTML": true,
+   "texts": [
+    {
+     "fileName": "text.html",
+     "type": "H"
+    },
+    {
+     "fileName": "D19970679.pdf",
+     "type": "O"
+    },
+    {
+     "fileName": "D19970679Lj.pdf",
+     "type": "U"
+    }
+   ],
+   "references": {
+    "Akty uchylone": [
+     {
+      "id": "DU/1992/274",
+      "date": "1998-01-01"
+     }
+    ],
+    "Akty uznane za uchylone": [
+     {
+      "id": "DU/1994/223",
+      "date": "1998-01-01"
+     },
+     {
+      "id": "DU/1993/233",
+      "date": "1998-01-01"
+     }
+    ],
+    "Akty zmieniające": [
+     {
+      "id": "DU/2026/177",
+      "date": "2026-03-04"
+     },
+     {
+      "id": "DU/2026/160",
+      "date": "2026-02-27"
+     },
+     {
+      "id": "DU/2026/1003",
+      "date": "2026-10-28"
+     },
+     {
+      "id": "DU/2024/1840",
+      "date": "2025-01-01"
+     }
+    ],
+    "Akty zmienione": [
+     {
+      "id": "DU/1997/43",
+      "date": "1998-01-01"
+     },
+     {
+      "id": "DU/1996/402",
+      "date": "1998-01-01"
+     },
+     {
+      "id": "DU/1996/350",
+      "date": "1998-01-01"
+     },
+     {
+      "id": "DU/1995/368",
+      "date": "1998-01-01"
+     }
+    ],
+    "Inf. o tekście jednolitym": [
+     {
+      "id": "DU/2026/1705"
+     },
+     {
+      "id": "DU/2025/499"
+     },
+     {
+      "id": "DU/2023/1090"
+     },
+     {
+      "id": "DU/2022/1110"
+     }
+    ]
+   },
+   "displayAddress": "Dz.U. 1997 nr 106 poz. 679",
+   "year": 1997,
+   "pos": 679
+  },
+  {
+   "ELI": "DU/2018/2255",
+   "publisher": "DU",
+   "type": "Rozporządzenie",
+   "title": "Rozporządzenie Ministra Środowiska z dnia 13 listopada 2018 r. zmieniające rozporządzenie w sprawie nadania statutu Regionalnej Dyrekcji Ochrony Środowiska w Warszawie",
+   "status": "akt objęty tekstem jednolitym",
+   "inForce": "IN_FORCE",
+   "promulgation": "2018-12-03",
+   "announcementDate": "2018-11-13",
+   "entryIntoForce": "2018-12-18",
+   "changeDate": "2026-12-16T09:06:02",
+   "textPDF": true,
+   "textHTML": true,
+   "texts": [
+    {
+     "fileName": "text.html",
+     "type": "H"
+    },
+    {
+     "fileName": "D20182255.pdf",
+     "type": "O"
+    }
+   ],
+   "references": {
+    "Akty zmienione": [
+     {
+      "id": "DU/2008/1265",
+      "date": "2018-12-18"
+     }
+    ]
+   },
+   "displayAddress": "Dz.U. 2018 poz. 2255",
+   "year": 2018,
+   "pos": 2255
+  },
+  {
+   "ELI": "MP/2026/1225",
+   "publisher": "MP",
+   "type": "Obwieszczenie",
+   "title": "Obwieszczenie Ministra Energii z dnia 15 grudnia 2026 r. w sprawie maksymalnej ceny paliw ciekłych na stacji paliw",
+   "status": "bez statusu",
+   "inForce": "IN_FORCE",
+   "promulgation": "2026-12-15",
+   "announcementDate": "2026-12-15",
+   "changeDate": "2026-12-16T11:37:26",
+   "textPDF": true,
+   "textHTML": false,
+   "texts": [
+    {
+     "fileName": "M20261225.pdf",
+     "type": "O"
+    }
+   ],
+   "references": {},
+   "displayAddress": "M.P. 2026 poz. 1225",
+   "year": 2026,
+   "pos": 1225
+  }
+ ]
+}

@@ -110,6 +110,19 @@ def fingerprint(root):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def unit_chunks(act, label, body, flags):
+    """[(character offset, document)] of one unit: the frozen preprocessing of every
+    Qwen act index (qwen_blocks.PREPROCESSING), shared by the base index and the
+    vectors of the sync overlay (tools/sync_vectors.py)."""
+    text = " ".join(unit_view(body, json.loads(flags))[0].split())
+    out = []
+    for pos in range(0, len(text), 1050):
+        out.append((pos, f"{act} {label}\n{text[pos : pos + WIDTH]}"))
+        if pos + WIDTH >= len(text):
+            break
+    return out
+
+
 def chunks(db, eli, start):
     rid, offset = start
     sql = "SELECT rowid,eli,label,body,flags FROM units WHERE rowid>=?"
@@ -117,12 +130,9 @@ def chunks(db, eli, start):
         sql + (" AND eli=?" if eli else "") + " ORDER BY rowid",
         (rid, eli) if eli else (rid,),
     ):
-        text = " ".join(unit_view(body, json.loads(flags))[0].split())
-        for pos in range(0, len(text), 1050):
+        for pos, document in unit_chunks(act, label, body, flags):
             if key != rid or pos > offset:
-                yield key, pos, f"{act} {label}\n{text[pos : pos + WIDTH]}"
-            if pos + WIDTH >= len(text):
-                break
+                yield key, pos, document
 
 
 def file_sha256(path):

@@ -1665,5 +1665,9 @@ def dispatch(a, parser):
     if a.cmd == "sync" and getattr(a, "sync_target", None) == "judgments":
         return main_sync(a)
     if a.cmd == "sync" and a.out is None:
-        parser.error("the following arguments are required: --out")
+        parser.error(
+            "the following arguments are required: --out (developer build); to sync an"
+            " installation with ELI use: sync --check --target D, then sync --yes"
+            " --target D"
+        )
     return None

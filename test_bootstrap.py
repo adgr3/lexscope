@@ -218,6 +218,19 @@ class StaticTests(unittest.TestCase):
         for heavy in ("torch", "onnxruntime", "numpy", "pyarrow", "morfeusz2"):
             self.assertNotIn(heavy, base)
 
+    def test_release_tag_and_semantic_config_in_sync(self):
+        # U07: both scripts default to this code's tag and keep semantic small of an
+        # existing installation (lexscope-config.json) for a new code folder
+        from tools import version
+
+        self.assertIn(f'RELEASE_TAG="{version.TAG}"', text(SH))
+        self.assertIn(f"[string]$ReleaseTag = '{version.TAG}',", text(PS1))
+        for p in SCRIPTS:
+            code = code_lines(p)
+            self.assertIn("lexscope-config.json", code, p.name)
+            self.assertIn("semantic_source", code, p.name)
+        self.assertIn("$Cfg.semantic.choice -eq 'small'", text(PS1))
+
     def test_export_allowlist(self):
         from tools import public_export as pe
 
@@ -390,6 +403,30 @@ class EndToEndTests(unittest.TestCase):
         self.assertIsNone(j["next_command"])
         self.assertFalse((root / "data").exists())
         self.assertFalse((root / ".venv").exists())
+
+    def test_semantic_choice_from_installation_config(self):
+        root = self.fresh("sem")
+        target = self.base / "sem target"
+        target.mkdir()
+        cfg = {"schema": "lexscope-config-1",
+               "semantic": {"choice": "small", "set": "qwen-small"}}  # fmt: skip
+        (target / "lexscope-config.json").write_text(json.dumps(cfg, indent=1))
+        j = self.check_contract(
+            self.run_sh(root, "--check", "--target", str(target)), "check", 0
+        )
+        self.assertEqual((j["semantic"], j["semantic_source"]), (True, "config"))
+        j = self.check_contract(
+            self.run_sh(root, "--check", "--target", str(target), "--semantic"),
+            "check",
+            0,
+        )
+        self.assertEqual((j["semantic"], j["semantic_source"]), (True, "flag"))
+        cfg["semantic"]["choice"] = "none"
+        (target / "lexscope-config.json").write_text(json.dumps(cfg, indent=1))
+        j = self.check_contract(
+            self.run_sh(root, "--check", "--target", str(target)), "check", 0
+        )
+        self.assertEqual((j["semantic"], j["semantic_source"]), (False, None))
 
     def test_offline_without_uv_is_blocked(self):
         root = self.fresh("nouv")

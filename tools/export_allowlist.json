@@ -161,6 +161,51 @@
    "reason": "CLI, web and MCP entry point"
   },
   {
+   "pattern": "tools/eli_changes.py",
+   "component": "code",
+   "reason": "ELI changes feed client (/eli/changes/acts) with rate limit, retries and budget; classification of changes against the base release and the sync overlay (beta.3 U03). Written for this project; talks only to the public ELI API of the Kancelaria Sejmu"
+  },
+  {
+   "pattern": "tools/overlay.py",
+   "component": "code",
+   "reason": "sync overlay in D/sync: generations, state, download cache, resume, rollback, retry queue (beta.3 U04). Written for this project"
+  },
+  {
+   "pattern": "tools/sync_read.py",
+   "component": "code",
+   "reason": "read path of the sync overlay for search, reader and MCP: shadowing, history, RRF merge (beta.3 U05). Written for this project"
+  },
+  {
+   "pattern": "tools/law_changes.py",
+   "component": "code",
+   "reason": "read-only MCP check_law_changes and get_sync_status helpers (beta.3 U06). Written for this project"
+  },
+  {
+   "pattern": "tools/sync_vectors.py",
+   "component": "code",
+   "reason": "optional overlay vectors through a local loopback Ollama (beta.3 U09). Written for this project; no model files"
+  },
+  {
+   "pattern": "tools/update.py",
+   "component": "code",
+   "reason": "program update: update --check against GitHub releases (or LEXSCOPE_RELEASE_ORIGIN mirror for tests), new code folder, bootstrap, MCP entry, selftest (beta.3 U07). Written for this project"
+  },
+  {
+   "pattern": "tools/version.py",
+   "component": "code",
+   "reason": "program version and the install block of agents/install.md (beta.3 U07). Written for this project"
+  },
+  {
+   "pattern": "tools/pdftext.py",
+   "component": "code",
+   "reason": "PDF text through pypdfium2 (BSD-3/Apache-2.0, pinned in uv.lock) without Poppler, normalised to pdftotext layout (beta.3 U02). Written for this project"
+  },
+  {
+   "pattern": "tools/pdftext_parity.py",
+   "component": "code",
+   "reason": "reusable developer tool: segmentation parity of tools/pdftext engines against a locally built developer release, read-only, writes only to --out; needed again after a pypdfium2 bump and referenced from tools/pdftext.py. Contains no data, paths or results (beta.3 U02). Written for this project"
+  },
+  {
    "pattern": "tools/*.py",
    "component": "code",
    "reason": "program modules"
@@ -234,6 +279,43 @@
    "pattern": "web/*.js",
    "component": "code",
    "reason": "web reader"
+  },
+  {
+   "pattern": "test_eli_changes.py",
+   "component": "tests",
+   "reason": "unit tests of the ELI changes client and classification on recorded public ELI metadata (test_sync_items.json) and synthetic data; offline"
+  },
+  {
+   "pattern": "test_overlay.py",
+   "component": "tests",
+   "reason": "unit tests of the sync overlay on synthetic acts and PDFs; offline"
+  },
+  {
+   "pattern": "test_overlay_read.py",
+   "component": "tests",
+   "reason": "unit tests of search, reader and MCP with the sync overlay on synthetic data; offline"
+  },
+  {
+   "pattern": "test_pdftext.py",
+   "component": "tests",
+   "reason": "unit tests of tools/pdftext on PDFs generated in the test; offline"
+  },
+  {
+   "pattern": "test_update.py",
+   "component": "tests",
+   "reason": "unit tests of update --check/--yes on synthetic releases and a local fake server; offline"
+  },
+  {
+   "pattern": "test_release_origin.py",
+   "component": "tests",
+   "reason": "unit tests of the LEXSCOPE_RELEASE_ORIGIN mirror override; offline"
+  },
+  {
+   "pattern": "test_sync_items.json",
+   "component": "tests",
+   "reason": "recorded ELI change records for offline tests of tools/eli_changes.py (fields and reference lists trimmed)",
+   "provenance": "ELI API, public metadata, retrieved 2026-12-21 (https://eli.gov.pl/api/changes/acts?since=2026-12-16T00:00:00, Kancelaria Sejmu); act metadata are official documents, not protected by copyright (art. 4 pkt 1 and 2 of the Polish Copyright Act)",
+   "licence": "metadata of official acts: not protected by copyright (art. 4 of the Polish Copyright Act); selection and trimming: MIT (LICENSE)"
   },
   {
    "pattern": "test_*.py",

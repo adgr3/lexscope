@@ -27,15 +27,34 @@ class Explorer:
         else:
             self.identity = None
 
+    @property
+    def sync(self):
+        """Active sync overlay (tools/sync_read.SyncView) or None."""
+        return self.finder.sync
+
+    def sync_info(self, eli):
+        """Sync block of one act (dates, text origin, caveats) or None."""
+        return self.sync.act_info(eli) if self.sync and eli else None
+
+    def _with_sync(self, result, eli):
+        info = self.sync_info(eli)
+        if info:
+            result["sync"] = info
+        return result
+
     def stable(self, rows):
-        """Add the stable unit_id to fragment rows; None without identity.sqlite."""
+        """Add the stable unit_id to fragment rows; None without identity.sqlite.
+        Overlay fragments take theirs from the overlay (carried from the base)."""
+        ids = [r["id"] for r in rows]
+        synced = self.sync.identity(ids) if self.sync else {}
         found = (
-            identity.annotate(self.identity, [r["id"] for r in rows])
+            identity.annotate(self.identity, [i for i in ids if i not in synced])
             if self.identity
             else {}
         )
         for r in rows:
-            r["unit_id"] = found[r["id"]][0] if r["id"] in found else None
+            got = synced.get(r["id"]) or found.get(r["id"])
+            r["unit_id"] = got[0] if got else None
         return rows
 
     def find(self, query, limit=10, mode="hybrid", history=False):
@@ -46,6 +65,7 @@ class Explorer:
         for r in result["results"]:  # acts outside the default scope (N02, N10)
             if r.get("eli") in self.finder.history:
                 r["scope"] = "history"
+            self._with_sync(r, r.get("eli"))  # synced text, later amendment, status
         # Acts whose name matches the query (tools.titles), shown above unit hits.
         hidden = self.finder.history if not history else set()
         result["acts"] = [
@@ -60,14 +80,15 @@ class Explorer:
         whole act page by page with the same limit/offset)."""
         if eli not in self.finder.titles:
             raise ValueError(f"Unknown ELI {eli}")
-        with closing(units.ro(self.units)) as db:
+        path = self.finder.units_db(eli)
+        with closing(units.ro(path)) as db:
             total = db.execute(
                 "SELECT COUNT(*) FROM units WHERE eli=? AND (? IS NULL OR label=?)",
                 (eli, label, label),
             ).fetchone()[0]
-        rows = units.list_units(self.units, eli, label, limit, offset)
+        rows = units.list_units(path, eli, label, limit, offset)
         if text and rows:
-            with closing(units.ro(self.units)) as db:
+            with closing(units.ro(path)) as db:
                 marks = ",".join("?" * len(rows))
                 bodies = dict(
                     db.execute(
@@ -80,12 +101,15 @@ class Explorer:
                 r["body"] = body
                 if repaired:
                     r.update(view="readable", view_note=VIEW_NOTE)
-        return {
+        result = {
             "title": self.finder.titles.get(eli),
             "eli": eli,
             "total": total,
             "units": self.stable(rows),
         }
+        if self.sync or self.finder.sync_warning:
+            result["origin"] = "sync" if path != self.units else "base"
+        return self._with_sync(result, eli)
 
     def unit(self, uid, offset=0, length=12000, raw=False):
         """raw=False shows the readable view of font_mojibake units (same length,
@@ -94,7 +118,26 @@ class Explorer:
             raise ValueError("Invalid text range")
         uid = unit_key(uid)  # also typed fragment:<hex> (tools/ids.py)
         """Read by fragment ID of this release, stable unit_id, or a fragment ID from an
-        earlier release (alias). A removed unit returns a tombstone without body."""
+        earlier release (alias). A removed unit returns a tombstone without body. A unit
+        of an act whose text the sync overlay holds is read from the overlay, also when
+        asked by a base fragment ID (resolved through its stable unit_id)."""
+        routed = self._sync_unit(uid) if self.sync else None
+        if routed is not None and routed["status"] == "removed":
+            return routed
+        if routed is not None:
+            result = units.get_unit(self.sync.units, routed["fragment_id"])
+            ident = self.sync.identity([result["id"]]).get(result["id"])
+            unit_id, revision_id, match, confidence = ident or (None,) * 4
+            result.update(
+                status="current",
+                unit_id=unit_id,
+                revision_id=revision_id,
+                match=match,
+                confidence=confidence,
+                resolved_from=None if uid == result["id"] else uid,
+                origin="sync",
+            )
+            return self._unit_view(result, offset, length, raw)
         try:
             result = units.get_unit(self.units, uid)
             found = None
@@ -126,6 +169,11 @@ class Explorer:
             )
         else:
             result["unit_id"] = None
+        if self.sync or self.finder.sync_warning:
+            result["origin"] = "base"
+        return self._unit_view(result, offset, length, raw)
+
+    def _unit_view(self, result, offset, length, raw):
         body, repaired = (
             (result["body"], False)
             if raw
@@ -142,33 +190,149 @@ class Explorer:
             title=self.finder.titles[result["eli"]],
             url="https://eli.gov.pl/eli/" + result["eli"] + "/ogl",
         )
-        return result
+        return self._with_sync(result, result["eli"])
+
+    def _sync_unit(self, uid):
+        """Where the overlay serves a unit: {status current, fragment_id} of an overlay
+        fragment, a tombstone (removed by the synced text), or None (read the base)."""
+        sync = self.sync
+        if sync.has_fragment(uid):
+            return {"status": "current", "fragment_id": uid}
+        eli, unit_id, found = None, None, None
+        if ":" in uid and uid.split(":", 1)[0] in self.finder.titles:
+            eli, unit_id = uid.split(":", 1)[0], uid
+        else:
+            try:
+                eli = units.get_unit(self.units, uid)["eli"]
+            except ValueError:
+                eli = None
+            if eli is not None and eli not in sync.with_text:
+                return None
+            found = identity.resolve(self.identity, uid) if self.identity else None
+            if found is None:
+                if eli is not None:  # a base fragment of a replaced text, no identity
+                    raise ValueError(
+                        f"Unknown segment ID: the text of {eli} was replaced by sync; "
+                        "search again or use list_units"
+                    )
+                return None
+            eli, unit_id = found["eli"], found["unit_id"]
+        if eli not in sync.with_text:
+            return None
+        frag = sync.fragment_of(unit_id)
+        if frag:
+            return {"status": "current", "fragment_id": frag}
+        gone = sync.retired(unit_id)
+        if gone:
+            return {
+                "status": "removed",
+                "unit_id": unit_id,
+                "eli": eli,
+                "requested": uid,
+                "removed_in_release": f"sync:{gone['generation']}",
+                "removed_in_sync": gone["generation"],
+                "possible_successor": gone["successor"],
+                "successor_similarity": gone["successor_similarity"],
+                "title": self.finder.titles.get(eli),
+                "url": "https://eli.gov.pl/eli/" + eli + "/ogl",
+                "origin": "sync",
+                "sync": self.sync_info(eli),
+            }
+        if found is None and self.identity:
+            found = identity.resolve(self.identity, uid)
+        if found is not None and found["status"] == "removed":
+            return None  # the base tombstone answers
+        raise ValueError(
+            f"Unknown segment ID: the synced text of {eli} has no unit {uid}"
+        )
+
+    def act_source(self, eli):
+        """(source PDF name, metadata dict) of the act text served: overlay or base."""
+        if self.sync and (eli in self.sync.with_text or eli in self.sync.new_titles):
+            source, meta, _ = self.sync.record(eli)
+            return source, meta
+        with closing(units.ro(self.root / "acts.sqlite")) as db:
+            row = db.execute(
+                "SELECT source,metadata FROM acts WHERE eli=?", (eli,)
+            ).fetchone()
+        if row is None:
+            return None
+        meta = json.loads(row["metadata"] or "{}")
+        if (
+            self.sync and eli in self.sync.acts
+        ):  # status and dates from the newer record
+            _, newer, _ = self.sync.record(eli)
+            meta.update(
+                {k: newer.get(k) for k in ("status", "change_date") if newer.get(k)}
+            )
+        return row["source"], meta
 
     def eli_source(self, target, online=False, fetcher=None):
         """Official ELI links, and with online=True a fetch and comparison (S07)."""
         from tools import eli_source
 
-        return eli_source.source(self, target, online, fetcher)
+        result = eli_source.source(self, target, online, fetcher)
+        local = result.get("local") if isinstance(result.get("local"), dict) else {}
+        return self._with_sync(result, local.get("eli") or result.get("eli"))
+
+    def _sync_only(self, eli):
+        """Relations of an act known only from the sync overlay: none in the base
+        relations.sqlite, so the references listed by its own ELI record are given."""
+        if not (self.sync and eli in self.sync.acts and eli in self.sync.new_titles):
+            return None
+        record = json.loads(self.sync.acts[eli]["record"])
+        refs = {
+            name: [r.get("id") for r in items if isinstance(r, dict)]
+            for name, items in (record.get("references") or {}).items()
+            if isinstance(items, list)
+        }
+        return {
+            "eli": eli,
+            "title": self.finder.titles.get(eli),
+            "status": record.get("status"),
+            "eli_record_references": refs,
+            "relations_note": "Akt spoza wydania bazowego: lokalny graf relacji go "
+            "nie obejmuje; eli_record_references to odesłania z jego rekordu ELI "
+            "pobranego synchronizacją.",
+            "sync": self.sync_info(eli),
+        }
 
     def related(self, eli, limit=20, offset=0, relation=None):
-        return relations.related(self.links, eli, limit, offset, relation)
+        only = self._sync_only(eli)
+        if only is not None:
+            return {**only, "counts": {}, "total": 0, "offset": offset, "links": []}
+        result = relations.related(self.links, eli, limit, offset, relation)
+        return self._with_sync(result, eli)
 
     def version(self, eli):
         """Actual-version assessment (tools.versions). category is None for acts
         that are not amended originals; no category asserts current validity."""
         if eli not in self.finder.titles:
             raise ValueError(f"Unknown ELI {eli}")
+        if self.sync and eli in self.sync.new_titles:  # not in the base release
+            return self._with_sync(
+                {
+                    "eli": eli,
+                    "category": None,
+                    "explanation": "Akt pobrany synchronizacją z ELI po wydaniu bazowym: lokalna ocena wersji go nie obejmuje. Sprawdź źródło.",
+                    "links": [{"label": "Akt w ELI", "url": versions.eli_url(eli)}],
+                },
+                eli,
+            )
         if not self.versions.exists():
             raise ValueError("No versions.sqlite. Run python -m tools.versions RELEASE")
         found = versions.version(self.versions, eli)
         if found:
-            return found
-        return {
-            "eli": eli,
-            "category": None,
-            "explanation": "Akt nie jest oznaczony jako pierwotna publikacja z późniejszymi zmianami, więc nie jest objęty oceną wersji. Sprawdź źródło.",
-            "links": [{"label": "Akt w ELI", "url": versions.eli_url(eli)}],
-        }
+            return self._with_sync(found, eli)
+        return self._with_sync(
+            {
+                "eli": eli,
+                "category": None,
+                "explanation": "Akt nie jest oznaczony jako pierwotna publikacja z późniejszymi zmianami, więc nie jest objęty oceną wersji. Sprawdź źródło.",
+                "links": [{"label": "Akt w ELI", "url": versions.eli_url(eli)}],
+            },
+            eli,
+        )
 
     def references(self, uid, direction="both", limit=20, offset=0, status=None):
         """Unit-level references (tools.references): outgoing links of the unit and
@@ -199,6 +363,12 @@ class Explorer:
         result["unit"] = {
             k: found.get(k) for k in ("id", "unit_id", "eli", "label", "title")
         }
+        if found.get("origin") == "sync":
+            result["sync"] = {
+                "text_from": "sync",
+                "note": "Odesłania między jednostkami wyznaczono na tekście z wydania "
+                "bazowego (po stałym unit_id); synchronizacja ich nie aktualizuje.",
+            }
         return result
 
     def _findings(self):
@@ -248,6 +418,21 @@ class Explorer:
             result["unit"] = found
         result["facets"] = findings.facets(db, series, vtype, status, eli, keys or None, query)  # fmt: skip
         result["summary"] = self.findings_summary()
+        if self.sync:
+            touched = sorted(
+                {
+                    r.get("eli")
+                    for r in result["results"]
+                    if r.get("eli") in self.sync.shadowed
+                    or r.get("eli") in self.sync.amended
+                }
+            )
+            if touched:
+                result["sync"] = {
+                    "acts": touched,
+                    "note": "Znaleziska przeanalizowano na tekście z wydania bazowego; "
+                    "te akty mają nowszy tekst lub zmianę z synchronizacji z ELI.",
+                }
         return result
 
     def _unit_keys(self, unit):
@@ -334,7 +519,15 @@ class Explorer:
                     eli=u.get("eli"),
                     label=u.get("label") or u.get("last_label"),
                 )
+                if u.get("origin"):
+                    entry["origin"] = u["origin"]
             provisions.append(entry)
+        if self.sync and any(p.get("origin") == "sync" for p in provisions):
+            out["sync"] = {
+                "note": "Znalezisko przeanalizowano na tekście z wydania bazowego; "
+                "jednostka jest teraz czytana z tekstu z synchronizacji z ELI (ten sam "
+                "unit_id). Sprawdź, czy brzmienie się nie zmieniło.",
+            }
         # Not "provisions": a public record has its own provisions field (rules 2).
         out["release_units"] = provisions
         out["ambiguous"] = [p for p in provisions if p["link"] == "candidate"]
@@ -396,6 +589,35 @@ class Explorer:
                 ):
                     if eli in out:
                         out[eli]["category"] = category
+        if self.sync:  # beta.3 U05: the text served and what sync knows
+            for eli in elis:
+                info = self.sync.act_info(eli)
+                if info is None:
+                    continue
+                if eli in self.sync.with_text:
+                    b = out.get(eli) or dict.fromkeys(
+                        ("amended", "amendments", "notice", "notice_published",
+                         "changes_after_notice")
+                    )  # fmt: skip
+                    variant = info.get("variant")
+                    b["text"] = (
+                        "consolidated"
+                        if variant == "U"
+                        else "original"
+                        if variant == "O"
+                        else "other"
+                    )
+                    b["category"] = None  # the version assessment is of the base text
+                    out[eli] = b
+                if eli in out:
+                    out[eli]["sync"] = {
+                        "text_from": info.get("text_from"),
+                        "status": info.get("status"),
+                        "amended_after_base": [
+                            a["eli"] for a in info.get("amended_after_base_by", [])
+                        ],
+                        "synced": info["synced"],
+                    }
         return out
 
     def badge(self, rows):
@@ -412,6 +634,8 @@ class Explorer:
 
             with closing(units.ro(self.root / "acts.sqlite")) as db:
                 kinds = dict(db.execute("SELECT eli,kind FROM acts"))
+            if self.sync:  # acts published after the base (overlay titles)
+                kinds.update(self.sync.kinds)
             self._title_index = TitleIndex(self.finder.titles, kinds)
         return self._title_index
 
@@ -419,13 +643,22 @@ class Explorer:
         """Acts by title, abbreviation (kpa, ppsa, ksh…) or ELI (tools.titles)."""
         result = self.title_index.search(query, limit, offset)
         self.badge(result["results"])
+        if self.sync:
+            for r in result["results"]:
+                info = self.sync.act_info(r.get("eli"))
+                if info:
+                    r["status"] = info.get("status")
+                    r["origin"] = (
+                        "sync" if r.get("eli") in self.sync.new_titles else "base"
+                    )
+                    r["sync"] = info
         return result
 
     def outline(self, eli):
         """Every unit of an act in document order, compact, for jump-to-number."""
         if eli not in self.finder.titles:
             raise ValueError(f"Unknown ELI {eli}")
-        with closing(units.ro(self.units)) as db:
+        with closing(units.ro(self.finder.units_db(eli))) as db:
             rows = [
                 dict(r)
                 for r in db.execute(
@@ -436,12 +669,15 @@ class Explorer:
         self.stable(rows)
         for r in rows:
             r["duplicate"] = "duplicate_label" in r.pop("flags")
-        return {
-            "eli": eli,
-            "title": self.finder.titles[eli],
-            "total": len(rows),
-            "units": rows,
-        }
+        return self._with_sync(
+            {
+                "eli": eli,
+                "title": self.finder.titles[eli],
+                "total": len(rows),
+                "units": rows,
+            },
+            eli,
+        )
 
     def _whole(self, uid):
         u = self.unit(uid, 0, 50000)
@@ -514,21 +750,61 @@ class Explorer:
                 f["dates"] = json.loads(dates.get(f["id"]) or "{}")
         with closing(units.ro(self.root / "acts.sqlite")) as db:
             entry = db.execute("SELECT entry FROM acts WHERE eli=?", (eli,)).fetchone()
+        only = self._sync_only(eli)
+        if only is not None:
+            record = json.loads(self.sync.acts[eli]["record"])
+            events = [
+                {"date": record.get(k), "type": t, "eli": eli, "local": True}
+                for k, t in (("promulgation", "publication"),
+                             ("entryIntoForce", "entry_into_force"))
+                if record.get(k)
+            ]  # fmt: skip
+            return {
+                **only,
+                "events": events,
+                "undated": [],
+                "findings_without_date": [],
+                "counts": {e["type"]: 1 for e in events},
+                "badge": self.badges([eli]).get(eli),
+            }
         result = timeline(
             self.links, eli, version, found, self.finder.titles, entry and entry[0]
         )
         result["badge"] = self.badges([eli]).get(eli)
-        return result
+        return self._with_sync(result, eli)
 
     def graph(self, eli, relation=None, direction="both", limit=40):
         """One act and its nearest ELI neighbours (tools.graph), capped at limit."""
         from tools.graph import graph
 
-        return graph(self.links, eli, relation, direction, limit, self.finder.titles)
+        only = self._sync_only(eli)
+        if only is not None:
+            centre = {
+                "eli": eli,
+                "title": only["title"],
+                "local": True,
+                "url": "https://eli.gov.pl/eli/" + eli + "/ogl",
+            }
+            return {
+                **only,
+                "kind": "act_graph",
+                "relation": relation,
+                "direction": direction,
+                "limit": limit,
+                "centre": centre,
+                "nodes": [centre],
+                "edges": [],
+                "counts": {},
+                "total": 0,
+                "shown": 0,
+                "truncated": False,
+            }
+        result = graph(self.links, eli, relation, direction, limit, self.finder.titles)
+        return self._with_sync(result, eli)
 
     # D04 read functions shared by CLI and MCP (tools/records.py).
     def notice(self, eli, page=1):
-        return records.notice(self, eli, page)
+        return self._with_sync(records.notice(self, eli, page), eli)
 
     def notices(self, query, limit=10, offset=0):
         return records.search_notices(self, query, limit, offset)

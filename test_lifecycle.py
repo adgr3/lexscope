@@ -409,12 +409,27 @@ class Uninstall(Env):
 
     def test_whole_installation_folder_when_nothing_else_is_there(self):
         self.prepare()
+        (self.target / "sync" / "gen-0001").mkdir(parents=True)  # beta.3 sync overlay
+        (self.target / "sync" / "state.json").write_text("{}", encoding="utf-8")
         r = lifecycle.run_uninstall(self.target, False, True, code_root=self.code)
         self.assertEqual(r["plan"]["finish"]["paths"], [str(self.base)])
         self.assertFalse(self.target.exists())
         subprocess.run(["sh", "-c", r["plan"]["finish"]["posix"]], check=True)
         self.assertFalse(self.base.exists())
         self.assertTrue(self.base.parent.is_dir())
+
+    def test_old_code_folders_beside_go_too(self):
+        self.prepare()
+        old = fake_code(self.base / "lexscope-0.1.0-beta.1")  # kept by an update
+        plan = lifecycle.uninstall_plan(self.target, self.code)
+        code = {Path(c["path"]): c for c in plan["code"]}
+        self.assertTrue(code[old]["remove"] and code[self.code]["remove"])
+        self.assertEqual(plan["finish"]["paths"], [str(self.base)])
+        (old / "data" / "moje").mkdir()
+        plan = lifecycle.uninstall_plan(self.target, self.code)
+        code = {Path(c["path"]): c for c in plan["code"]}
+        self.assertEqual(code[old]["keep_reason"], "unknown_files")
+        self.assertEqual(plan["finish"]["paths"], [str(self.code)])
 
     def test_git_checkout_and_unknown_files_are_kept(self):
         self.prepare()

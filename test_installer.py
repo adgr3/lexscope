@@ -387,6 +387,13 @@ class TestInstall(Base):
         user = tree(self.target)
         code, r, _ = self.setup(*self.flags())
         self.assertEqual(code, 0, r)
+        from tools import semantic, version  # U07: the code version is recorded
+
+        prog = semantic.read_config(self.target)["program"]
+        self.assertEqual(
+            (prog["version"], prog["recorded_by"]), (version.VERSION, "setup")
+        )
+        self.assertEqual(r["execution"]["program"]["code"], str(ROOT))
         before = tree(self.target, skip=("packages/.lock", "releases/.ACTIVE.lock"))
         with patch.object(pk, "stream_copy", side_effect=AssertionError("unpacked")):
             code, r, _ = self.setup(*self.flags())

@@ -235,6 +235,9 @@ def server(case, release="release", extra=True, command=None, args=None, env=Non
     return Session(case, args, command, env)
 
 
+OPEN_WORLD = {"check_law_changes"}
+
+
 class McpTools(unittest.IsolatedAsyncioTestCase):
     async def test_tool_list_and_annotations(self):
         async with server(self) as s:
@@ -251,7 +254,9 @@ class McpTools(unittest.IsolatedAsyncioTestCase):
                         a.idempotentHint,
                         a.openWorldHint,
                     ),
-                    (True, False, True, False),
+                    # only check_law_changes asks a network source (ELI changes
+                    # feed, U06); eli_source does only with --allow-eli-online
+                    (True, False, True, tool.name in OPEN_WORLD),
                     tool.name,
                 )
                 self.assertTrue(tool.description, tool.name)

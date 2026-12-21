@@ -110,6 +110,7 @@ autor i adres pochodzą z `tools/project.json`.
 | Kod, testy, dokumentacja | repozytorium LexScope | `pyproject.toml` 0.1.0 | MIT ([LICENSE](LICENSE), `license = "MIT"` w pyproject.toml), obejmuje „Software and associated documentation files” | publikowane na MIT | LICENSE, pyproject.toml |
 | Fikstury testowe | pisane dla projektu, sygnatury zmyślone (`synthetic_signatures`) | jak kod | MIT | publikowane | tools/export_allowlist.json |
 | `test_*_cases.json` | krótkie fragmenty tekstu aktów | jak kod | fragmenty aktów: art. 4 pkt 1; reszta MIT | publikowane | UNITS.md |
+| `test_sync_items.json` | API ELI (`/eli/changes/acts?since=2026-12-16`), pobrane 21.12.2026, przycięte pola i listy odesłań | 418 wierszy JSON, metadane aktów | publiczne metadane ELI: art. 4 pkt 1 i 2, art. 5 ustawy o otwartych danych; wybór MIT | publikowane | SYNC.md |
 | `sample/constitution.jsonl` | [Lexifina](https://github.com/lexifina/poland-law/tree/cf278f98bd13a315ac150044866e94fc9a50bf2f/konstytucja/1997/483), commit cf278f9, tekst z API ELI | DU/1997/483, 244 wiersze | tekst: art. 4 pkt 1; pozostała zawartość repozytorium Lexifiny: CC0 1.0 | publikowane z [sample/SOURCE-LICENSE](sample/SOURCE-LICENSE) bez zmian | [LICENSE Lexifiny](https://github.com/lexifina/poland-law/blob/main/LICENSE): bajtowo równy kopii na main i w cf278f9, SHA-256 b2dd022b…7f9827 (16.12.2026) |
 | Tekst aktów (acts, units) | API ELI i PDF-y Dziennika Ustaw z eli.gov.pl, zastępczo dziennikustaw.gov.pl (`--alternate`) | `scope` w manifeście paczki (`as_of`, `selected`) | art. 4 pkt 1 i 2; ponowne wykorzystanie z art. 5 ustawy o otwartych danych | tekst wolny, oznaczenie źródła i daty w `LICENSES/` | strony API i ELI bez warunków (16.12.2026); BIP niesprawdzony |
 | Metadane ELI (tytuły, daty, statusy, relacje) | API ELI | jak wyżej | informacja sektora publicznego, art. 5; urzędowe materiały art. 4 pkt 2 | jak wyżej | jak wyżej |
@@ -196,6 +197,7 @@ innych platformach, więc ich licencję sprawdzono na PyPI. Ten sam wykaz z meta
 | pydantic-core | 2.50.5 | core | MIT | metadane i pliki licencji w .venv |
 | pydantic-settings | 2.16.4 | core | MIT | metadane i pliki licencji w .venv |
 | pyjwt | 2.15.1 | core | MIT | metadane i pliki licencji w .venv |
+| pypdfium2 | 5.15.2 | core | BSD-3-Clause, Apache-2.0 (PDFium i jego składniki: pliki BUILD_LICENSES w wheelu, m.in. FreeType FTL, ICU, libjpeg-turbo, zlib) | metadane i pliki licencji w .venv |
 | python-dotenv | 1.2.4 | core | BSD-3-Clause | metadane i pliki licencji w .venv |
 | python-multipart | 0.0.34 | core | Apache-2.0 | metadane i pliki licencji w .venv |
 | pywin32 | 312 | core (tylko Windows) | PSF-2.0 (PyPI: license PSF, klasyfikator PSF License) | PyPI, 2026-12-16 |

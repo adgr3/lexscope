@@ -32,6 +32,13 @@ $P "$C/lexscope.py" mcp-config codex --target "$D" --check --json   # starts the
 | `check.ok` false | interpreter or paths in the entry moved; dependencies missing | rerun the bootstrap, then `mcp-config CLIENT --target D --write` |
 | Client lists no LexScope tools | client not restarted, or wrong config file | restart; compare `mcp.config_path` with the client's config location |
 | Web chat cannot use LexScope | stdio MCP needs a local client with terminal access | use a local client (Codex, Claude Code, Antigravity); a terminal check (`selftest`) proves the server, not visibility in the app |
+| `update --check` error `rate_limited` | GitHub allows 60 anonymous API requests per hour | try later with the same command; nothing changed |
+| `update` exit 6 or status `update_incomplete` | update interrupted | rerun `update --target D --yes`; it resumes |
+| `update` warning with `mcp_fix` | a client entry points at another code folder | run the `mcp_fix` command after consent, restart the app |
+| `sync` exit 8 | eli.gov.pl unreachable or refusing | nothing changed, offline search works; retry later |
+| `sync` exit 4 | some documents failed (`retry`) | the overlay is active; rerun `sync --yes` later |
+| `sync` exit 3 | no installation in `--target`, or another sync holds the lock | check `--target`; wait for the other run |
+| `sync` exit 5 | the new overlay generation failed validation | the previous generation stays active; report it; `sync --rollback` if needed |
 | Hybrid search falls back to text | model missing or incompatible with vectors | stderr `embeddings:` gives the reason (MODEL.md); text search still works |
 
 Backups: `<config>.lexscope-backup-<UTC time>` next to the client config. To undo a write, copy the backup over the file (ask the user first).
