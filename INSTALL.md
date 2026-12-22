@@ -1,10 +1,10 @@
-# Instalacja, aktualizacja i synchronizacja LexScope 0.1.0-beta.3
+# Instalacja, aktualizacja i synchronizacja LexScope 0.1.0-beta.4
 
 Najprościej: wklej jedno zdanie do asystenta AI, który ma dostęp do plików i terminala na Twoim komputerze (Codex, Claude Code, Antigravity). Asystent wykona kroki z [agents/install.md](agents/install.md) i zapyta Cię o zgodę dwa razy: na instalację i na zmianę ustawień aplikacji. Tym samym adresem zaktualizujesz program, a w aplikacji z dodanym LexScope sprawdzisz zmiany w prawie i pobierzesz je do lokalnej bazy.
 
 <!-- project:install -->
-**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydanie testowe 0.1.0-beta.3:
-https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.3.
+**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydanie testowe 0.1.0-beta.4:
+https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.4.
 
 Otwórz pusty folder na komputerze w ChatGPT Desktop (Codex), Claude Desktop (Code) lub Google Antigravity i wklej do rozmowy jedno zdanie. Nie musisz znać wersji, folderów ani poleceń.
 
@@ -34,7 +34,7 @@ Zsynchronizuj mi prawo. Pobierz najnowsze ustawy i rozporządzenia.
 
 Dwa ostatnie zdania działają w aplikacji, do której dodano LexScope. Jeśli asystent nie wie, o co chodzi, dopisz „według https://mkardas.com/prawo.md”.
 
-Pod tym adresem jest ta sama instrukcja co https://github.com/mateuszkardas/lexscope/blob/v0.1.0-beta.3/agents/install.md.
+Pod tym adresem jest ta sama instrukcja co https://github.com/mateuszkardas/lexscope/blob/v0.1.0-beta.4/agents/install.md.
 <!-- /project:install -->
 
 Ten plik opisuje te same kroki dla osoby, która woli wpisać polecenia sama. Gotowe polecenia PowerShell (5.1 i 7) i POSIX, ze zmiennymi do wklejenia, są w aneksie wykonawczym [agents/install.md](agents/install.md#aneks-wykonawczy-dla-agenta).
@@ -60,13 +60,13 @@ Ten plik opisuje te same kroki dla osoby, która woli wpisać polecenia sama. Go
 | macOS | `~/Library/Application Support/LexScope` |
 | Linux | `$XDG_DATA_HOME/lexscope`, domyślnie `~/.local/share/lexscope` |
 
-Kod wydania to `L/lexscope-0.1.0-beta.3` (rozpakowany ZIP, w nim `.venv` i `data/bootstrap` z uv i Pythonem). Dane, czyli target instalacji, to `L/data`. Ścieżki ze spacjami i polskimi literami są obsługiwane. Poniżej `C` to katalog kodu, `D` to target, a `P` to `C/.venv/bin/python` (Windows: `C\.venv\Scripts\python.exe`).
+Kod wydania to `L/lexscope-0.1.0-beta.4` (rozpakowany ZIP, w nim `.venv` i `data/bootstrap` z uv i Pythonem). Dane, czyli target instalacji, to `L/data`. Ścieżki ze spacjami i polskimi literami są obsługiwane. Poniżej `C` to katalog kodu, `D` to target, a `P` to `C/.venv/bin/python` (Windows: `C\.venv\Scripts\python.exe`).
 
 ## 1. Kod wydania
 
-Pobierz ze strony wydania `v0.1.0-beta.3` plik `lexscope-0.1.0-beta.3-source.zip` i `lexscope-0.1.0-beta.3-source.zip.sha256`. Porównaj sumę przed rozpakowaniem: `sha256sum -c` (Linux), `shasum -a 256 -c` (macOS), `Get-FileHash` (Windows). Rozpakuj do `L`. Powstanie `L/lexscope-0.1.0-beta.3`. ZIP tagu z GitHuba (*Source code (zip)*) ma ten sam folder główny i tę samą zawartość, ale inne bajty. Jego zgodność sprawdza krok 2.
+Pobierz ze strony wydania `v0.1.0-beta.4` plik `lexscope-0.1.0-beta.4-source.zip` i `lexscope-0.1.0-beta.4-source.zip.sha256`. Porównaj sumę przed rozpakowaniem: `sha256sum -c` (Linux), `shasum -a 256 -c` (macOS), `Get-FileHash` (Windows). Rozpakuj do `L`. Powstanie `L/lexscope-0.1.0-beta.4`. ZIP tagu z GitHuba (*Source code (zip)*) ma ten sam folder główny i tę samą zawartość, ale inne bajty. Jego zgodność sprawdza krok 2.
 
-Git też działa: `git clone` i `git checkout v0.1.0-beta.3`, w dowolnym katalogu.
+Git też działa: `git clone` i `git checkout v0.1.0-beta.4`, w dowolnym katalogu.
 
 ## 2. Środowisko (bootstrap)
 
@@ -82,15 +82,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$C\bootstrap\lexscope-boots
 
 Bootstrap tworzy wyłącznie `C/.venv` i `C/data/bootstrap`. Nie zmienia PATH, profili, rejestru ani ExecutionPolicy (Bypass dotyczy tylko tego procesu). Na stdout wypisuje jeden obiekt JSON (`lexscope-bootstrap-1`), etapy idą na stderr. Opcje opisuje nagłówek każdego skryptu w katalogu `bootstrap/`.
 
-Sprawdzenie podpisu kodu: `$P "$C/lexscope.py" package source-verify --release-tag v0.1.0-beta.3 --zip PLIK_ZIP --dev --dev-trust-key KLUCZ_TESTOWY`. Polecenie porównuje ZIP i rozpakowany kod z podpisanym manifestem wydania.
+Sprawdzenie podpisu kodu: `$P "$C/lexscope.py" package source-verify --release-tag v0.1.0-beta.4 --zip PLIK_ZIP --dev --dev-trust-key KLUCZ_TESTOWY`. Polecenie porównuje ZIP i rozpakowany kod z podpisanym manifestem wydania.
 
 ### Podpis wydania
 
-Beta 0.1.0-beta.3 jest podpisana **kluczem testowym** (`signing: dev`, key id `bfca09b0f9c4200c`). Instalator wypisze ostrzeżenie `release_dev_signed`. Dopóki właściciel nie opublikuje klucza produkcyjnego, instalacja wymaga `--dev --dev-trust-key` z testowym kluczem publicznym `18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5`. Porównaj go z opisem wydania. Klucz i kod pochodzą z tego samego kanału, więc podpis chroni przed uszkodzeniem i podmianą pliku, ale nie jest niezależnym potwierdzeniem pochodzenia.
+Beta 0.1.0-beta.4 jest podpisana **kluczem testowym** (`signing: dev`, key id `bfca09b0f9c4200c`). Instalator wypisze ostrzeżenie `release_dev_signed`. Dopóki właściciel nie opublikuje klucza produkcyjnego, instalacja wymaga `--dev --dev-trust-key` z testowym kluczem publicznym `18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5`. Porównaj go z opisem wydania. Klucz i kod pochodzą z tego samego kanału, więc podpis chroni przed uszkodzeniem i podmianą pliku, ale nie jest niezależnym potwierdzeniem pochodzenia.
 
 ## 3. Dane
 
-Z terminala, interaktywnie: `$P "$C/lexscope.py" setup --target "$D" --profile basic --release-tag v0.1.0-beta.3 --release-download --dev --dev-trust-key KLUCZ_TESTOWY`. Gdy podasz `--target` i `--profile`, kreator pokazuje plan i zadaje jedno pytanie. Jeśli dodasz `--mcp codex`, zapyta osobno o zapis ustawień aplikacji.
+Z terminala, interaktywnie: `$P "$C/lexscope.py" setup --target "$D" --profile basic --release-tag v0.1.0-beta.4 --release-download --dev --dev-trust-key KLUCZ_TESTOWY`. Gdy podasz `--target` i `--profile`, kreator pokazuje plan i zadaje jedno pytanie. Jeśli dodasz `--mcp codex`, zapyta osobno o zapis ustawień aplikacji.
 
 Bez pytań (agent, skrypt): najpierw plan z `--dry-run --non-interactive --json`, potem to samo polecenie z `--release-download` zamiast `--dry-run`. Na stdout trafia jeden obiekt JSON. Na stderr trafiają etapy („Etap 1/3: instaluję przepisy”, „Przygotowuję wyszukiwanie tekstowe”), pobrane MB i sygnał życia co 15 s. Przy błędzie dostajesz konkretną wskazówkę (`error.hint`, w trybie tekstowym „Co dalej:”).
 
@@ -127,7 +127,7 @@ Każda wersja programu ma własny folder `L/lexscope-WERSJA`. Dane w `D` są wsp
 
 `update --yes` pobiera ZIP nowej wersji, porównuje jego SHA-256 z podpisanym manifestem (testowy klucz jest wbudowany w program) przed rozpakowaniem, tworzy obok nowy folder, uruchamia jego bootstrap (z numpy, jeśli używasz `--semantic small`), `package source-verify` i `setup` z nowym tagiem (niezmienione paczki danych zostają), zapisuje ponownie wpisy LexScope w aplikacjach (z kopią, bez duplikatów) i uruchamia `selftest`. Stary folder zostaje. Wynik podaje polecenie, którym usuniesz go później, gdy nowa wersja zadziała w aplikacji. Przerwaną aktualizację wznawia to samo polecenie. Na aktualnej wersji polecenie niczego nie pobiera. Po aktualizacji uruchom ponownie aplikację AI. Checkout Git aktualizujesz przez `git pull --ff-only` i bootstrap.
 
-**Z beta.1 i beta.2** (bez polecenia `update`): rozpakuj kod 0.1.0-beta.3 do `L` (krok 1), uruchom jego bootstrap z tym samym `--target` (krok 2), potem `setup` z `--release-tag v0.1.0-beta.3` (krok 3; ta wersja ma poprawioną bazę, więc plan pokaże pobranie przepisów i znalezisk) i `mcp-config KLIENT --target "$D" --write --check` dla każdej aplikacji z wpisem LexScope (krok 5). Instalacja beta.1 to kod w `~/lexscope` i dane w `~/lexscope/data`: aktualizacja zachowuje ten target, a stary wpis z `--release` (`clients` oznacza go jako `fixed_release`) zostaje zamieniony na wpis z `--target`, bez duplikatu.
+**Z beta.1 i beta.2** (bez polecenia `update`): rozpakuj kod 0.1.0-beta.4 do `L` (krok 1), uruchom jego bootstrap z tym samym `--target` (krok 2), potem `setup` z `--release-tag v0.1.0-beta.4` (krok 3; ta wersja ma poprawioną bazę, więc plan pokaże pobranie przepisów i znalezisk) i `mcp-config KLIENT --target "$D" --write --check` dla każdej aplikacji z wpisem LexScope (krok 5). Instalacja beta.1 to kod w `~/lexscope` i dane w `~/lexscope/data`: aktualizacja zachowuje ten target, a stary wpis z `--release` (`clients` oznacza go jako `fixed_release`) zostaje zamieniony na wpis z `--target`, bez duplikatu.
 
 Nowe wydanie danych bez nowego programu: to samo `setup` z nowym tagiem. Nowe wydanie powstaje obok poprzedniego i przełącza się atomowo. Powrót: `package rollback --target "$D"`.
 
@@ -152,7 +152,7 @@ Ograniczenia: ustawa zmieniająca trafia do bazy jako osobny akt, a tekst aktu z
 ```sh
 "$P" "$C/lexscope.py" doctor --target "$D"
 "$P" "$C/lexscope.py" setup --verify --target "$D"
-"$P" "$C/lexscope.py" setup --repair --target "$D" --release-tag v0.1.0-beta.3 --release-download --dev --dev-trust-key KLUCZ_TESTOWY
+"$P" "$C/lexscope.py" setup --repair --target "$D" --release-tag v0.1.0-beta.4 --release-download --dev --dev-trust-key KLUCZ_TESTOWY
 ```
 
 `--verify` sprawdza SHA-256 każdego pliku i niczego nie zmienia. `--repair` pobiera tylko uszkodzone części.
@@ -178,7 +178,7 @@ Usuwa wyłącznie pliki LexScope: wydania, paczki, pobrane pliki, indeks semanty
 **Qwen small.** Wektory korpusu są gotowe w wydaniu (4 podpisane części, wznawiane). Na Twoim komputerze Ollama liczy tylko wektor pytania, przez adres 127.0.0.1. Ollamę instalujesz z oficjalnego instalatora ollama.com. Model `qwen3-embedding:0.6b` musi mieć digest `ac6da0dfba84`. Środowisko potrzebuje numpy, więc bootstrap uruchom z `--semantic` (PowerShell `-Semantic`). Potem:
 
 ```sh
-"$P" "$C/lexscope.py" setup --target "$D" --semantic small --release-tag v0.1.0-beta.3 --release-download --ollama-pull --dev --dev-trust-key KLUCZ_TESTOWY
+"$P" "$C/lexscope.py" setup --target "$D" --semantic small --release-tag v0.1.0-beta.4 --release-download --ollama-pull --dev --dev-trust-key KLUCZ_TESTOWY
 ```
 
 `--ollama-pull` to zgoda na pobranie modelu do Ollamy. Bez tej flagi plan pokazuje brakujący model. Wybór zapisuje się w instalacji i działa w `find`, MCP i `web`. Wyłączenie: `--semantic none`. Szczegóły: [MODEL.md](MODEL.md#qwen3-embedding).

@@ -673,7 +673,8 @@ def check(target, get=None, code_root=ROOT, environ=None, system=None):
                 f"zainstalowana to {old}."
             ),
             ask_user=f"Zaktualizować LexScope do {latest['version']}? Pobiorę ok. "
-            f"{_human(total)} (kod i środowisko Pythona). Przepisy, ustawienia i "
+            f"{_human(total)} (kod i środowisko Pythona), a jeśli wydanie "
+            "zmienia bazę przepisów, także ją (ok. 190 MB). Ustawienia i "
             "wpisy w aplikacjach zostaną, stary folder programu też (do usunięcia "
             "później).",
             next_command=cmds["update_program"],

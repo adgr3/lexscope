@@ -11,6 +11,7 @@ Secondary reference. The primary instruction is [install.md](install.md) (served
 | no `D/releases/ACTIVE` | not installed | install (annex D–H) |
 | `D/releases/ACTIVE` and `C/.venv` of the page's version | beta.3 or newer | `update --check` (below) |
 | data, no code of the page's version, a newer `lexscope-*` folder | newer than the page | set `C` to that folder, `update --check` |
+| data, no code of the page's version, `L/lexscope-0.1.0-beta.3` | beta.3, has `update` | set `C` to that folder, `update --check` |
 | data, `L/lexscope-0.1.0-beta.2` or `D=~/lexscope/data` (beta.1) | older code without `update` | annex D, E, F, H, G with the page's tag |
 
 ## Program update, beta.3 and later

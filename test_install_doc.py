@@ -20,7 +20,7 @@ from tools import version as ver
 ROOT = Path(__file__).resolve().parent
 DOC = ROOT / "agents" / "install.md"
 SPEC = ROOT / "docs" / "BETA2_INSTALL.md"
-TAG = "v0.1.0-beta.3"
+TAG = "v0.1.0-beta.4"
 VERSION = TAG[1:]
 # the only other version the page may name: the folder of a beta.2 installation, which
 # step C detects by name (beta.2 has no update command)
@@ -42,9 +42,9 @@ VARS = {"P", "C", "D", "K", "L"}
 # values with spaces and Polish letters, as on a real machine
 SAMPLE = {
     "L": "/tmp/Zażółć Gęślą/.local/share/lexscope",
-    "C": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.3",
+    "C": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.4",
     "D": "/tmp/Zażółć Gęślą/.local/share/lexscope/data",
-    "P": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.3/.venv/bin/python",
+    "P": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.4/.venv/bin/python",
     "K": KEY,
     "HOME": "/tmp/Zażółć Gęślą",
     "TMPDIR": "/tmp",
@@ -137,11 +137,15 @@ class InstallDoc(unittest.TestCase):
         self.assertNotRegex(self.text, r"v0\.1\.0-beta\.1\b")
         tags = set(re.findall(r"v\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?", self.text))
         self.assertEqual(tags, {TAG})
-        # other versions only as the beta.2 folder name of the detection step
+        # other versions only as the older folder names of the detection step
         for m in re.finditer(r"\d+\.\d+\.\d+-[a-z]+\.\d+", self.text):
             if m[0] != VERSION:
                 start = m.start() - len("lexscope-")
-                self.assertEqual(self.text[start : m.end()], OLD_FOLDER, m[0])
+                self.assertIn(
+                    self.text[start : m.end()],
+                    (OLD_FOLDER, "lexscope-0.1.0-beta.3"),
+                    m[0],
+                )
         self.assertIn(OLD_FOLDER, self.text)
 
     def test_self_contained_links(self):

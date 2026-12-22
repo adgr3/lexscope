@@ -33,7 +33,7 @@
   },
   {
    "path": "INSTALL.md",
-   "sha256": "0b7ba16605d0c3f2236a28e705ac5793839844b864c2762c15d7f8d1f7a9dc10",
+   "sha256": "a5607d5c84e4d7f3430c865bf30ad19cae180abf9989d9c206e6acd5f64aa87f",
    "size": 15863
   },
   {
@@ -73,7 +73,7 @@
   },
   {
    "path": "README.md",
-   "sha256": "2c96396db02ab8c567671c924c2cf7d3a952d51e7c35c06c4c0fbae23a6fb933",
+   "sha256": "f1c6b5ad5def5d7ca05150013f26ad494de7eb02adb2ae0c901136669bc75a28",
    "size": 12106
   },
   {
@@ -133,8 +133,8 @@
   },
   {
    "path": "agents/install.md",
-   "sha256": "5b148557e807a9be1a1e8ab8a067312d851447cca29866e324c015724d69a99c",
-   "size": 55704
+   "sha256": "31406f8a2f30f35d525f504c1cc13ececc697c4c8b984d72424de790e36a859c",
+   "size": 55195
   },
   {
    "path": "agents/troubleshoot.md",
@@ -143,8 +143,8 @@
   },
   {
    "path": "agents/update.md",
-   "sha256": "f8dfa90f35d316714e86da480b6d008533ae87cecc833a3ff4f1d975f4508bf9",
-   "size": 7857
+   "sha256": "647cde3d957f0fde753064e917ff8fa51432ed755612e0b363325a8dc362da74",
+   "size": 7990
   },
   {
    "path": "agents/usage.md",
@@ -153,12 +153,12 @@
   },
   {
    "path": "bootstrap/lexscope-bootstrap.ps1",
-   "sha256": "89a12591a28a4eeca3fcdc6d8728beb69b6aaf1fd2de9223d6025cf5cca7b261",
+   "sha256": "15e080280951bc1b801d7c503ca3ad2ee2de4d009420d5a49508e77ab359ad22",
    "size": 30255
   },
   {
    "path": "bootstrap/lexscope-bootstrap.sh",
-   "sha256": "b33037d64ded39756c593ded877d7a8479991a912e919b4b4a62dfaffe36cd07",
+   "sha256": "e0c85250c0c32210230717e957c3b78da65ccabcaaddeadd6c6d80bac43c7995",
    "size": 25292
   },
   {
@@ -353,8 +353,8 @@
   },
   {
    "path": "test_install_doc.py",
-   "sha256": "cd98b9748aa9c7c61b7c259c11a2283793af62b96558fe3f96a932480e7adb1e",
-   "size": 12108
+   "sha256": "b278b2c6acded98b7faedf4d79f92f8f045750b619e0b619245b198f579c62ef",
+   "size": 12211
   },
   {
    "path": "test_installer.py",
@@ -993,8 +993,8 @@
   },
   {
    "path": "tools/project.py",
-   "sha256": "f4343ccc79568d8d20fa3dcfba2a550c59f9bfc2b41860b10cd6dd182af9413b",
-   "size": 51680
+   "sha256": "23de80ae56183af70134388a4c8ab89b3bcb9ffba393ba5ef78795a0f1a9e895",
+   "size": 51553
   },
   {
    "path": "tools/public_export.py",
@@ -1133,8 +1133,8 @@
   },
   {
    "path": "tools/update.py",
-   "sha256": "112da7a1e865c29c42d062ef0b10de475dd0765306e3f290827ea2254be34e71",
-   "size": 52953
+   "sha256": "cf526398a179a4037125724e5774f9cf5d7b7557a6b6f4d85d4b2c8910e25dd1",
+   "size": 53026
   },
   {
    "path": "tools/user_judgments.py",
@@ -1158,7 +1158,7 @@
   },
   {
    "path": "tools/version.py",
-   "sha256": "5bc032e4e1a47de37a19fb8cb3b254102462e16ab041b971aad2b173f53f0b7b",
+   "sha256": "b0235dee3a751d8f9f803ae999d01f540f0a27b5098487cd903e9e7b1c78b074",
    "size": 2960
   },
   {
@@ -1203,5 +1203,5 @@
   }
  ],
  "schema": "lexscope-export-1",
- "total_bytes": 5008492
+ "total_bytes": 5008165
 }

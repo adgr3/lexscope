@@ -219,7 +219,6 @@ $L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-{versio
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) {{ $D = Join-Path $HOME 'lexscope\data' }}
 $PSVersionTable.PSVersion.ToString(); [Environment]::OSVersion.VersionString; $env:PROCESSOR_ARCHITECTURE; [Math]::Round((Get-PSDrive -Name $env:LOCALAPPDATA.Substring(0,1)).Free / 1GB, 1)
 "L=$L"; "D=$D"; "kod: $(Test-Path -LiteralPath $P)"; "dane: $(Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE'))"
-"poprawione wydanie: $(Test-Path -LiteralPath (Join-Path $C 'tools\superscripts.py'))"
 "foldery programu: $((Get-ChildItem -LiteralPath $L -Directory -Filter 'lexscope-*' -ErrorAction SilentlyContinue).Name -join ', ')"
 foreach ($x in @("$HOME\.codex", "$env:APPDATA\Claude", "$HOME\.gemini", "$HOME\.claude.json")) {{ "$x : $(Test-Path -LiteralPath $x)" }}
 ```
@@ -232,7 +231,7 @@ C="$L/lexscope-{version}"; D="$L/data"; P="$C/.venv/bin/python"; K={dev_key}
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 uname -sm; df -h "$HOME" | tail -1; for x in curl wget unzip sha256sum shasum python3; do command -v "$x"; done
 echo "L=$L"; echo "D=$D"; ls -d "$P" "$D/releases/ACTIVE" "$HOME/.codex" "$HOME/.config/Claude" "$HOME/Library/Application Support/Claude" "$HOME/.gemini" "$HOME/.claude.json" 2>&1
-ls -d "$C/tools/superscripts.py" "$L"/lexscope-*/ 2>&1
+ls -d "$L"/lexscope-*/ 2>&1
 ```
 
 `kod` to Python tej wersji (`P`), `dane` to `D/releases/ACTIVE`. Stan instalacji i dalsze kroki:
@@ -240,16 +239,16 @@ ls -d "$C/tools/superscripts.py" "$L"/lexscope-*/ 2>&1
 | Wynik | Stan | Dalej |
 |---|---|---|
 | brak danych | LexScope nie jest zainstalowany | zgoda na instalację, potem D, E, F, G, H |
-| są dane i jest kod, ale nie ma `C/tools/superscripts.py` | beta.3 sprzed 22 grudnia 2026 r., wydanie poprawiono pod tym samym numerem | zgoda na aktualizację, potem zmień nazwę folderu `C` na `lexscope-{version}-stara` (na Windows najpierw zamknij aplikację AI, która używa LexScope) i wykonaj D, E, F, H, G |
-| są dane, jest kod i jest `C/tools/superscripts.py` | jest program {version} albo nowszy; `update --check` poda, która wersja obsługuje dane | krok N; kroków D–F nie wykonuj |
+| są dane i jest kod | jest program {version} albo nowszy; `update --check` poda, która wersja obsługuje dane | krok N; kroków D–F nie wykonuj |
 | są dane, brak kodu, w folderach programu wersja nowsza niż {version} | instalacja nowsza niż ta strona | w wierszu ze zmiennymi wpisz w `C` nazwę tego folderu, potem krok N |
+| są dane, brak kodu, jest folder `lexscope-0.1.0-beta.3` | wersja beta.3, ma polecenie `update` | w wierszu ze zmiennymi wpisz w `C` nazwę tego folderu, potem krok N |
 | są dane, brak kodu, jest folder `lexscope-0.1.0-beta.2` albo `D` to `~/lexscope/data` (beta.1) | starsza wersja, bez polecenia `update` | zgoda na aktualizację, potem D, E, F, H, G |
 
 Folder tej wersji bez `.venv` to przerwana instalacja albo aktualizacja. Traktuj go jak brak kodu: kroki D–F wznowią pracę. Kod w checkoucie Git aktualizuje się przez `git pull --ff-only` i bootstrap tego folderu, nie przez tę stronę. Klienta rozpoznaj po folderach konfiguracji: `.codex` oznacza Codexa, `Claude` oznacza Claude Desktop, `.gemini` oznacza Antigravity, a `.claude.json` oznacza Claude Code. Jeśli działasz w Codexie, klientem jest `codex`.
 
 ### D. Pobranie i sprawdzenie kodu (po zgodzie)
 
-Zgodę zbierasz raz, przed tym krokiem. Nowa instalacja: pobranie około 250 MB (kod ok. 2 MB, uv, Python i pakiety około 60 MB, przepisy 189 MB), około 2 GB miejsca i kilka minut. Aktualizacja z beta.1, beta.2 albo beta.3 sprzed 22 grudnia 2026 r.: też około 250 MB, bo baza przepisów jest poprawiona. Z wyszukiwaniem po znaczeniu dodatkowo ok. 1,43 GB. Ustawienia zostają. Zmiany pobrane wcześniej z ELI program pomija do ponownej synchronizacji (ostrzeżenie `sync_overlay_outdated`), więc po teście zaproponuj ją od razu (krok O, około minuty). Ta zgoda obejmuje też ponowny zapis istniejącego wpisu LexScope w aplikacji (krok H). Kroki D, E i F wykonaj potem bez kolejnych pytań. Wyjątek: plan z kroku F wykaże brak miejsca (`plan.disk.verdict` inny niż `ok`) albo pobranie większe od zapowiedzianego o ponad 20%. Wtedy zatrzymaj się i zapytaj jeszcze raz.
+Zgodę zbierasz raz, przed tym krokiem. Nowa instalacja: pobranie około 250 MB (kod ok. 2 MB, uv, Python i pakiety około 60 MB, przepisy 189 MB), około 2 GB miejsca i kilka minut. Aktualizacja z beta.1, beta.2 albo beta.3: też około 250 MB, bo baza przepisów jest poprawiona. Z wyszukiwaniem po znaczeniu dodatkowo ok. 1,43 GB. Ustawienia zostają. Zmiany pobrane wcześniej z ELI program pomija do ponownej synchronizacji (ostrzeżenie `sync_overlay_outdated`), więc po teście zaproponuj ją od razu (krok O, około minuty). Ta zgoda obejmuje też ponowny zapis istniejącego wpisu LexScope w aplikacji (krok H). Kroki D, E i F wykonaj potem bez kolejnych pytań. Wyjątek: plan z kroku F wykaże brak miejsca (`plan.disk.verdict` inny niż `ok`) albo pobranie większe od zapowiedzianego o ponad 20%. Wtedy zatrzymaj się i zapytaj jeszcze raz.
 
 Pobierz ZIP kodu wydania i jego sumę SHA-256. Porównaj sumę, zanim cokolwiek rozpakujesz. Adresy:
 
@@ -486,9 +485,9 @@ Jeśli w rozmowie masz narzędzia LexScope (aplikacja z dodanym serwerem MCP), m
 
 > Według ELI od 16 grudnia pojawiło się 46 nowych aktów. Z tej rozmowy nie mogę ich pobrać do Twojej bazy. Otwórz Codex w ChatGPT Desktop (albo zakładkę Code w Claude Desktop) i napisz: „Zsynchronizuj mi prawo. Pobierz najnowsze ustawy i rozporządzenia.”
 
-### N. Aktualizacja programu (wersja {version} i nowsze)
+### N. Aktualizacja programu (beta.3 i nowsze)
 
-Dla instalacji, w której jest kod tej wersji albo nowszej (krok C). Starsze wersje nie mają polecenia `update`: aktualizuj je krokami D, E, F, H, G.
+Dla instalacji od beta.3 (krok C). Jeśli jest w niej beta.3, wpisz w `C` folder `lexscope-0.1.0-beta.3`. Starsze wersje nie mają polecenia `update`: aktualizuj je krokami D, E, F, H, G.
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
@@ -510,7 +509,7 @@ if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]
 
 Pierwszy wiersz pyta GitHub o najnowsze wydanie, także testowe (prerelease), i niczego nie zmienia. Pola: `status` (`up_to_date`, `update_available`, `update_incomplete`, `newer_installed`, `no_release`), `installed.version`, `latest.version`, `latest.prerelease`, `summary`, `ask_user` i `download_estimate.total_bytes`. Przy `up_to_date` niczego nie pobieraj. Uruchom wtedy drugi wiersz (plan, bez zmian): jego `warnings` i `mcp_fix` pokazują wpis w aplikacji, który wskazuje inny folder programu. Takie polecenie naprawy wykonaj po zgodzie. Potem test z kroku G.
 
-Przy `update_available` albo `update_incomplete` zapytaj o zgodę słowami z `ask_user` i dodaj, którą aplikację trzeba będzie uruchomić ponownie. Po zgodzie trzeci wiersz robi wszystko sam: pobiera ZIP do `L`, porównuje SHA-256 z podpisanym manifestem (klucz wbudowany w program) przed rozpakowaniem, tworzy obok folder `L/lexscope-WERSJA`, uruchamia jego bootstrap (z numpy, jeśli instalacja używa wyszukiwania po znaczeniu), `source-verify`, `setup` z nowym tagiem (dane bez zmian zostają), zapisuje ponownie każdy wpis LexScope w aplikacjach (z kopią, bez duplikatów) i uruchamia `selftest`.
+Przy `update_available` albo `update_incomplete` zapytaj o zgodę słowami z `ask_user`. Przy przejściu z beta.3 podaj jednak ok. 250 MB (ta wersja ma poprawioną bazę przepisów), a z wyszukiwaniem po znaczeniu dodatkowo ok. 1,43 GB. Dodaj, którą aplikację trzeba będzie uruchomić ponownie. Po zgodzie trzeci wiersz robi wszystko sam: pobiera ZIP do `L`, porównuje SHA-256 z podpisanym manifestem (klucz wbudowany w program) przed rozpakowaniem, tworzy obok folder `L/lexscope-WERSJA`, uruchamia jego bootstrap (z numpy, jeśli instalacja używa wyszukiwania po znaczeniu), `source-verify`, `setup` z nowym tagiem (dane bez zmian zostają, zmienione pobiera), zapisuje ponownie każdy wpis LexScope w aplikacjach (z kopią, bez duplikatów) i uruchamia `selftest`.
 
 Wynik: `status: updated`, `old_version`, `new_version`, `steps.selftest.ok`, `steps.mcp` (aplikacje i pliki), `kept` (dane, ustawienia, wybór semantyczny, stary folder), `restart` i `cleanup`. Przekaż `restart` użytkownikowi. Dalsze polecenia wykonuj nowym Pythonem z `program.python` i kodem z `program.code`. Stary folder zostaje. Jego usunięcie (`cleanup`) zaproponuj dopiero, gdy nowa wersja działa w aplikacji. Nie używaj do tego `uninstall`. Kod 6 albo przerwanie: powtórz trzeci wiersz, aktualizacja wznowi się (`update_incomplete`). Kod 5: zatrzymaj się. `rate_limited`: GitHub przyjmuje 60 zapytań na godzinę bez logowania, spróbuj później. `git_checkout`: kod z Gita aktualizuje się przez `git pull --ff-only`.
 
