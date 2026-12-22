@@ -120,12 +120,13 @@ Zakończ jednym zdaniem: „Jeśli chcesz wyszukiwać też po znaczeniu, mogę d
 
 Najpierw sprawdź, czy jest nowsza wersja (aneks, krok N, pierwszy wiersz). To niczego nie zmienia. Instalacja beta.1 albo beta.2 nie ma polecenia `update`. Dla niej nowszą wersją jest wersja z aneksu.
 
-- **Wersja jest aktualna:** powiedz „Masz najnowszą wersję LexScope.” Niczego nie pobieraj. Sprawdź wpis w aplikacji i wykonaj test (krok N, drugi wiersz, potem krok G).
+- **Beta.3 pobrana przed 22 grudnia 2026 r.:** `update` mówi, że wersja jest aktualna, ale 22 grudnia wydanie poprawiono pod tym samym numerem (indeksy górne w numerach artykułów, przypisy). Rozpoznasz ją po braku pliku `tools/superscripts.py` w folderze programu. Dalej według wiersza „poprawione wydanie” w tabeli kroku C.
+- **Wersja jest aktualna** (plik `tools/superscripts.py` jest)**:** powiedz „Masz najnowszą wersję LexScope.” Niczego nie pobieraj. Sprawdź wpis w aplikacji i wykonaj test (krok N, drugi wiersz, potem krok G).
 - **Jest nowsza wersja:** pokaż prosty plan i zapytaj raz, np.:
 
-> Jest nowsza wersja LexScope (testowa). Pobiorę około 60 MB: nowy program i jego środowisko. Przepisy, ustawienia i dodatki zostaną. Zaktualizuję wpis LexScope w Codexie i zrobię kopię zapasową. Potem trzeba będzie ponownie uruchomić aplikację. Czy mogę zaktualizować?
+> Jest nowsza wersja LexScope (testowa). Pobiorę około 250 MB: nowy program i poprawioną bazę przepisów. Ustawienia zostaną. Zaktualizuję wpis LexScope w Codexie i zrobię kopię zapasową. Potem trzeba będzie ponownie uruchomić aplikację. Czy mogę zaktualizować?
 
-Po zgodzie wykonaj bez kolejnych pytań krok N aneksu (instalacja z poleceniem `update`) albo kroki D, E, F, H i G (beta.1 i beta.2). Na koniec powiedz krótko: z jakiej na jaką wersję, wynik testu (zdanie z `answer`), co zostało (przepisy, ustawienia, wyszukiwanie po znaczeniu) i którą aplikację trzeba uruchomić ponownie. Stary folder programu zostaje na wypadek problemów. Jego usunięcie zaproponuj dopiero, gdy nowa wersja działa w aplikacji.
+Po zgodzie wykonaj bez kolejnych pytań krok N aneksu (instalacja z poleceniem `update`) albo kroki D, E, F, H i G (beta.1 i beta.2). Przy włączonym wyszukiwaniu po znaczeniu dolicz ok. 1,43 GB, bo wektory są związane z tekstem przepisów. Na koniec powiedz krótko: z jakiej na jaką wersję, wynik testu (zdanie z `answer`), co zostało (ustawienia, wyszukiwanie po znaczeniu, przepisy, jeśli wydanie ich nie zmienia) i którą aplikację trzeba uruchomić ponownie. Stary folder programu zostaje na wypadek problemów. Jego usunięcie zaproponuj dopiero, gdy nowa wersja działa w aplikacji.
 
 ### 8. Sprawdzenie zmian w prawie
 
@@ -189,6 +190,7 @@ $L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-b
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 $PSVersionTable.PSVersion.ToString(); [Environment]::OSVersion.VersionString; $env:PROCESSOR_ARCHITECTURE; [Math]::Round((Get-PSDrive -Name $env:LOCALAPPDATA.Substring(0,1)).Free / 1GB, 1)
 "L=$L"; "D=$D"; "kod: $(Test-Path -LiteralPath $P)"; "dane: $(Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE'))"
+"poprawione wydanie: $(Test-Path -LiteralPath (Join-Path $C 'tools\superscripts.py'))"
 "foldery programu: $((Get-ChildItem -LiteralPath $L -Directory -Filter 'lexscope-*' -ErrorAction SilentlyContinue).Name -join ', ')"
 foreach ($x in @("$HOME\.codex", "$env:APPDATA\Claude", "$HOME\.gemini", "$HOME\.claude.json")) { "$x : $(Test-Path -LiteralPath $x)" }
 ```
@@ -199,9 +201,9 @@ Linux i macOS:
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
 C="$L/lexscope-0.1.0-beta.3"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
-uname -sm; df -h "$HOME" | tail -1; command -v curl wget unzip sha256sum shasum python3
+uname -sm; df -h "$HOME" | tail -1; for x in curl wget unzip sha256sum shasum python3; do command -v "$x"; done
 echo "L=$L"; echo "D=$D"; ls -d "$P" "$D/releases/ACTIVE" "$HOME/.codex" "$HOME/.config/Claude" "$HOME/Library/Application Support/Claude" "$HOME/.gemini" "$HOME/.claude.json" 2>&1
-ls -d "$L"/lexscope-*/ 2>&1
+ls -d "$C/tools/superscripts.py" "$L"/lexscope-*/ 2>&1
 ```
 
 `kod` to Python tej wersji (`P`), `dane` to `D/releases/ACTIVE`. Stan instalacji i dalsze kroki:
@@ -209,7 +211,8 @@ ls -d "$L"/lexscope-*/ 2>&1
 | Wynik | Stan | Dalej |
 |---|---|---|
 | brak danych | LexScope nie jest zainstalowany | zgoda na instalację, potem D, E, F, G, H |
-| są dane i jest kod | jest program 0.1.0-beta.3 albo nowszy; `update --check` poda, która wersja obsługuje dane | krok N; kroków D–F nie wykonuj |
+| są dane i jest kod, ale nie ma `C/tools/superscripts.py` | beta.3 sprzed 22 grudnia 2026 r., wydanie poprawiono pod tym samym numerem | zgoda na aktualizację, potem zmień nazwę folderu `C` na `lexscope-0.1.0-beta.3-stara` (na Windows najpierw zamknij aplikację AI, która używa LexScope) i wykonaj D, E, F, H, G |
+| są dane, jest kod i jest `C/tools/superscripts.py` | jest program 0.1.0-beta.3 albo nowszy; `update --check` poda, która wersja obsługuje dane | krok N; kroków D–F nie wykonuj |
 | są dane, brak kodu, w folderach programu wersja nowsza niż 0.1.0-beta.3 | instalacja nowsza niż ta strona | w wierszu ze zmiennymi wpisz w `C` nazwę tego folderu, potem krok N |
 | są dane, brak kodu, jest folder `lexscope-0.1.0-beta.2` albo `D` to `~/lexscope/data` (beta.1) | starsza wersja, bez polecenia `update` | zgoda na aktualizację, potem D, E, F, H, G |
 
@@ -217,7 +220,7 @@ Folder tej wersji bez `.venv` to przerwana instalacja albo aktualizacja. Traktuj
 
 ### D. Pobranie i sprawdzenie kodu (po zgodzie)
 
-Zgodę zbierasz raz, przed tym krokiem. Nowa instalacja: pobranie około 250 MB (kod ok. 2 MB, uv, Python i pakiety około 60 MB, przepisy 189 MB), około 2 GB miejsca i kilka minut. Aktualizacja ze starszej wersji: około 60 MB (kod i jego środowisko), przepisy, znaleziska i ustawienia zostają. Ta zgoda obejmuje też ponowny zapis istniejącego wpisu LexScope w aplikacji (krok H). Kroki D, E i F wykonaj potem bez kolejnych pytań. Wyjątek: plan z kroku F wykaże brak miejsca (`plan.disk.verdict` inny niż `ok`) albo pobranie większe od zapowiedzianego o ponad 20%. Wtedy zatrzymaj się i zapytaj jeszcze raz.
+Zgodę zbierasz raz, przed tym krokiem. Nowa instalacja: pobranie około 250 MB (kod ok. 2 MB, uv, Python i pakiety około 60 MB, przepisy 189 MB), około 2 GB miejsca i kilka minut. Aktualizacja z beta.1, beta.2 albo beta.3 sprzed 22 grudnia 2026 r.: też około 250 MB, bo baza przepisów jest poprawiona. Z wyszukiwaniem po znaczeniu dodatkowo ok. 1,43 GB. Ustawienia zostają. Zmiany pobrane wcześniej z ELI program pomija do ponownej synchronizacji (ostrzeżenie `sync_overlay_outdated`), więc po teście zaproponuj ją od razu (krok O, około minuty). Ta zgoda obejmuje też ponowny zapis istniejącego wpisu LexScope w aplikacji (krok H). Kroki D, E i F wykonaj potem bez kolejnych pytań. Wyjątek: plan z kroku F wykaże brak miejsca (`plan.disk.verdict` inny niż `ok`) albo pobranie większe od zapowiedzianego o ponad 20%. Wtedy zatrzymaj się i zapytaj jeszcze raz.
 
 Pobierz ZIP kodu wydania i jego sumę SHA-256. Porównaj sumę, zanim cokolwiek rozpakujesz. Adresy:
 

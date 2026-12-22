@@ -201,6 +201,21 @@
    "reason": "PDF text through pypdfium2 (BSD-3/Apache-2.0, pinned in uv.lock) without Poppler, normalised to pdftotext layout (beta.3 U02). Written for this project"
   },
   {
+   "pattern": "tools/superscripts.py",
+   "component": "code",
+   "reason": "raised digits (Art. 21¹, footnote marks) from the PDF geometry through pypdfium2, used by tools/pdftext.py and tools/retrieval.py (beta.3). Written for this project"
+  },
+  {
+   "pattern": "tools/superscripts_base.py",
+   "component": "code",
+   "reason": "developer tool that rewrote the released base with the marks of tools/superscripts.py. Contains no data or personal paths (beta.3). Written for this project"
+  },
+  {
+   "pattern": "test_superscripts.py",
+   "component": "tests",
+   "reason": "tests of superscripts, the reading layout and citation addresses; PDFs generated in the test, offline"
+  },
+  {
    "pattern": "tools/pdftext_parity.py",
    "component": "code",
    "reason": "reusable developer tool: segmentation parity of tools/pdftext engines against a locally built developer release, read-only, writes only to --out; needed again after a pypdfium2 bump and referenced from tools/pdftext.py. Contains no data, paths or results (beta.3 U02). Written for this project"

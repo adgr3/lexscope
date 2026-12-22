@@ -13,22 +13,9 @@ from pathlib import Path
 from typing import ClassVar
 
 from tools.build_snapshot import fold
-from tools.quality import MAC_VIEW, unit_view
+from tools.quality import MAC_VIEW, SEJM_FOOTER, layout, unit_view, view_offset
+from tools.superscripts import SUPERSCRIPTS, TO_PLAIN, TO_SUPER
 from tools.units import ro
-
-ALIASES = {
-    "kp": "DU/1974/141",
-    "kc": "DU/1964/93",
-    "kk": "DU/1997/553",
-    "kpa": "DU/1960/168",
-    "kpc": "DU/1964/296",
-    "kpk": "DU/1997/555",
-    "konstytucja": "DU/1997/483",
-    "konstytucji": "DU/1997/483",
-    "ksh": "DU/2000/1037",
-    "kw": "DU/1971/114",
-}
-
 
 MODES = ("hybrid", "semantic", "text", "inflected")
 # Vector chunks (format cls-v1-416-32, tools/vectors.py): windows of 416 body tokens
@@ -165,9 +152,19 @@ class SemanticUnavailable(ValueError):
 
 # lookup.sqlite layout (B03): a prebuilt lookup package is used only when its format
 # equals this one, otherwise setup builds the index locally.
-LOOKUP_FORMAT = "lexscope-lookup-1"
+LOOKUP_FORMAT = "lexscope-lookup-2"  # 2: numbers with superscripts as one word
 # Units of the sync overlay (tools/overlay.py FIRST_ROWID) never collide with a base.
 FIRST_OVERLAY_ROWID = 100_000_000
+NOTE_MARK = re.compile(rf"[{SUPERSCRIPTS}]+⁾")
+LETTER = rf"[^\W\d_{SUPERSCRIPTS}]"  # Python counts ¹ among the letters of \w
+UNIT_POWER = re.compile(rf"(?<!{LETTER})[kdcmµ]?m[{SUPERSCRIPTS}](?!\w)")
+WORD_MARK = re.compile(rf"(?<={LETTER}{{2}})[{SUPERSCRIPTS}]+")
+# the rare bracket first, the digits before it second: the text index runs this on 800 MB
+BRACKETED = re.compile(
+    r"[\[(^](?<=[0-9].)(?<![0-9]{5}.)(?:(?<=\[)([0-9]{1,3})(?=[a-z]{0,3}\])|"
+    r"(?<=\()([0-9]{1,3})(?=[a-z]{0,3}\))|(?<=\^)([0-9]{1,3}))(?:([a-z]{0,3})[\])])?"
+)
+ANY_RAISED = re.compile(f"[{SUPERSCRIPTS}]")
 LOOKUP_TOKENIZER = "tokenize='unicode61 remove_diacritics 2'"
 
 
@@ -194,10 +191,25 @@ def lookup_tables(path):
         }
 
 
+def search_text(text):
+    """The one spelling of raised numbers used by the index and by queries.
+
+    "94³", "94[3]", "94(3)" and "94^3" all become the word "94³"; a unit such as "m²" is
+    searched as "m2", as people type it; a footnote mark no longer sticks to its word."""
+    if ANY_RAISED.search(text):
+        text = NOTE_MARK.sub(" ", text)
+        text = UNIT_POWER.sub(lambda m: m[0].translate(TO_PLAIN), text)
+    text = BRACKETED.sub(
+        lambda m: (m[1] or m[2] or m[3]).translate(TO_SUPER) + (m[4] or ""), text
+    )
+    return WORD_MARK.sub(" ", text) if ANY_RAISED.search(text) else text
+
+
 def indexed_body(body, flags):
     """Text put into FTS: Mac CE glyphs of font_mojibake units repaired (QUALITY.md),
-    ł folded to l. The stored unit text is never changed."""
-    body, _ = unit_view(body, flags)
+    ł folded to l, superscripts as search_text writes them. The stored unit text is never
+    changed."""
+    body = search_text(unit_view(body, flags)[0])
     return body.replace("ł", "l").replace("Ł", "L")
 
 
@@ -260,17 +272,103 @@ def index(root, compact=False):
         target.replace(root / "lookup.sqlite")
 
 
+# Names people write after an article number, folded, in the forms used in citations
+# ("art. 94[3] Kodeksu pracy"); the longest name wins ("kodeks karny skarbowy").
+CODES = {
+    "DU/1997/483": r"konstytucj[aieęy]+(?: rp| rzeczypospolitej polskiej)?|krp",
+    "DU/1974/141": r"kodeks\w* pracy|kp",
+    "DU/1964/93": r"kodeks\w* cywiln\w+|kc",
+    "DU/1964/296": r"kodeks\w* postepowania cywilnego|kpc",
+    "DU/1964/59": r"kodeks\w* rodzinn\w+(?: i opiekuncz\w+)?|kro|krio",
+    "DU/1997/553": r"kodeks\w* karn\w+|kk",
+    "DU/1997/555": r"kodeks\w* postepowania karnego|kpk",
+    "DU/1997/557": r"kodeks\w* karn\w+ wykonawcz\w+|kkw",
+    "DU/1999/930": r"kodeks\w* karn\w+ skarbow\w+|kks",
+    "DU/1960/168": r"kodeks\w* postepowania administracyjnego|kpa",
+    "DU/2000/1037": r"kodeks\w* spolek handlowych|ksh",
+    "DU/1971/114": r"kodeks\w* wykroczen|kw",
+    "DU/2001/1148": r"kodeks\w* postepowania w sprawach o wykroczenia|kpw|kpsw",
+    "DU/1997/926": r"ordynacj\w+ podatkow\w+|op",
+    "DU/2002/1270": r"praw\w+ o postepowaniu przed sadami administracyjnymi|ppsa",
+    "DU/1994/414": r"praw\w+ budowlan\w+|pb",
+    "DU/1997/602": r"praw\w+ o ruchu drogowym|prd",
+    "DU/2004/535": r"(?:ustaw\w+ o )?vat|(?:ustaw\w+ )?o podatku od towarow i uslug",
+    "DU/1991/350": r"(?:ustaw\w+ o )?pit|(?:ustaw\w+ )?o podatku dochodowym od osob fizycznych",
+    "DU/1992/86": r"(?:ustaw\w+ o )?cit|(?:ustaw\w+ )?o podatku dochodowym od osob prawnych",
+}
+CODES = {eli: re.compile(names) for eli, names in CODES.items()}
+RAISED = rf"[{SUPERSCRIPTS}]"
+ADDRESS = re.compile(
+    rf"(?:(?P<sign>art\.?|artykul\w*|§|par\.?|paragraf\w*)\s*)?"
+    rf"(?P<n>\d{{1,4}}[a-z]{{0,3}}{RAISED}*[a-z]{{0,3}})"
+    r"(?P<tail>(?:,?\s*(?:§|(?:par|ust|pkt|lit|zd)(?:\.|\b))\s*"
+    rf"(?:\d+[a-z]*{RAISED}*[a-z]*|[a-z]{{1,2}}\)?))*)"
+)
+
+
+def _labels(sign, number):
+    """Every spelling of the number used by unit labels: 'Art. 94³' and 'Art. 94[3]'."""
+    raised = re.fullmatch(rf"(\d+[a-z]*)({RAISED}+)([a-z]*)", number)
+    names = [number]
+    if raised:
+        names.append(f"{raised[1]}[{raised[2].translate(TO_PLAIN)}{raised[3]}]")
+    return tuple(f"{sign} {n}" for n in names)
+
+
+def missing_address(db, eli, labels):
+    """What to say about a citation without a unit: '2112' may be a flattened 21¹²."""
+    sign, number = labels[0].split(" ", 1)
+    guesses = []
+    if number.isdigit():
+        for cut in range(len(number) - 1, 0, -1):
+            guesses += _labels(sign, number[:cut] + number[cut:].translate(TO_SUPER))
+    known = {
+        label
+        for (label,) in db.execute(
+            f"SELECT label FROM units WHERE eli=? AND label IN ({','.join('?' * len(guesses))})",
+            (eli, *guesses),
+        )
+    }
+    similar = [g for g in guesses if g in known]
+    note = (
+        f"W tekście {eli} w bazie nie ma jednostki {labels[0]}. Przepis mógł zostać "
+        "uchylony, objęty nagłówkiem zakresowym albo mieć inny numer."
+    )
+    if similar:
+        note += f" Czy chodziło o {' lub '.join(similar)}?"
+    return {"eli": eli, "labels": list(labels), "similar": similar, "note": note}
+
+
 def address(q):
-    text = fold(q).strip().replace(".", "").removesuffix(" rp")
-    found = re.fullmatch(r"(?:art\s*)?(\d+[a-z]*)\s+([a-z]+)", text)
-    if found and found[2] in ALIASES:
-        return ALIASES[found[2]], "Art. " + found[1]
-    found = re.fullmatch(r"du/(\d{4})/(\d+)\s+(art|§)\s*(\d+[a-z]*)", text)
-    if found:
-        return f"DU/{found[1]}/{found[2]}", (
-            "Art. " if found[3] == "art" else "§ "
-        ) + found[4]
-    return None
+    """(eli, unit labels) of a query that is a citation of one unit, else None: 'art. 52
+    kp', 'art. 94(3) § 2 Kodeksu pracy', 'DU/2000/1037 art. 21¹', 'ksh 21^1'. The
+    smaller units (§, ust., pkt) are read and left out: a unit is the whole article."""
+    text = search_text(" ".join(fold(q).split())).strip(" .?!,;")
+    act = re.match(r"du/(\d{4})/(\d+)[,:]?\s+", text)
+    if act:
+        found = ADDRESS.fullmatch(text[act.end() :])
+        if not found or not found["sign"]:
+            return None
+        sign = "Art." if found["sign"].startswith("art") else "§"
+        return f"DU/{act[1]}/{int(act[2])}", _labels(sign, found["n"])
+
+    def code(name):
+        name = re.sub(r"(?<=\b[a-z])\.\s?", "", name).strip(" .,")  # k.p.c. -> kpc
+        name = re.sub(r"\brp$", "", name).strip() or name
+        return next((e for e, names in CODES.items() if names.fullmatch(name)), None)
+
+    found = ADDRESS.match(text)
+    if found and text[found.end() :][:1] in (" ", ","):
+        eli, number = code(text[found.end() :]), found
+    else:
+        eli = number = None
+    if eli is None:  # the code first: "kodeks pracy art. 94³"
+        found = re.search(rf"\s(?P<rest>{ADDRESS.pattern})$", text)
+        if found:
+            eli, number = code(text[: found.start()]), found
+    if eli is None or (number["sign"] or "art").startswith(("§", "par")):
+        return None
+    return eli, _labels("Art.", number["n"])
 
 
 class LocalVectors:
@@ -624,8 +722,9 @@ class Finder:
                 src = odb if sync and direct[0] in sync.with_text else db
                 scores = dict(
                     src.execute(
-                        "SELECT rowid,1 FROM units WHERE eli=? AND label=? ORDER BY seq",
-                        direct,
+                        "SELECT rowid,1 FROM units WHERE eli=? AND label IN "
+                        f"({','.join('?' * len(direct[1]))}) ORDER BY seq",
+                        (direct[0], *direct[1]),
                     )
                 )
             else:
@@ -642,7 +741,7 @@ class Finder:
                         "hybrid requested, no local model loaded: text search (FTS5) "
                         "only (MODEL.md)"
                     )
-                terms = list(dict.fromkeys(WORD.findall(fold(q))))
+                terms = list(dict.fromkeys(WORD.findall(search_text(fold(q)))))
                 from tools.inflection import STOP
 
                 stop = {fold(w) for w in STOP}
@@ -894,6 +993,14 @@ class Finder:
                 if repaired:
                     text, r["view"] = text.translate(MAC_VIEW), "readable"
                 r.update(excerpt(shown, span, highlight, text=text, more=more))
+                r["preview"] = " ".join(
+                    SEJM_FOOTER.sub(lambda m: m["keep"] or " ", r["preview"]).split()
+                )
+                # get_unit shows the text without page furniture
+                if r["preview_offset"]:
+                    r["preview_offset"] = view_offset(
+                        layout(shown)[2], r["preview_offset"]
+                    )
                 r["title"] = self.titles[r["eli"]]
                 r["score"] = round(scores[rid], 6)
                 r["matches"] = (
@@ -918,6 +1025,8 @@ class Finder:
                 found["semantic_scope_eli"] = self.vectors.eli
             if fallback:
                 found["fallback"] = fallback
+            if direct and not results:
+                found["address"] = missing_address(src, *direct)
             if self.history:
                 found["history"] = {
                     "included": bool(history),

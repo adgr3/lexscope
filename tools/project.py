@@ -219,6 +219,7 @@ $L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-{versio
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) {{ $D = Join-Path $HOME 'lexscope\data' }}
 $PSVersionTable.PSVersion.ToString(); [Environment]::OSVersion.VersionString; $env:PROCESSOR_ARCHITECTURE; [Math]::Round((Get-PSDrive -Name $env:LOCALAPPDATA.Substring(0,1)).Free / 1GB, 1)
 "L=$L"; "D=$D"; "kod: $(Test-Path -LiteralPath $P)"; "dane: $(Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE'))"
+"poprawione wydanie: $(Test-Path -LiteralPath (Join-Path $C 'tools\superscripts.py'))"
 "foldery programu: $((Get-ChildItem -LiteralPath $L -Directory -Filter 'lexscope-*' -ErrorAction SilentlyContinue).Name -join ', ')"
 foreach ($x in @("$HOME\.codex", "$env:APPDATA\Claude", "$HOME\.gemini", "$HOME\.claude.json")) {{ "$x : $(Test-Path -LiteralPath $x)" }}
 ```
@@ -229,9 +230,9 @@ Linux i macOS:
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${{XDG_DATA_HOME:-$HOME/.local/share}}/lexscope" ;; esac
 C="$L/lexscope-{version}"; D="$L/data"; P="$C/.venv/bin/python"; K={dev_key}
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
-uname -sm; df -h "$HOME" | tail -1; command -v curl wget unzip sha256sum shasum python3
+uname -sm; df -h "$HOME" | tail -1; for x in curl wget unzip sha256sum shasum python3; do command -v "$x"; done
 echo "L=$L"; echo "D=$D"; ls -d "$P" "$D/releases/ACTIVE" "$HOME/.codex" "$HOME/.config/Claude" "$HOME/Library/Application Support/Claude" "$HOME/.gemini" "$HOME/.claude.json" 2>&1
-ls -d "$L"/lexscope-*/ 2>&1
+ls -d "$C/tools/superscripts.py" "$L"/lexscope-*/ 2>&1
 ```
 
 `kod` to Python tej wersji (`P`), `dane` to `D/releases/ACTIVE`. Stan instalacji i dalsze kroki:
@@ -239,7 +240,8 @@ ls -d "$L"/lexscope-*/ 2>&1
 | Wynik | Stan | Dalej |
 |---|---|---|
 | brak danych | LexScope nie jest zainstalowany | zgoda na instalację, potem D, E, F, G, H |
-| są dane i jest kod | jest program {version} albo nowszy; `update --check` poda, która wersja obsługuje dane | krok N; kroków D–F nie wykonuj |
+| są dane i jest kod, ale nie ma `C/tools/superscripts.py` | beta.3 sprzed 22 grudnia 2026 r., wydanie poprawiono pod tym samym numerem | zgoda na aktualizację, potem zmień nazwę folderu `C` na `lexscope-{version}-stara` (na Windows najpierw zamknij aplikację AI, która używa LexScope) i wykonaj D, E, F, H, G |
+| są dane, jest kod i jest `C/tools/superscripts.py` | jest program {version} albo nowszy; `update --check` poda, która wersja obsługuje dane | krok N; kroków D–F nie wykonuj |
 | są dane, brak kodu, w folderach programu wersja nowsza niż {version} | instalacja nowsza niż ta strona | w wierszu ze zmiennymi wpisz w `C` nazwę tego folderu, potem krok N |
 | są dane, brak kodu, jest folder `lexscope-0.1.0-beta.2` albo `D` to `~/lexscope/data` (beta.1) | starsza wersja, bez polecenia `update` | zgoda na aktualizację, potem D, E, F, H, G |
 
@@ -247,7 +249,7 @@ Folder tej wersji bez `.venv` to przerwana instalacja albo aktualizacja. Traktuj
 
 ### D. Pobranie i sprawdzenie kodu (po zgodzie)
 
-Zgodę zbierasz raz, przed tym krokiem. Nowa instalacja: pobranie około 250 MB (kod ok. 2 MB, uv, Python i pakiety około 60 MB, przepisy 189 MB), około 2 GB miejsca i kilka minut. Aktualizacja ze starszej wersji: około 60 MB (kod i jego środowisko), przepisy, znaleziska i ustawienia zostają. Ta zgoda obejmuje też ponowny zapis istniejącego wpisu LexScope w aplikacji (krok H). Kroki D, E i F wykonaj potem bez kolejnych pytań. Wyjątek: plan z kroku F wykaże brak miejsca (`plan.disk.verdict` inny niż `ok`) albo pobranie większe od zapowiedzianego o ponad 20%. Wtedy zatrzymaj się i zapytaj jeszcze raz.
+Zgodę zbierasz raz, przed tym krokiem. Nowa instalacja: pobranie około 250 MB (kod ok. 2 MB, uv, Python i pakiety około 60 MB, przepisy 189 MB), około 2 GB miejsca i kilka minut. Aktualizacja z beta.1, beta.2 albo beta.3 sprzed 22 grudnia 2026 r.: też około 250 MB, bo baza przepisów jest poprawiona. Z wyszukiwaniem po znaczeniu dodatkowo ok. 1,43 GB. Ustawienia zostają. Zmiany pobrane wcześniej z ELI program pomija do ponownej synchronizacji (ostrzeżenie `sync_overlay_outdated`), więc po teście zaproponuj ją od razu (krok O, około minuty). Ta zgoda obejmuje też ponowny zapis istniejącego wpisu LexScope w aplikacji (krok H). Kroki D, E i F wykonaj potem bez kolejnych pytań. Wyjątek: plan z kroku F wykaże brak miejsca (`plan.disk.verdict` inny niż `ok`) albo pobranie większe od zapowiedzianego o ponad 20%. Wtedy zatrzymaj się i zapytaj jeszcze raz.
 
 Pobierz ZIP kodu wydania i jego sumę SHA-256. Porównaj sumę, zanim cokolwiek rozpakujesz. Adresy:
 

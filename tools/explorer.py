@@ -6,7 +6,7 @@ from pathlib import Path
 
 from tools import findings, identity, records, references, relations, units, versions
 from tools.ids import unit_key
-from tools.quality import VIEW_NOTE, unit_view
+from tools.quality import LAYOUT_NOTE, VIEW_NOTE, layout, unit_view
 from tools.retrieval import Finder
 
 
@@ -98,9 +98,11 @@ class Explorer:
                 )
             for r in rows:  # same readable view as unit() (font_mojibake, S01)
                 body, repaired = unit_view(bodies[r["id"]], r.get("flags"))
-                r["body"] = body
+                r["body"], notes, _ = layout(body)
                 if repaired:
                     r.update(view="readable", view_note=VIEW_NOTE)
+                if notes:
+                    r["footnotes"] = notes
         result = {
             "title": self.finder.titles.get(eli),
             "eli": eli,
@@ -112,8 +114,10 @@ class Explorer:
         return self._with_sync(result, eli)
 
     def unit(self, uid, offset=0, length=12000, raw=False):
-        """raw=False shows the readable view of font_mojibake units (same length,
-        tools.quality.unit_view); raw=True the extracted text as stored."""
+        """raw=False shows the readable view: repaired letters of font_mojibake units
+        (tools.quality.unit_view), page footers, headers and footnotes taken out of the
+        provision (tools.quality.layout, the footnotes in footnotes); raw=True the
+        extracted text as stored."""
         if not 1 <= length <= 50000 or offset < 0:
             raise ValueError("Invalid text range")
         uid = unit_key(uid)  # also typed fragment:<hex> (tools/ids.py)
@@ -179,6 +183,13 @@ class Explorer:
             if raw
             else unit_view(result["body"], result.get("flags"))
         )
+        notes, cuts = [], []
+        if not raw:
+            body, notes, cuts = layout(body)
+        if cuts:
+            result["layout_note"] = LAYOUT_NOTE
+        if notes:
+            result["footnotes"] = notes
         if repaired:
             result.update(view="readable", view_note=VIEW_NOTE)
         elif "font_mojibake" in (result.get("flags") or ()):

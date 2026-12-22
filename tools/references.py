@@ -224,7 +224,7 @@ MONTHS = (
 MONTH_NO = {m: i + 1 for i, m in enumerate(MONTHS.split("|"))}
 LOWER = "a-ząćęłńóśźż"
 SUP = "⁰¹²³⁴⁵⁶⁷⁸⁹"
-NUM = rf"\d{{1,4}}[a-z]{{0,3}}(?:\[\d{{1,2}}[a-z]{{0,2}}\]|[{SUP}]{{1,2}}[a-z]{{0,2}})?(?![\d{LOWER}\[{SUP}])"
+NUM = rf"\d{{1,4}}[a-z]{{0,3}}(?:\[\d{{1,2}}[a-z]{{0,2}}\]|[{SUP}]{{1,3}}[a-z]{{0,2}})?(?![\d{LOWER}\[{SUP}])"
 NUM_RE = re.compile(NUM)
 HEAD = re.compile(
     r"(?<![\w.§])(?P<head>[Aa]rt\.|[Aa]rtykuł(?:u|em|owi|y|ów)?|§§?)[^\S\n]*\n?[^\S\n]*"
@@ -349,6 +349,7 @@ ADDS = re.compile(r"dodaje\s+się\s*(?:nowy|nowe)?\s*$")
 def mask(text):
     """Same-length view: Mac CE letters repaired, page furniture blanked."""
     view = readable(text)
+    view = re.sub(f"[{SUP}]+⁾", lambda m: " " * len(m.group()), view)  # footnote marks
     return FURNITURE.sub(lambda m: re.sub(r"\S", " ", m.group()), view)
 
 

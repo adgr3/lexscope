@@ -2,7 +2,7 @@
  "components": {
   "code": {
    "evidence": "LICENSE and pyproject.toml license = \"MIT\" set by the owner",
-   "files": 110,
+   "files": 112,
    "licence": "MIT (LICENSE, pyproject.toml)",
    "provenance": "Written for this project.",
    "status": "verified"
@@ -33,7 +33,7 @@
    "status": "verified"
   },
   "tests": {
-   "files": 81,
+   "files": 82,
    "licence": "MIT (LICENSE)",
    "provenance": "Synthetic fixtures written for this project; invented case numbers are listed in synthetic_signatures; test_*_cases.json hold short act fragments (art. 4 pkt 1 of the Polish Copyright Act).",
    "status": "verified"

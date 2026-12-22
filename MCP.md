@@ -29,7 +29,7 @@ Wpis dla klienta (Codex, Claude Desktop, Antigravity, Claude Code, inny klient s
 | explore_unit | jedna ścieżka od przepisu (N10): jednostka z `fragment_id`, ELI i źródłem, plakietka i zastrzeżenia wersji, skrót historii, jednostki do porównania (to samo oznaczenie, poprzednia, następna), liczby grafu ELI, odesłania, znaleziska przy przepisie z `finding_id`, orzeczenia z modułu (`judgment_id`) albo instrukcja instalacji modułu. Każdy identyfikator przyjmuje właściwe narzędzie | nowe (N10) |
 | list_releases | wydania znane identity.sqlite, `serving` wskazuje czytane | nowe |
 | find_acts | akty po tytule, skrócie (kpa) albo ELI | opakowane (D02) |
-| find_units | wyszukiwanie jednostek: słowa, odmiana, wektory, adres `art. 52 kp` | `offset` |
+| find_units | wyszukiwanie jednostek: słowa, odmiana, wektory, adres `art. 52 kp`, `art. 21¹ ksh`, `art. 94(3) § 2 Kodeksu pracy`, `DU/2000/1037 art. 21^1` | `offset` |
 | list_units | jednostki aktu w kolejności źródła; `include_text=true` dodaje treść, więc `next_offset` przechodzi stronami przez cały akt | `unit_id`/`fragment_id`, limit 100, `include_text` (S07) |
 | get_unit | tekst jednostki, także nagrobek usuniętej | parametr `unit_id`, `max_chars` |
 | unit_references | odesłania z jednostki i do niej | parametr `unit_id` |

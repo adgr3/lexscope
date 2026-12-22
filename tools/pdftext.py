@@ -25,6 +25,9 @@ import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tools import superscripts
+from tools.superscripts import SUPERSCRIPTS
+
 DEFAULT_ENGINE = "pypdfium2"
 # PDFium is not thread-safe; pypdfium2 asks callers to serialise all calls in a process.
 _PDFIUM_LOCK = threading.Lock()
@@ -113,6 +116,12 @@ _PDFIUM_RULES = (
         ),
         r"\1\2",
     ),
+    # the same with a raised digit already marked: "Art. 21¹\n. § 1.", "art. 21²\n–21⁴\n, art"
+    (
+        re.compile(rf"(?<=[0-9a-z])\n([{SUPERSCRIPTS}]{{1,3}})\n(?=[.,;:)]|–[0-9])"),
+        r"\1",
+    ),
+    (re.compile(rf"(?<=[{SUPERSCRIPTS}⁾])\n(?=[.,;:)]|–[0-9])"), ""),
     # Poppler drops a line-final "-" and joins the next line of the same text block
     # ("mięśniowo-\n-szkieletowy" -> "mięśniowo-szkieletowy"), but never into a heading
     (re.compile(r"(?<=\S)-\n(?=\S)(?!(?:Art\.|§)[ \t]*[0-9])"), ""),
@@ -184,7 +193,11 @@ def _page_text(textpage):
     n = textpage.count_chars()
     if n and _rotated(textpage, n):
         return _rotated_text(textpage, n)
-    return text
+    # "art. 21¹" comes back as "art. 211" (tools/superscripts.py): marked from the geometry
+    chars = superscripts.page_chars(textpage)
+    return superscripts.mark_foreign(
+        text, chars, superscripts.raised_runs(textpage, chars)
+    )[0]
 
 
 def _pdfium_pages(path):
@@ -205,6 +218,29 @@ def _pdfium_pages(path):
             return pages
         finally:
             doc.close()
+
+
+def raised(path):
+    """[(characters, raised runs)] of every page (tools/superscripts.py), for a text of the
+    same PDF that another engine extracted."""
+    import pypdfium2 as pdfium
+
+    out = []
+    with _PDFIUM_LOCK:
+        doc = pdfium.PdfDocument(str(path))
+        try:
+            for i in range(len(doc)):
+                page = doc[i]
+                textpage = page.get_textpage()
+                try:
+                    chars = superscripts.page_chars(textpage)
+                    out.append((chars, superscripts.raised_runs(textpage, chars)))
+                finally:
+                    textpage.close()
+                    page.close()
+        finally:
+            doc.close()
+    return out
 
 
 def _pdftotext(path, timeout):

@@ -528,6 +528,13 @@ def main():
                 result["embeddings"] = embeddings
             if a.cmd == "find" and result.get("fallback"):  # S08: visible, on stderr
                 print("note: " + result["fallback"], file=sys.stderr)
+            warned = (
+                (result.get("sync") or {}).get("warning") if a.cmd == "find" else None
+            )
+            if warned:
+                print("note: " + warned["message"], file=sys.stderr)
+            if a.cmd == "find" and result.get("address"):
+                print("note: " + result["address"]["note"], file=sys.stderr)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return
     if a.cmd == "web":

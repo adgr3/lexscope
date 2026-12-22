@@ -386,7 +386,8 @@ FOOTNOTE = re.compile(r"(?<=[^\W\d_])\d{1,3}\)(?=[\s,.;:])")
 
 def normalize(text):
     """Whitespace, typography, superscripts, page footers and line-end hyphenation."""
-    text = sup(text or "").replace("­", "").replace("\f", "\n")
+    text = re.sub("[⁰¹²³⁴⁵⁶⁷⁸⁹]+⁾", "", text or "")  # footnote marks
+    text = sup(text).replace("­", "").replace("\f", "\n")
     text = FOOTER.sub(lambda m: f" {m.group(1) or ''} ", text)
     text = FOOTNOTE.sub("", text)
     text = re.sub(r"(\w)-[ \t]*\n\s*(\w)", r"\1\2", text)

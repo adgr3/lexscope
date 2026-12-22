@@ -47,7 +47,7 @@ Ten plik opisuje te same kroki dla osoby, która woli wpisać polecenia sama. Go
 | Uprawnienia | zwykły użytkownik, bez administratora i sudo |
 | Narzędzia | żadne. Bootstrap z ZIP-a pobiera przypięte uv 0.13.7 i, jeśli trzeba, prywatnego Pythona 3.12 |
 | Miejsce | ok. 2 GB na instalację podstawową (dane 1,63 GB, kod ze środowiskiem ok. 100 MB) |
-| Sieć | instalacja: ok. 250 MB (kod ok. 2 MB, narzędzia ok. 60 MB, akty ok. 188 MB, znaleziska ok. 0,5 MB); aktualizacja programu ok. 60 MB; synchronizacja prawa na żądanie, zwykle kilkadziesiąt MB z eli.gov.pl |
+| Sieć | instalacja: ok. 250 MB (kod ok. 2 MB, narzędzia ok. 60 MB, akty ok. 188 MB, znaleziska ok. 0,5 MB); aktualizacja programu ok. 60 MB, a gdy wydanie zmienia bazę (jak ta beta) ok. 250 MB; synchronizacja prawa na żądanie, zwykle kilkadziesiąt MB z eli.gov.pl |
 | Koszt | bezpłatnie, bez kont i płatnych API |
 
 **Co wychodzi z komputera.** LexScope nie wysyła zapytań i nie otwiera portu. Instalacja i aktualizacja pobierają kod i paczki danych z GitHub, uv z GitHub, Pythona i pakiety przez uv (PyPI, python-build-standalone). Sprawdzenie zmian i synchronizacja pytają wyłącznie eli.gov.pl i nie wysyłają treści Twoich pytań. Asystent AI wysyła treść rozmowy i wyniki narzędzi (fragmenty przepisów, znaleziska) do swojego dostawcy modelu.
@@ -127,7 +127,7 @@ Każda wersja programu ma własny folder `L/lexscope-WERSJA`. Dane w `D` są wsp
 
 `update --yes` pobiera ZIP nowej wersji, porównuje jego SHA-256 z podpisanym manifestem (testowy klucz jest wbudowany w program) przed rozpakowaniem, tworzy obok nowy folder, uruchamia jego bootstrap (z numpy, jeśli używasz `--semantic small`), `package source-verify` i `setup` z nowym tagiem (niezmienione paczki danych zostają), zapisuje ponownie wpisy LexScope w aplikacjach (z kopią, bez duplikatów) i uruchamia `selftest`. Stary folder zostaje. Wynik podaje polecenie, którym usuniesz go później, gdy nowa wersja zadziała w aplikacji. Przerwaną aktualizację wznawia to samo polecenie. Na aktualnej wersji polecenie niczego nie pobiera. Po aktualizacji uruchom ponownie aplikację AI. Checkout Git aktualizujesz przez `git pull --ff-only` i bootstrap.
 
-**Z beta.1 i beta.2** (bez polecenia `update`): rozpakuj kod 0.1.0-beta.3 do `L` (krok 1), uruchom jego bootstrap z tym samym `--target` (krok 2), potem `setup` z `--release-tag v0.1.0-beta.3` (krok 3; plan pokaże `keep` dla niezmienionych przepisów i znalezisk) i `mcp-config KLIENT --target "$D" --write --check` dla każdej aplikacji z wpisem LexScope (krok 5). Instalacja beta.1 to kod w `~/lexscope` i dane w `~/lexscope/data`: aktualizacja zachowuje ten target, a stary wpis z `--release` (`clients` oznacza go jako `fixed_release`) zostaje zamieniony na wpis z `--target`, bez duplikatu.
+**Z beta.1 i beta.2** (bez polecenia `update`): rozpakuj kod 0.1.0-beta.3 do `L` (krok 1), uruchom jego bootstrap z tym samym `--target` (krok 2), potem `setup` z `--release-tag v0.1.0-beta.3` (krok 3; ta wersja ma poprawioną bazę, więc plan pokaże pobranie przepisów i znalezisk) i `mcp-config KLIENT --target "$D" --write --check` dla każdej aplikacji z wpisem LexScope (krok 5). Instalacja beta.1 to kod w `~/lexscope` i dane w `~/lexscope/data`: aktualizacja zachowuje ten target, a stary wpis z `--release` (`clients` oznacza go jako `fixed_release`) zostaje zamieniony na wpis z `--target`, bez duplikatu.
 
 Nowe wydanie danych bez nowego programu: to samo `setup` z nowym tagiem. Nowe wydanie powstaje obok poprzedniego i przełącza się atomowo. Powrót: `package rollback --target "$D"`.
 
@@ -183,7 +183,7 @@ Usuwa wyłącznie pliki LexScope: wydania, paczki, pobrane pliki, indeks semanty
 
 `--ollama-pull` to zgoda na pobranie modelu do Ollamy. Bez tej flagi plan pokazuje brakujący model. Wybór zapisuje się w instalacji i działa w `find`, MCP i `web`. Wyłączenie: `--semantic none`. Szczegóły: [MODEL.md](MODEL.md#qwen3-embedding).
 
-**JuDDGES.** Orzeczenia nie są częścią wydania i nigdy ich nie publikujemy. Moduł pobiera zbiór `JuDDGES/pl-nsa` bezpośrednio z Hugging Face, w przypiętej rewizji, po jawnej zgodzie na warunki zbioru. Ścieżka jest eksperymentalna. Setup nigdy jej nie uruchamia: `$P "$C/lexscope.py" sync judgments --source juddges-pl-nsa --target ORZECZENIA --download --dry-run`. Warunki: [JUDGMENTS.md](JUDGMENTS.md).
+**JuDDGES.** Orzeczenia nie są częścią wydania i nigdy ich nie publikujemy. Mogą zawierać niezanonimizowane dane osobowe, a po pobraniu to użytkownik je przetwarza. Moduł pobiera zbiór `JuDDGES/pl-nsa` bezpośrednio z Hugging Face, w przypiętej rewizji, po jawnej zgodzie na warunki zbioru. Ścieżka jest eksperymentalna. Setup nigdy jej nie uruchamia: `$P "$C/lexscope.py" sync judgments --source juddges-pl-nsa --target ORZECZENIA --download --dry-run`. Warunki: [JUDGMENTS.md](JUDGMENTS.md).
 
 ## Windows
 

@@ -71,7 +71,8 @@ Stan źródeł na 16 grudnia 2026 r., teksty i metadane z ELI Kancelarii Sejmu (
 
 Ograniczenia, o których trzeba wiedzieć:
 
-- **Tekst pochodzi z PDF.** Część dokumentów to skany odczytane przez OCR bez ręcznej weryfikacji (flaga `ocr_unverified`). Tabele, przypisy, indeksy górne i kolumny bywają spłaszczone. Narzędzie oznacza je flagami, nie poprawia tekstu na domysł.
+- **Tekst pochodzi z PDF.** Część dokumentów to skany odczytane przez OCR bez ręcznej weryfikacji (flaga `ocr_unverified`). Tabele i kolumny bywają spłaszczone. Narzędzie oznacza takie miejsca flagami, nie poprawia tekstu na domysł.
+- **Indeksy górne i przypisy.** Numery takie jak art. 21¹ odczytujemy z położenia znaków w PDF, więc art. 21¹ i art. 211 to osobne przepisy. W skanach (OCR) i pojedynczych aktach indeks mógł zostać spłaszczony (flaga `suspected_superscript`). `unit` i `get_unit` pokazują rozpoznane przypisy w osobnym polu `footnotes`, bez stopek i nagłówków stron. Nierozpoznany przypis zostaje w tekście. Tekst zapisany w bazie zwraca `--raw`. Szukać można po `art. 21¹ ksh`, `art. 21(1) ksh`, `art. 21[1]` i `art. 21^1`.
 - **Czytelny widok.** W 3826 aktach PDF ma błędne kodowanie czcionki (np. `∏` zamiast `ł`). `unit` i `get_unit` pokazują domyślnie widok z polskimi znakami tej samej długości. Oryginał zwraca `unit --raw` (w MCP `raw: true`).
 - **Braki.** Akty bez odczytanego tekstu nie weszły do wydania, np. DU/1938/479 (PDF ucięty w obu źródłach). Pełna historia rozporządzeń nie jest w tej wersji objęta.
 - **Statusy ELI** („obowiązujący”, „uchylony” itd.) to metadane rejestru, nie ocena obowiązywania przepisu na dany dzień. Narzędzie nie dowodzi, że brzmienie obowiązuje.
@@ -79,6 +80,8 @@ Ograniczenia, o których trzeba wiedzieć:
 - **Brak gwarancji kompletności i aktualności.** Przed użyciem cytatu sprawdź go w oficjalnym źródle. Każdy wynik ma link do eli.gov.pl.
 
 Liczba ok. 2,7 mln rekordów orzeczeń, podawana we wcześniejszych opisach projektu, dotyczy prac badawczych autora. Nie jest częścią wydania. Orzeczeń nie rozpowszechniamy w żadnej postaci.
+
+**Orzeczenia a dane osobowe.** Orzeczenia możesz pobrać sam, bezpośrednio ze źródła (moduł opcjonalny, poza wydaniem). Mogą one zawierać niezanonimizowane dane osobowe. Po pobraniu to użytkownik je przetwarza i to on odpowiada za podstawę, zakres i bezpieczeństwo tego przetwarzania. LexScope nie anonimizuje pobranych orzeczeń. Jeśli asystent AI czyta je przez MCP, ich fragmenty trafiają do dostawcy jego modelu.
 
 ## Rozmiary
 

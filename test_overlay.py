@@ -35,6 +35,7 @@ from test_eli_changes import (
 )
 from tools import eli_changes as ec
 from tools import overlay as ov
+from tools import sync_read
 
 ROOT = Path(__file__).resolve().parent
 CLI = str(ROOT / "lexscope.py")
@@ -96,6 +97,28 @@ class Env(unittest.TestCase):
 
     def gen(self, name=None):
         return self.target / "sync" / (name or self.store().active_name())
+
+
+class OutdatedTexts(Env):
+    def test_texts_of_older_rules_are_read_again_once(self):
+        self.sync()
+        first = q(self.gen() / "units.sqlite", "SELECT eli,label,body FROM units")
+        with sqlite3.connect(self.gen() / "acts.sqlite") as db:
+            db.execute("DELETE FROM meta WHERE key='text'")
+        db.close()
+        problem = sync_read.check(ov.Overlay(self.store(), "gen-0001", self.store().base_dir()))  # fmt: skip
+        self.assertEqual(problem, [sync_read.OUTDATED])
+        self.assertIn("jeszcze raz", sync_read._warning("gen-0001", problem)["message"])
+        seen = ov.check(self.target, client(self.fake), log=self.logs.append, today=TODAY)  # fmt: skip
+        self.assertTrue(seen["text_outdated"])
+        self.assertIn("jeszcze raz", seen["message"])
+        out = self.sync()
+        self.assertEqual(out["exit_code"], 0, out)
+        self.assertTrue(out["changed"])
+        self.assertEqual(out["generation"]["active"], "gen-0002")
+        again = q(self.gen() / "units.sqlite", "SELECT eli,label,body FROM units")
+        self.assertEqual(sorted(first), sorted(again))
+        self.assertFalse(self.sync()["changed"])
 
 
 class FirstSync(Env):

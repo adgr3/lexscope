@@ -80,6 +80,8 @@ def check(ov):
             problems.append(f"missing {path.name}")
     if problems:
         return problems
+    if ov.meta.get("text") != overlay.TEXT_RULES:
+        return [OUTDATED]  # its Art. 211 may be Art. 21¹ and would hide the right one
     with closing(ro(ov.lookup_db)) as idx:
         tables = {
             n
@@ -378,7 +380,22 @@ class SyncView:
         return out
 
 
+OUTDATED = "texts read by an earlier program version"
+
+
 def _warning(name, problems):
+    if problems == [OUTDATED]:
+        return {
+            "code": "sync_overlay_outdated",
+            "generation": name,
+            "message": (
+                "Zmiany pobrane wcześniej z ELI są pominięte, bo starsza wersja programu "
+                "spłaszczała w nich numery (art. 21¹ jako 211). Wyniki pochodzą z wydania "
+                "bazowego. Synchronizacja pobierze te teksty jeszcze raz (ok. minuty): "
+                "lexscope.py sync --yes --target D."
+            ),
+            "problems": problems,
+        }
     return {
         "code": "sync_overlay_ignored",
         "generation": name,

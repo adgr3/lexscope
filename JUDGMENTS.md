@@ -1,5 +1,9 @@
 # Lokalne wyszukiwanie w orzeczeniach
 
+**Dane osobowe.** Orzeczenia mogą zawierać niezanonimizowane dane osobowe. Po pobraniu to
+użytkownik je przetwarza i odpowiada za podstawę, zakres i bezpieczeństwo przetwarzania.
+LexScope nie anonimizuje pobranych orzeczeń.
+
 ## Opcjonalny moduł orzeczeń na komputerze użytkownika (N08, P06)
 
 Orzeczenia są osobną, dobrowolną funkcją uruchamianą przez użytkownika na jego komputerze.

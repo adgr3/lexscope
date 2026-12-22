@@ -88,7 +88,7 @@ CLAUSE = re.compile(
 SOFT_HYPHEN = re.compile(r"\u00ad\s*")
 # Footnote naming a minister's portfolio; pdftotext may place it inside the list.
 FOOTNOTE = re.compile(
-    r"\n\s*\d\)\s*\n\s*[^\n]{0,200}?kieruje\s+działem.*?\(Dz\.\s*U\.[^()]*\)\.?",
+    r"\n\s*(?:\d\)|[⁰¹²³⁴⁵⁶⁷⁸⁹]{1,2}⁾)\s*\n?\s*[^\n]{0,200}?kieruje\s+działem.*?\(Dz\.\s*U\.[^()]*\)\.?",
     re.DOTALL,
 )
 INDIRECT = re.compile(

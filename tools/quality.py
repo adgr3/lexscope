@@ -43,6 +43,136 @@ def unit_view(body, flags):
     return body, False
 
 
+# Page furniture between two halves of one provision. pdftotext may drop a list marker of the
+# next page into the footer ("©Kancelaria Sejmu\n\n3)\n\ns. 12/345"): it is kept.
+SUP_DIGIT = "[⁰¹²³⁴⁵⁶⁷⁸⁹]"
+SEJM_FOOTER = re.compile(
+    r"(?:(?<=\s)|^)\d{4}-\d{2}-\d{2}\s*©\s?Kancelaria Sejmu\s*"
+    r"(?P<keep>(?:(?:\d+[a-z]*\)|[a-z]{1,2}\)|[–-])\s*)*)s\.\s*\d+/\d+"
+)
+JOURNAL_HEADER = re.compile(
+    r"\f\s*Dziennik Ustaw\s*[–-]\s?\d+\s?[–-]\s*Poz\.\s*\d+(?=\s)"
+)
+FOOTNOTE_MARK = re.compile(rf"(?m)^[^\S\n]*(?P<n>{SUP_DIGIT}+)⁾")
+FOOTNOTE_OPENING = re.compile(
+    r"(?:Zmian[ay]\b|Niniejsz|Minister\b|Dodan[aey]|Uchylon|Zmienion|Skreślon|Wprowadzon|"
+    r"W brzmieniu|Ze zmian|Utraci[łl]|Oznaczenie|Przez art|Ust\.|Pkt |Obecnie|Uznan|"
+    r"Wszed[łl]|Wejdzie|Wesz[łl]|Na podstawie|Stosownie|Z dniem|Nowe brzmienie|Zdanie)"
+)
+# a line that starts a provision: such text is never taken for a footnote
+STRUCTURE = re.compile(r"(?m)^[^\S\n]*[„\"<\[]?(?:Art\.|§|\d+[a-z]*\.)\s")
+FOOTNOTE_END = re.compile(r"(?<!\bU)(?<!\bpoz)(?<!\bstr)(?<!\bNr)(?<!\bz)[.;)”\"]$")
+LONE_MARKER = re.compile(r"(?m)^[^\S\n]*(?:\d+[a-z]*|[a-z]{1,2})\)[^\S\n]*$")
+FOOTNOTE_LIMIT = 6_000
+BLANK = " \t\r\n\x07\x08"  # pdftotext leaves the control codes of some footnotes
+LAYOUT_NOTE = (
+    "page headers, footers and page footnotes are taken out of body; the footnotes are in "
+    "footnotes (raw=true returns the text as extracted, with other offsets)"
+)
+
+
+def layout(view):
+    """(text, footnotes, cuts) of a unit's readable view without page furniture.
+
+    A provision that continues on the next page has the page footer, the running header and
+    the page's footnotes in the middle of its sentence. They are cut out here for reading:
+    footnotes, which start with a raised mark ("³⁾", tools/superscripts.py; "3)" is a point of
+    the provision), are returned as [{mark, text}]. What does not look like a footnote stays.
+    cuts: [(start, end)] removed from view, in order."""
+    cuts, notes = [], []
+    footers = list(SEJM_FOOTER.finditer(view))
+    ends = [m.start() for m in footers]
+    marks = list(FOOTNOTE_MARK.finditer(view))
+    i = 0
+    while i < len(marks):
+        start = marks[i].start()
+        stop = next((e for e in ends if e >= start), None)
+        page = view.find("\f", start)
+        if (
+            stop is not None
+            and not (0 <= page < stop)
+            and stop - start <= FOOTNOTE_LIMIT
+        ):
+            block, last = view[start:stop], i  # bottom of a page of a unified text
+            while last + 1 < len(marks) and marks[last + 1].start() < stop:
+                last += 1
+        else:  # one paragraph per mark
+            end = re.compile(r"\n[^\S\n]*\n|\f|\Z").search(view, marks[i].end())
+            if not view[marks[i].end() : end.start()].strip():
+                end = re.compile(r"\n[^\S\n]*\n|\f|\Z").search(view, end.end())
+            stop = end.start()
+            if i + 1 < len(marks):
+                stop = min(stop, marks[i + 1].start())
+            block, last = view[start:stop], i
+            if not FOOTNOTE_END.search(block.rstrip()):
+                i += 1
+                continue
+        plain = LONE_MARKER.sub("", FOOTNOTE_MARK.sub("", block)).strip(BLANK)
+        if (
+            not FOOTNOTE_OPENING.match(plain)
+            or STRUCTURE.search(block)
+            or len(block) > FOOTNOTE_LIMIT
+        ):
+            i += 1
+            continue
+        at = start
+        for m in LONE_MARKER.finditer(block):  # points of the provision printed inside
+            cuts.append((at, start + m.start()))
+            at = start + m.end()
+        cuts.append((at, stop))
+        own = marks[i : last + 1]
+        texts = [
+            " ".join(LONE_MARKER.sub("", t).split())
+            for t in re.split(FOOTNOTE_MARK.pattern.replace("?P<n>", "?:"), block)[1:]
+        ]
+        if all(texts):
+            notes += [
+                {"mark": m["n"] + "⁾", "text": t}
+                for m, t in zip(own, texts, strict=True)
+            ]
+        else:  # the marks were extracted before the texts: which is whose is not known
+            notes.append(
+                {
+                    "mark": " ".join(m["n"] + "⁾" for m in own),
+                    "text": " ".join(plain.split()),
+                }
+            )
+        i = last + 1
+    for m in footers:
+        if m["keep"]:
+            cuts += [(m.start(), m.start("keep")), (m.end("keep"), m.end())]
+        else:
+            cuts.append(m.span())
+    cuts += [m.span() for m in JOURNAL_HEADER.finditer(view)]
+    if not cuts:
+        return view, notes, []
+    merged = []
+    for a, b in sorted(c for c in cuts if c[0] < c[1]):
+        # the blank space around a cut goes with it, down to one line break
+        while b < len(view) and view[b].isspace():
+            b += 1
+        while a > 0 and view[a - 1].isspace():
+            a -= 1
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(b, merged[-1][1])
+        else:
+            merged.append([a, b])
+    out, at = [], 0
+    for k, (a, b) in enumerate(merged):
+        if a > 0 and b > a:
+            a += 1  # one of the removed blanks stays as the line break
+            merged[k][0] = a
+        out.append(view[at:a].rstrip() + "\n" if a > 0 else "")
+        at = b
+    out.append(view[at:])
+    return "".join(out), notes, [tuple(c) for c in merged]
+
+
+def view_offset(cuts, offset):
+    """Offset in layout()'s text of a character of the full view."""
+    return offset - sum(min(b, offset) - a for a, b in cuts if a < offset)
+
+
 NOISE_CHARS = set("~|{}\\^_<>«»•·¦¬@#")
 NOISE_LIMIT = 0.08  # share of malformed tokens; 109 of 14 618 texts reach 0.1
 

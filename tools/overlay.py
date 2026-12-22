@@ -73,6 +73,12 @@ from tools import eli_changes as ec
 from tools.identity import content, content_sha, match, revision_id, slug, unit_id
 from tools.units import SEGMENTER, split_text
 
+# How texts are read from the PDFs; another value in the active generation: see Context.open
+TEXT_RULES = "raised-1"
+OUTDATED = (
+    "Teksty z ELI pobrała starsza wersja programu, która spłaszczała indeksy górne "
+    "(art. 21¹ jako 211). Najbliższa synchronizacja pobierze je jeszcze raz."
+)
 SCHEMA = "lexscope-sync-1"
 STATE_SCHEMA = "lexscope-sync-state-1"
 FIRST_ROWID = 100_000_000
@@ -1098,7 +1104,9 @@ class Context:
         self.margin = margin
         self.started = time.monotonic()
 
-    def open(self):
+    def open(self, reread=True):
+        """reread: texts extracted by older rules (flattened superscripts) are not carried
+        over: the overlay is built again from the date of the base. check only says so."""
         self.base_root = self.store.base_dir()
         self.base = ec.Base(self.base_root)
         self.binding = self.base.binding()
@@ -1108,6 +1116,11 @@ class Context:
         self.rows = read_rows(self.prev_dir)
         self.prev_meta = gen_meta(self.prev_dir) if self.prev_dir else {}
         self.rebase = bool(self.active) and self.prev_meta.get("base") != self.binding
+        self.outdated = bool(self.active) and self.prev_meta.get("text") != TEXT_RULES
+        self.parent = self.active
+        if self.outdated and reread:
+            self.rebase, self.rows, self.prev_dir, self.parent = True, {}, None, None
+            self.state.update(cursor=None, seen={}, retry=[])
         self.drop = []
         if self.rebase:  # the new base has these records in the same or a newer version
             for eli, row in list(self.rows.items()):
@@ -1335,7 +1348,7 @@ def check(target, client, log=stderr, record=True, plan=False, today=None):
     mode = "dry-run" if plan else "check"
     ctx = Context(target, client, log, today)
     try:
-        ctx.open()
+        ctx.open(reread=plan)
         try:
             changes = ctx.fetch()
         except ec.SyncError as e:
@@ -1351,6 +1364,9 @@ def check(target, client, log=stderr, record=True, plan=False, today=None):
         "notes": [ec.NOTE_CHANGE_DATE, ec.NOTE_AMENDING],
     }
     body["message"] = check_message(body, ctx)
+    if ctx.outdated:
+        body["text_outdated"] = True
+        body["message"] += " " + OUTDATED
     if ctx.rebase:
         body["base_changed"] = {"dropped_overlay_entries": len(ctx.drop)}
     if plan:
@@ -1692,6 +1708,7 @@ def _sync(ctx):
         "cursor": cursor_after,
         "seen": seen,
         "segmenter": SEGMENTER,
+        "text": TEXT_RULES,
     }
     report = {
         "generation": name,
@@ -1724,7 +1741,7 @@ def _sync(ctx):
         "changes": summary["changes"],
     }
     ctx.log(f"Buduję generację {name}…")
-    build_generation(store, ctx.active, name, apply, meta, report, ctx.log)
+    build_generation(store, ctx.parent, name, apply, meta, report, ctx.log)
     entry = store.switch(name, "sync", ctx.active)
     # The generation holds the texts now; only documents on the retry queue keep
     # their file (re-extraction without a new download).

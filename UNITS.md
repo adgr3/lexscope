@@ -31,6 +31,12 @@ Każdy segment ma flagę `tentative`. Flagi jakości v2 (`quoted_headings`, `sus
 
 Flaga `duplicate_label` obejmuje 16 094 segmenty. Powtórzenie może pochodzić z cytowanej nowelizacji, wyrażeń takich jak § 3.01., indeksów górnych spłaszczonych podczas ekstrakcji lub całego numeru Dziennika Ustaw w jednym pliku. Samo powtórzenie nie przesądza o błędzie legislacyjnym. Zgodność bajtów dotyczy tekstów po ekstrakcji. Brzmienie przepisu, grafiki, wynik OCR i daty obowiązywania wymagają odrębnej kontroli.
 
+## Indeksy górne i przypisy
+
+pdftotext i pdfium gubią położenie znaków, więc art. 21¹ stawał się art. 211. `tools/superscripts.py` rozpoznaje podniesione cyfry po rozmiarze i położeniu w PDF i zapisuje je jako znaki Unicode (`21¹`, znak przypisu `²⁾`). Podmiana jest znak za znak, więc pozycje i strony się nie zmieniają. Ten sam kod działa przy synchronizacji z ELI. Bazę wydania poprawiono narzędziem `tools/superscripts_base.py` (wpis `superscripts` w tabeli `meta`). Skany OCR nie mają takiej informacji i zostają bez zmian.
+
+`tools.quality.layout` składa tekst do czytania: wycina stopki i nagłówki stron ze środka zdania, a rozpoznane przypisy zwraca osobno (`footnotes`). Zapisany tekst zostaje bez zmian (`raw`).
+
 ## Tożsamość jednostek i rewizje
 
 `tools/identity.py` buduje `identity.sqlite` obok `units.sqlite`. Plik units.sqlite się nie zmienia, więc lookup.sqlite i wektory (powiązane z rowid i SHA-256 units.sqlite) pozostają ważne.

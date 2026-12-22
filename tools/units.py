@@ -19,6 +19,7 @@ from tools.quality import (
     text_flags,
     unsplit_reason,
 )
+from tools.superscripts import SUPERSCRIPTS, TO_PLAIN
 
 # units-v2 (B04, QUALITY.md): fallback markers, OCR "$", Roman and decimal numbers,
 # quoted amendments, flattened superscripts, Dz.U. position headings. Fragment IDs keep
@@ -140,8 +141,17 @@ def _number(label):
     return (int(m[1]), m[2]) if m else None
 
 
+def _raised(label):
+    """('Art. 40', 3) of 'Art. 40³', else None."""
+    m = re.fullmatch(rf"(.*[0-9a-z])([{SUPERSCRIPTS}]+)", label)
+    return (m[1], int(m[2].translate(TO_PLAIN))) if m else None
+
+
 def _continues(previous, label):
     """True when label could be the next own heading after previous (5 -> 6, 5 -> 5a)."""
+    x, y = _raised(previous), _raised(label)
+    if x and y:  # 40³ -> 40⁴
+        return x[0] == y[0] and y[1] == x[1] + 1
     a, b = _number(previous), _number(label)
     if not a or not b:
         return False
