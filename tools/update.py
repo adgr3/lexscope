@@ -45,6 +45,7 @@ from http.client import HTTPException
 from pathlib import Path
 
 from tools import version as ver
+from tools import winfs
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMANDS = ("update",)
@@ -859,6 +860,15 @@ def parse_json(stdout):
     return None
 
 
+def failed_steps(data):
+    """The errors of the steps setup reports as failed: setup has no top-level error."""
+    return "; ".join(
+        f"{s.get('id')}: {s['error']}"
+        for s in ((data or {}).get("execution") or {}).get("steps") or []
+        if isinstance(s, dict) and s.get("status") == "failed" and s.get("error")
+    )
+
+
 def _step(runner, name, argv, ok_codes=(0,)):
     log(f"lexscope update: {name}")
     try:
@@ -880,7 +890,12 @@ def _step(runner, name, argv, ok_codes=(0,)):
         exit_name = {5: "integrity", 6: "interrupted", 3: "blocked"}.get(code, "error")
         raise UpdateError(
             f"{name} zakończył się kodem {code}: "
-            + (err.get("message") or (out or "").strip()[-400:] or "brak wyniku"),
+            + (
+                err.get("message")
+                or failed_steps(data)
+                or (out or "").strip()[-400:]
+                or "brak wyniku"
+            ),
             f"{name}_failed",
             exit_name,
             err.get("hint")
@@ -1004,7 +1019,7 @@ def unpack(zip_path, dest, src):
                 "Rozpakowany kod różni się od manifestu.", "release_refused",
                 "integrity",
             )  # fmt: skip
-        os.replace(tmp / top, dest)
+        winfs.replace(tmp / top, dest)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return "unpacked"

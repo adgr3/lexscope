@@ -39,6 +39,8 @@ import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
 
+from tools import winfs
+
 ROOT = Path(__file__).resolve().parent.parent
 CLIENTS = ("codex", "claude", "claude-desktop", "antigravity", "generic")
 NAME = "lexscope"
@@ -605,7 +607,7 @@ def _atomic_write(target, data, mode, original):
                 "changed_meanwhile",
                 "Plik zmienił się w trakcie zapisu. Nic nie zmieniono, spróbuj ponownie.",
             )
-        os.replace(tmp, target)
+        winfs.replace(tmp, target)
     except BaseException:
         with contextlib.suppress(OSError):
             tmp.unlink()

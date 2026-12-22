@@ -20,7 +20,7 @@ from tools import version as ver
 ROOT = Path(__file__).resolve().parent
 DOC = ROOT / "agents" / "install.md"
 SPEC = ROOT / "docs" / "BETA2_INSTALL.md"
-TAG = "v0.1.0-beta.4"
+TAG = "v0.1.0-beta.5"
 VERSION = TAG[1:]
 # the only other version the page may name: the folder of a beta.2 installation, which
 # step C detects by name (beta.2 has no update command)
@@ -42,9 +42,9 @@ VARS = {"P", "C", "D", "K", "L"}
 # values with spaces and Polish letters, as on a real machine
 SAMPLE = {
     "L": "/tmp/Zażółć Gęślą/.local/share/lexscope",
-    "C": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.4",
+    "C": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.5",
     "D": "/tmp/Zażółć Gęślą/.local/share/lexscope/data",
-    "P": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.4/.venv/bin/python",
+    "P": "/tmp/Zażółć Gęślą/.local/share/lexscope/lexscope-0.1.0-beta.5/.venv/bin/python",
     "K": KEY,
     "HOME": "/tmp/Zażółć Gęślą",
     "TMPDIR": "/tmp",
@@ -143,7 +143,7 @@ class InstallDoc(unittest.TestCase):
                 start = m.start() - len("lexscope-")
                 self.assertIn(
                     self.text[start : m.end()],
-                    (OLD_FOLDER, "lexscope-0.1.0-beta.3"),
+                    (OLD_FOLDER, "lexscope-0.1.0-beta.3", "lexscope-0.1.0-beta.4"),
                     m[0],
                 )
         self.assertIn(OLD_FOLDER, self.text)

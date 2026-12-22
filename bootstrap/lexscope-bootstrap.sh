@@ -45,7 +45,7 @@
 UV_VERSION="0.13.7"
 MIN_UV="0.13.0"
 PYTHON_REQUEST="3.12"
-RELEASE_TAG="v0.1.0-beta.4"
+RELEASE_TAG="v0.1.0-beta.5"
 UV_BASE_URL="https://github.com/astral-sh/uv/releases/download"
 # SHA-256 from https://github.com/astral-sh/uv/releases/download/0.13.7/sha256.sum
 SHA_X86_64_LINUX_GNU="c5221ff41b7892bfc223543883600125f6a47fe845093e0f5bdff4f359196d83"

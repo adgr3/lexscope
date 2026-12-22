@@ -33,6 +33,8 @@ import zipfile
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from tools import winfs
+
 LAYOUT = "lexscope-vectors-2"
 KEY_RECIPE = "chunk-key-v1"
 KEY_BYTES = 16
@@ -477,7 +479,7 @@ def _sync_dir(path):
 
 
 def _replace(tmp, path):
-    os.replace(tmp, path)
+    winfs.replace(tmp, path)
     _sync_dir(path.parent)
 
 

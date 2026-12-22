@@ -46,7 +46,7 @@ param(
     [string]$Uv = '',
     [string]$UvArchive = '',
     [string]$Python = '',
-    [string]$ReleaseTag = 'v0.1.0-beta.4',
+    [string]$ReleaseTag = 'v0.1.0-beta.5',
     [string]$DevTrustKey = '',
     [string]$Target = '',
     [switch]$Semantic

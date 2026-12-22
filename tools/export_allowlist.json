@@ -191,6 +191,11 @@
    "reason": "program update: update --check against GitHub releases (or LEXSCOPE_RELEASE_ORIGIN mirror for tests), new code folder, bootstrap, MCP entry, selftest (beta.3 U07). Written for this project"
   },
   {
+   "pattern": "tools/winfs.py",
+   "component": "code",
+   "reason": "renames retried while a Windows antivirus or indexer holds a new file open (beta.5). Written for this project"
+  },
+  {
    "pattern": "tools/version.py",
    "component": "code",
    "reason": "program version and the install block of agents/install.md (beta.3 U07). Written for this project"

@@ -1,5 +1,5 @@
 {
- "allowlist_sha256": "ab8431017b959205e0b15801f1ca583fd6310f8f5417787f6c98f63a2c1dd3b4",
+ "allowlist_sha256": "c22958fd54a66ec78c22b753941cd888b4530c5eef84cc1effaa8bb93d2f9bec",
  "files": [
   {
    "path": ".gitattributes",
@@ -33,8 +33,8 @@
   },
   {
    "path": "INSTALL.md",
-   "sha256": "a5607d5c84e4d7f3430c865bf30ad19cae180abf9989d9c206e6acd5f64aa87f",
-   "size": 15863
+   "sha256": "8e7fa1a6c3e62482b72fe9cd29c3c93dd7c5195525bfe21d2869804b6f7d0bb7",
+   "size": 15880
   },
   {
    "path": "JUDGMENTS.md",
@@ -68,12 +68,12 @@
   },
   {
    "path": "PROVENANCE.json",
-   "sha256": "4324cc819673ed75edd30386763cdf65abfdf60047b8e4867f7fad9887031275",
+   "sha256": "926cb9135e7395e87e2057beadb540c666b588411def9f47538fcd60298cb8b2",
    "size": 18422
   },
   {
    "path": "README.md",
-   "sha256": "f1c6b5ad5def5d7ca05150013f26ad494de7eb02adb2ae0c901136669bc75a28",
+   "sha256": "ed05a1d1d346b65eaf375a3dc9bfe24cdbecd193e37da8008b00c96bac26c7f5",
    "size": 12106
   },
   {
@@ -133,8 +133,8 @@
   },
   {
    "path": "agents/install.md",
-   "sha256": "31406f8a2f30f35d525f504c1cc13ececc697c4c8b984d72424de790e36a859c",
-   "size": 55195
+   "sha256": "5b321fe1665faf143cd762e3fb8f9a4a1012b5992786206caa5bfb403978ba76",
+   "size": 55486
   },
   {
    "path": "agents/troubleshoot.md",
@@ -143,8 +143,8 @@
   },
   {
    "path": "agents/update.md",
-   "sha256": "647cde3d957f0fde753064e917ff8fa51432ed755612e0b363325a8dc362da74",
-   "size": 7990
+   "sha256": "e844b06fea252546b6eeb76e3be0b817ffa6791ba294a4d91245588a9529360a",
+   "size": 8044
   },
   {
    "path": "agents/usage.md",
@@ -153,18 +153,18 @@
   },
   {
    "path": "bootstrap/lexscope-bootstrap.ps1",
-   "sha256": "15e080280951bc1b801d7c503ca3ad2ee2de4d009420d5a49508e77ab359ad22",
+   "sha256": "e3e1ac722accf8c9ac566a6bfe9fbc3def1234421f251b80ec6c18b189289e50",
    "size": 30255
   },
   {
    "path": "bootstrap/lexscope-bootstrap.sh",
-   "sha256": "e0c85250c0c32210230717e957c3b78da65ccabcaaddeadd6c6d80bac43c7995",
+   "sha256": "e7101dc25aeea90866e57404ed466b163b16a6164ec223456648fc33bf8c8df6",
    "size": 25292
   },
   {
    "path": "lexscope.py",
-   "sha256": "31dd5273a4814c45f34591f7a9197e5a5ca88d485cc7c85f0d5df5bff1167f07",
-   "size": 24532
+   "sha256": "078c94fc563956a7ead0c96472fd207232769982a9ba5664aae6bd0b1f74739f",
+   "size": 25141
   },
   {
    "path": "licenses/Apache-2.0.txt",
@@ -353,8 +353,8 @@
   },
   {
    "path": "test_install_doc.py",
-   "sha256": "b278b2c6acded98b7faedf4d79f92f8f045750b619e0b619245b198f579c62ef",
-   "size": 12211
+   "sha256": "f65149b695fac53b7a0e9aed960f882faaeeb916f808c6b1638242197ee89a18",
+   "size": 12236
   },
   {
    "path": "test_installer.py",
@@ -413,8 +413,8 @@
   },
   {
    "path": "test_lexscope.py",
-   "sha256": "4aea4067a46069dd1486e5cd4aaf76e278f235b8507f989a0363fba2839203eb",
-   "size": 2329
+   "sha256": "81e54ecf6214d0df14edc58506f44ba5739dc586e29debdf6d301d81febdc5f5",
+   "size": 3101
   },
   {
    "path": "test_licences.py",
@@ -618,8 +618,8 @@
   },
   {
    "path": "test_update.py",
-   "sha256": "4215be93649770d2f4b4e3fa9d404cd7264746ece2c06b55321ba90effc3c305",
-   "size": 37265
+   "sha256": "d6ea02222f76db2ebe198128545a7180e7817b895e44ba34c1acdcdd12f47e26",
+   "size": 37954
   },
   {
    "path": "test_user_judgments.py",
@@ -640,6 +640,11 @@
    "path": "test_versions_cases.json",
    "sha256": "195522b589d6276345b0b91f8759277fc65428150f94568b9f1c58151029352c",
    "size": 16237
+  },
+  {
+   "path": "test_winfs.py",
+   "sha256": "165e0d734dd55d6e655c209a2c8d645645244b121d9bae815ebfd453f13a798f",
+   "size": 1628
   },
   {
    "path": "tools/audit_acts.py",
@@ -753,8 +758,8 @@
   },
   {
    "path": "tools/export_allowlist.json",
-   "sha256": "ab8431017b959205e0b15801f1ca583fd6310f8f5417787f6c98f63a2c1dd3b4",
-   "size": 20591
+   "sha256": "c22958fd54a66ec78c22b753941cd888b4530c5eef84cc1effaa8bb93d2f9bec",
+   "size": 20781
   },
   {
    "path": "tools/export_public/AGENTS.md",
@@ -823,8 +828,8 @@
   },
   {
    "path": "tools/installer.py",
-   "sha256": "d164d3bfc746b8cb8ed96ed0b5c28d0f513fcf3f4d9a4dd7665e918f0d865079",
-   "size": 63763
+   "sha256": "378a0bf49a22fe5c64a383b14aa93e23827f465c3503a96c23badba4d240cb8c",
+   "size": 63796
   },
   {
    "path": "tools/juddges_hf.json",
@@ -868,8 +873,8 @@
   },
   {
    "path": "tools/judgments_index.py",
-   "sha256": "552a7be95ed0a90f5da946986bef81edcaa7670ab73fd78dde8d25e4fc6aedf3",
-   "size": 56620
+   "sha256": "3546a387bbf641a93c2ebdb7ff18d2b719fdacaad72e481b0a88ad88aaa2d789",
+   "size": 56651
   },
   {
    "path": "tools/judgments_quality.py",
@@ -903,8 +908,8 @@
   },
   {
    "path": "tools/mcp_config.py",
-   "sha256": "2b241dff8050612ca51e7e3846fd7c68e20a62d844cf477f349f58a6f92011eb",
-   "size": 34083
+   "sha256": "81aa7552672b00218601ed462b1d22dfc1087cf370901bdce4b1470cdb39b0ab",
+   "size": 34111
   },
   {
    "path": "tools/mcp_tools.py",
@@ -913,8 +918,8 @@
   },
   {
    "path": "tools/model_fetch.py",
-   "sha256": "c7f854306e42334b953426e8ecdd0f075e3daeb9579610058024f93796dc64db",
-   "size": 20094
+   "sha256": "d18242562102a744af6ed0997f2f7088fa6477ce29fa6827e08168d6fa4f24cb",
+   "size": 20133
   },
   {
    "path": "tools/model_manifest.json",
@@ -938,8 +943,8 @@
   },
   {
    "path": "tools/overlay.py",
-   "sha256": "0f7bf8e6ad5afaebf81a4ac4b52128832d354c3931ddf6e9e33e3d49a5645c61",
-   "size": 79746
+   "sha256": "555bad2dc34ac86b2a5b35aff8f7ec3e3c867d0e3351278f99b2ab2df6c0f031",
+   "size": 79776
   },
   {
    "path": "tools/package_keys.json",
@@ -948,8 +953,8 @@
   },
   {
    "path": "tools/packages.py",
-   "sha256": "e442530a87f316d653cc209aeb25ca04f46cf9e02ff042660d8d7da0889f93d4",
-   "size": 80560
+   "sha256": "623d6a1ae9dccfbdf2d32a614bf049229edd5d17179c273827e14bed9b380194",
+   "size": 80579
   },
   {
    "path": "tools/pdftext.py",
@@ -963,8 +968,8 @@
   },
   {
    "path": "tools/pipeline.py",
-   "sha256": "b3ff82ecf0639e5a7337abb8311bd7300d245d6ebe0048d494ecb04ba25bef62",
-   "size": 88881
+   "sha256": "d7531fbcf0dbdd4bc18fc7954cef9b3fadb1a54b316953e6efcc48d65bc97021",
+   "size": 88963
   },
   {
    "path": "tools/prepare.py",
@@ -993,8 +998,8 @@
   },
   {
    "path": "tools/project.py",
-   "sha256": "23de80ae56183af70134388a4c8ab89b3bcb9ffba393ba5ef78795a0f1a9e895",
-   "size": 51553
+   "sha256": "7489746d1424d69d86bc9e54e92e2c2f1089a112c05ad63fb7d8760e770566ce",
+   "size": 51710
   },
   {
    "path": "tools/public_export.py",
@@ -1048,8 +1053,8 @@
   },
   {
    "path": "tools/release_dist.py",
-   "sha256": "6012f1fa9e343133f1bbe3af850f61ed15203bdb9b563257507d1bed9871d1bb",
-   "size": 39682
+   "sha256": "e2e1be05eaa1e1e8b95bb27504022372ce3fa393161d6c3138a57415ddb2b7ae",
+   "size": 39695
   },
   {
    "path": "tools/release_gate.py",
@@ -1133,18 +1138,18 @@
   },
   {
    "path": "tools/update.py",
-   "sha256": "cf526398a179a4037125724e5774f9cf5d7b7557a6b6f4d85d4b2c8910e25dd1",
-   "size": 53026
+   "sha256": "348bf3d8072bb895ad640c8da0e7e290977466ca79d9b603f93765209fd6cf00",
+   "size": 53491
   },
   {
    "path": "tools/user_judgments.py",
-   "sha256": "c50e341629540e6af9c4d407f72ae64bc5890332e49dbd652a8378582af6dfc3",
-   "size": 58914
+   "sha256": "467eb64e8d968e3420a856594125408d4285ba224b32496d226c0d70b23ca125",
+   "size": 58934
   },
   {
    "path": "tools/vecstore.py",
-   "sha256": "2ad19842f56aae3310092b51b7ebdad759d03bcb48ef335a195cc0e6ea818ee6",
-   "size": 29315
+   "sha256": "fbb6df5cf026fe8dc6a8630bdb24a766374c8f6899bed86532bc63f38093c1ce",
+   "size": 29343
   },
   {
    "path": "tools/vectors.py",
@@ -1158,7 +1163,7 @@
   },
   {
    "path": "tools/version.py",
-   "sha256": "b0235dee3a751d8f9f803ae999d01f540f0a27b5098487cd903e9e7b1c78b074",
+   "sha256": "9a7acf656eb173ab02138af4a53049b07fd08ecb81f85c4b7c0942117b959d66",
    "size": 2960
   },
   {
@@ -1170,6 +1175,11 @@
    "path": "tools/viewer.py",
    "sha256": "df29cd08758a10061dfcffc851dfcf7615ea736e152b5d74648a1e88e39c1813",
    "size": 12111
+  },
+  {
+   "path": "tools/winfs.py",
+   "sha256": "43ffe5d0a554d741a771caa143cbb68c2a95b5441d5738501aa744775bddb337",
+   "size": 1066
   },
   {
    "path": "uv.lock",
@@ -1203,5 +1213,5 @@
   }
  ],
  "schema": "lexscope-export-1",
- "total_bytes": 5008165
+ "total_bytes": 5014451
 }

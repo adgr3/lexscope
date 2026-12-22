@@ -56,7 +56,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 
-from tools import project
+from tools import project, winfs
 
 ROOT = Path(__file__).resolve().parent.parent
 KEYS = Path(__file__).with_name("package_keys.json")
@@ -1249,7 +1249,7 @@ def _build(
                 info = _info(f"{PAYLOAD}/{e['path']}", e["size"])
                 with src.open("rb") as f:
                     tar.addfile(info, f)
-    os.replace(tmp, out)
+    winfs.replace(tmp, out)
     return {
         "package": str(out),
         "component": component,
@@ -1481,7 +1481,7 @@ def compose(target, chosen, name=None):
     final.parent.mkdir(parents=True, exist_ok=True)
     if final.exists():  # an older, different composition under the same name
         raise PackageError(f"{final} exists and differs; remove it by hand")
-    os.replace(staging, final)
+    winfs.replace(staging, final)
     _fsync_dir(final.parent)
     return final, True
 
@@ -1515,7 +1515,7 @@ def local_lookup(target, entry):
             _link(base / PAYLOAD / name, work / name)
         with heartbeat("spis słów"):
             retrieval.index(work)
-        os.replace(work / "lookup.sqlite", done)
+        winfs.replace(work / "lookup.sqlite", done)
         _fsync_dir(done.parent)
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -1659,7 +1659,7 @@ def install(
                 try:
                     counts = stage(pkg, staging, reuse, full, log)
                     final.parent.mkdir(parents=True, exist_ok=True)
-                    os.replace(staging, final)
+                    winfs.replace(staging, final)
                     _fsync_dir(final.parent)
                 except BaseException:
                     shutil.rmtree(staging, ignore_errors=True)

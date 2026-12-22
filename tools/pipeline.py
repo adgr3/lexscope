@@ -37,6 +37,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from tools import winfs
+
 ROOT = Path(__file__).resolve().parent.parent
 MARKER = Path(os.environ.get("LEXSCOPE_ACTIVE") or ROOT / "data/releases/ACTIVE")
 TOKENIZER = ROOT / "data/tokenizer/qwen.json"
@@ -153,7 +155,7 @@ def write_atomic(path, data):
         f.write(data)
         f.flush()
         os.fsync(f.fileno())
-    os.replace(tmp, path)
+    winfs.replace(tmp, path)
     with contextlib.suppress(OSError):
         fd = os.open(path.parent, os.O_RDONLY)
         try:
@@ -184,7 +186,7 @@ def link(src, dest):
     except OSError:
         shutil.copy2(src, tmp)
         how = "copied"
-    os.replace(tmp, dest)
+    winfs.replace(tmp, dest)
     return how
 
 
@@ -365,8 +367,8 @@ class Lock:
         raise PipelineError(f"Cannot lock {self.path}")
 
     def __exit__(self, *exc):
-        if self.f is None:
-            with contextlib.suppress(FileNotFoundError):
+        if self.f is None:  # a lock file a scanner holds open is stale to the next run
+            with contextlib.suppress(OSError):
                 self.path.unlink()
             return
         self.f.seek(0)

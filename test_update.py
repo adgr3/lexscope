@@ -702,6 +702,17 @@ class UpdateTests(UpdateBase):
         self.assertEqual(info["program"]["version"], NEW)
         self.assertIn("program_rollback", info["commands"])
 
+    def test_failed_setup_step_shows_its_error(self):
+        """setup reports a failed step in execution.steps, not in a top-level error."""
+        report = {"ok": False, "execution": {
+            "steps": [{"id": "update_acts", "status": "failed",
+                       "error": "[WinError 5] Odmowa dostępu"},
+                      {"id": "verify", "status": "not_run"}],
+            "network": {"allowed": False}, "note": "x" * 900}}  # fmt: skip
+        with quiet(), self.assertRaises(up.UpdateError) as e:
+            up._step(lambda argv: (1, json.dumps(report, indent=1)), "setup", ["py"])
+        self.assertIn("update_acts: [WinError 5] Odmowa dostępu", str(e.exception))
+
     def test_interrupted_then_resumed(self):
         runner = StubRunner(self.home, self.target, fail="mcp-config")
         self.assertEqual(self.update_error(runner=runner)[1], "interrupted")

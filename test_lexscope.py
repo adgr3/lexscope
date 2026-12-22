@@ -1,5 +1,7 @@
 import json
+import os
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -9,6 +11,19 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 import lexscope as law
+
+
+class RedirectedOutput(unittest.TestCase):
+    def test_superscripts_when_the_code_page_has_none(self):
+        """Windows, output to a pipe or file: cp1250 has no ¹²³."""
+        code = ("import io, sys, lexscope\n"
+                "sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='cp1250')\n"
+                "lexscope.utf8_output()\n"
+                "print('art. 21¹ zł')")  # fmt: skip
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONIOENCODING"}
+        p = subprocess.run([sys.executable, "-c", code], capture_output=True, env=env,
+                           cwd=Path(law.__file__).parent, check=False)  # fmt: skip
+        self.assertEqual(p.stdout.decode("utf-8").strip(), "art. 21¹ zł", p.stderr)
 
 
 class Tests(unittest.IsolatedAsyncioTestCase):

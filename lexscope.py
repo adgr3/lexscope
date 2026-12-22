@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -372,7 +373,21 @@ def build_parser():
     return parser
 
 
+def utf8_output():
+    """Redirected output is always UTF-8. On Windows Python would take the ANSI code page
+    (cp1250), which has no ¹²³, so printing art. 21¹ stopped with UnicodeEncodeError.
+    A console and an explicit PYTHONIOENCODING stay as they are."""
+    if os.environ.get("PYTHONIOENCODING"):
+        return
+    for stream in (sys.stdout, sys.stderr):
+        name = (getattr(stream, "encoding", None) or "").lower().replace("_", "-")
+        if name in ("", "utf-8", "utf8") or stream.isatty():
+            continue
+        stream.reconfigure(encoding="utf-8")
+
+
 def main():
+    utf8_output()
     from tools import (
         judgment_sources,
         lifecycle,

@@ -19,8 +19,8 @@ Zainstaluj mi LexScope według https://mkardas.com/prawo.md i sprawdź, czy mog�
 ## Co możesz napisać asystentowi
 
 <!-- project:install -->
-**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydanie testowe 0.1.0-beta.4:
-https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.4.
+**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydanie testowe 0.1.0-beta.5:
+https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.5.
 
 Otwórz pusty folder na komputerze w ChatGPT Desktop (Codex), Claude Desktop (Code) lub Google Antigravity i wklej do rozmowy jedno zdanie. Nie musisz znać wersji, folderów ani poleceń.
 
@@ -50,7 +50,7 @@ Zsynchronizuj mi prawo. Pobierz najnowsze ustawy i rozporządzenia.
 
 Dwa ostatnie zdania działają w aplikacji, do której dodano LexScope. Jeśli asystent nie wie, o co chodzi, dopisz „według https://mkardas.com/prawo.md”.
 
-Pod tym adresem jest ta sama instrukcja co https://github.com/mateuszkardas/lexscope/blob/v0.1.0-beta.4/agents/install.md.
+Pod tym adresem jest ta sama instrukcja co https://github.com/mateuszkardas/lexscope/blob/v0.1.0-beta.5/agents/install.md.
 <!-- /project:install -->
 
 ## Najpierw sprawdź, gdzie działa asystent
@@ -125,7 +125,7 @@ Najpierw sprawdź, czy jest nowsza wersja (aneks, krok N, pierwszy wiersz). To n
 
 > Jest nowsza wersja LexScope (testowa). Pobiorę około 250 MB: nowy program i poprawioną bazę przepisów. Ustawienia zostaną. Zaktualizuję wpis LexScope w Codexie i zrobię kopię zapasową. Potem trzeba będzie ponownie uruchomić aplikację. Czy mogę zaktualizować?
 
-Po zgodzie wykonaj bez kolejnych pytań krok N aneksu (instalacja z poleceniem `update`) albo kroki D, E, F, H i G (beta.1 i beta.2). Przy włączonym wyszukiwaniu po znaczeniu dolicz ok. 1,43 GB, bo wektory są związane z tekstem przepisów. Na koniec powiedz krótko: z jakiej na jaką wersję, wynik testu (zdanie z `answer`), co zostało (ustawienia, wyszukiwanie po znaczeniu, przepisy, jeśli wydanie ich nie zmienia) i którą aplikację trzeba uruchomić ponownie. Stary folder programu zostaje na wypadek problemów. Jego usunięcie zaproponuj dopiero, gdy nowa wersja działa w aplikacji.
+Po zgodzie wykonaj bez kolejnych pytań krok N aneksu (instalacja z poleceniem `update`) albo kroki D, E, F, H i G (beta.1 i beta.2). Przy przejściu z beta.4 baza się nie zmienia: podaj ok. 60 MB i pomiń zdanie o poprawionej bazie. Przy przejściu ze starszych wersji i włączonym wyszukiwaniu po znaczeniu dolicz ok. 1,43 GB, bo wektory są związane z tekstem przepisów. Na koniec powiedz krótko: z jakiej na jaką wersję, wynik testu (zdanie z `answer`), co zostało (ustawienia, wyszukiwanie po znaczeniu, przepisy, jeśli wydanie ich nie zmienia) i którą aplikację trzeba uruchomić ponownie. Stary folder programu zostaje na wypadek problemów. Jego usunięcie zaproponuj dopiero, gdy nowa wersja działa w aplikacji.
 
 ### 8. Sprawdzenie zmian w prawie
 
@@ -154,7 +154,7 @@ Synchronizacja pobiera dokumenty z eli.gov.pl, więc zawsze najpierw zapytaj o z
 <!-- project:install-annex -->
 ## Aneks wykonawczy dla agenta
 
-Wydanie: **LexScope 0.1.0-beta.4**, tag `v0.1.0-beta.4`. Strona wydania: https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.4. Polecenia sprawdzono na Linuksie (ścieżki ze spacjami i polskimi literami). Wersje dla PowerShell 5.1 i 7 piszemy z myślą o Windows 10 i 11.
+Wydanie: **LexScope 0.1.0-beta.5**, tag `v0.1.0-beta.5`. Strona wydania: https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.5. Polecenia sprawdzono na Linuksie (ścieżki ze spacjami i polskimi literami). Wersje dla PowerShell 5.1 i 7 piszemy z myślą o Windows 10 i 11.
 
 ### A. Zasady wykonania
 
@@ -173,7 +173,7 @@ Domyślne miejsce, zapisywalne bez administratora:
 | macOS | `~/Library/Application Support/LexScope` |
 | Linux | `$XDG_DATA_HOME/lexscope`, domyślnie `~/.local/share/lexscope` |
 
-Kod tej wersji trafia do `L/lexscope-0.1.0-beta.4`, a dane do `L/data`. Każda wersja programu ma własny folder, dane są wspólne. Instalacja z beta.1 trzymała kod w `~/lexscope`, a dane w `~/lexscope/data`. Wiersze ze zmiennymi wykrywają ją i używają tych samych danych.
+Kod tej wersji trafia do `L/lexscope-0.1.0-beta.5`, a dane do `L/data`. Każda wersja programu ma własny folder, dane są wspólne. Instalacja z beta.1 trzymała kod w `~/lexscope`, a dane w `~/lexscope/data`. Wiersze ze zmiennymi wykrywają ją i używają tych samych danych.
 
 ### B. Klucz testowy i granice zaufania
 
@@ -185,7 +185,7 @@ PowerShell:
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 $PSVersionTable.PSVersion.ToString(); [Environment]::OSVersion.VersionString; $env:PROCESSOR_ARCHITECTURE; [Math]::Round((Get-PSDrive -Name $env:LOCALAPPDATA.Substring(0,1)).Free / 1GB, 1)
 "L=$L"; "D=$D"; "kod: $(Test-Path -LiteralPath $P)"; "dane: $(Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE'))"
@@ -197,7 +197,7 @@ Linux i macOS:
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 uname -sm; df -h "$HOME" | tail -1; for x in curl wget unzip sha256sum shasum python3; do command -v "$x"; done
 echo "L=$L"; echo "D=$D"; ls -d "$P" "$D/releases/ACTIVE" "$HOME/.codex" "$HOME/.config/Claude" "$HOME/Library/Application Support/Claude" "$HOME/.gemini" "$HOME/.claude.json" 2>&1
@@ -209,9 +209,9 @@ ls -d "$L"/lexscope-*/ 2>&1
 | Wynik | Stan | Dalej |
 |---|---|---|
 | brak danych | LexScope nie jest zainstalowany | zgoda na instalację, potem D, E, F, G, H |
-| są dane i jest kod | jest program 0.1.0-beta.4 albo nowszy; `update --check` poda, która wersja obsługuje dane | krok N; kroków D–F nie wykonuj |
-| są dane, brak kodu, w folderach programu wersja nowsza niż 0.1.0-beta.4 | instalacja nowsza niż ta strona | w wierszu ze zmiennymi wpisz w `C` nazwę tego folderu, potem krok N |
-| są dane, brak kodu, jest folder `lexscope-0.1.0-beta.3` | wersja beta.3, ma polecenie `update` | w wierszu ze zmiennymi wpisz w `C` nazwę tego folderu, potem krok N |
+| są dane i jest kod | jest program 0.1.0-beta.5 albo nowszy; `update --check` poda, która wersja obsługuje dane | krok N; kroków D–F nie wykonuj |
+| są dane, brak kodu, w folderach programu wersja nowsza niż 0.1.0-beta.5 | instalacja nowsza niż ta strona | w wierszu ze zmiennymi wpisz w `C` nazwę tego folderu, potem krok N |
+| są dane, brak kodu, jest folder `lexscope-0.1.0-beta.4` albo `lexscope-0.1.0-beta.3` | wersja beta.4 albo beta.3, ma polecenie `update` | w wierszu ze zmiennymi wpisz w `C` nazwę nowszego z tych folderów, potem krok N |
 | są dane, brak kodu, jest folder `lexscope-0.1.0-beta.2` albo `D` to `~/lexscope/data` (beta.1) | starsza wersja, bez polecenia `update` | zgoda na aktualizację, potem D, E, F, H, G |
 
 Folder tej wersji bez `.venv` to przerwana instalacja albo aktualizacja. Traktuj go jak brak kodu: kroki D–F wznowią pracę. Kod w checkoucie Git aktualizuje się przez `git pull --ff-only` i bootstrap tego folderu, nie przez tę stronę. Klienta rozpoznaj po folderach konfiguracji: `.codex` oznacza Codexa, `Claude` oznacza Claude Desktop, `.gemini` oznacza Antigravity, a `.claude.json` oznacza Claude Code. Jeśli działasz w Codexie, klientem jest `codex`.
@@ -222,19 +222,19 @@ Zgodę zbierasz raz, przed tym krokiem. Nowa instalacja: pobranie około 250 MB 
 
 Pobierz ZIP kodu wydania i jego sumę SHA-256. Porównaj sumę, zanim cokolwiek rozpakujesz. Adresy:
 
-- https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.4/lexscope-0.1.0-beta.4-source.zip
-- https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.4/lexscope-0.1.0-beta.4-source.zip.sha256
-- podpisany manifest: https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.4/lexscope-release.json i https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.4/lexscope-release.sig (czyta je krok E)
+- https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.5/lexscope-0.1.0-beta.5-source.zip
+- https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.5/lexscope-0.1.0-beta.5-source.zip.sha256
+- podpisany manifest: https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.5/lexscope-release.json i https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.5/lexscope-release.sig (czyta je krok E)
 
 PowerShell:
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
-$U = 'https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.4'; $Z = Join-Path $L 'lexscope-0.1.0-beta.4-source.zip'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$U = 'https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.5'; $Z = Join-Path $L 'lexscope-0.1.0-beta.5-source.zip'
 New-Item -ItemType Directory -Force -Path $L | Out-Null
-Invoke-WebRequest -UseBasicParsing -Uri "$U/lexscope-0.1.0-beta.4-source.zip" -OutFile $Z
-Invoke-WebRequest -UseBasicParsing -Uri "$U/lexscope-0.1.0-beta.4-source.zip.sha256" -OutFile "$Z.sha256"
+Invoke-WebRequest -UseBasicParsing -Uri "$U/lexscope-0.1.0-beta.5-source.zip" -OutFile $Z
+Invoke-WebRequest -UseBasicParsing -Uri "$U/lexscope-0.1.0-beta.5-source.zip.sha256" -OutFile "$Z.sha256"
 $want = ((Get-Content -LiteralPath "$Z.sha256" -Raw).Trim() -split '\s+')[0]; $got = (Get-FileHash -LiteralPath $Z -Algorithm SHA256).Hash.ToLower()
 if ($got -ne $want) { Remove-Item -LiteralPath $Z; throw "SHA-256 ZIP-a nie zgadza sie: $got" } else { "SHA-256 zgodne: $got" }
 Expand-Archive -LiteralPath $Z -DestinationPath $L -Force
@@ -244,14 +244,14 @@ Linux i macOS:
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
-U=https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.4; Z="$L/lexscope-0.1.0-beta.4-source.zip"
-mkdir -p "$L" && cd "$L" && curl -fL --retry 3 -o "$Z" "$U/lexscope-0.1.0-beta.4-source.zip" && curl -fL --retry 3 -o "$Z.sha256" "$U/lexscope-0.1.0-beta.4-source.zip.sha256"
-cd "$L" && if command -v sha256sum >/dev/null; then sha256sum -c lexscope-0.1.0-beta.4-source.zip.sha256; else shasum -a 256 -c lexscope-0.1.0-beta.4-source.zip.sha256; fi
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+U=https://github.com/mateuszkardas/lexscope/releases/download/v0.1.0-beta.5; Z="$L/lexscope-0.1.0-beta.5-source.zip"
+mkdir -p "$L" && cd "$L" && curl -fL --retry 3 -o "$Z" "$U/lexscope-0.1.0-beta.5-source.zip" && curl -fL --retry 3 -o "$Z.sha256" "$U/lexscope-0.1.0-beta.5-source.zip.sha256"
+cd "$L" && if command -v sha256sum >/dev/null; then sha256sum -c lexscope-0.1.0-beta.5-source.zip.sha256; else shasum -a 256 -c lexscope-0.1.0-beta.5-source.zip.sha256; fi
 unzip -q -o "$Z" -d "$L" || python3 -m zipfile -e "$Z" "$L"
 ```
 
-Jeśli nie ma `curl`, użyj `wget -O "$Z" "$U/lexscope-0.1.0-beta.4-source.zip"` (i tak samo dla `.sha256`). Rozbieżna suma oznacza, że plik jest uszkodzony albo podmieniony. Usuń go, pobierz jeszcze raz, a przy drugiej rozbieżności przerwij. Plan awaryjny, gdy zasobu ZIP brakuje: ZIP tagu z GitHuba https://github.com/mateuszkardas/lexscope/archive/refs/tags/v0.1.0-beta.4.zip zapisany jako `L/lexscope-0.1.0-beta.4-github.zip`. Ma ten sam folder główny `lexscope-0.1.0-beta.4`. Nie ma pliku `.sha256`, więc sprawdza go dopiero krok E. Wynik `same_tree: true` przy `same_bytes: false` jest wtedy poprawny. Folder starszej wersji zostaje obok, bez zmian.
+Jeśli nie ma `curl`, użyj `wget -O "$Z" "$U/lexscope-0.1.0-beta.5-source.zip"` (i tak samo dla `.sha256`). Rozbieżna suma oznacza, że plik jest uszkodzony albo podmieniony. Usuń go, pobierz jeszcze raz, a przy drugiej rozbieżności przerwij. Plan awaryjny, gdy zasobu ZIP brakuje: ZIP tagu z GitHuba https://github.com/mateuszkardas/lexscope/archive/refs/tags/v0.1.0-beta.5.zip zapisany jako `L/lexscope-0.1.0-beta.5-github.zip`. Ma ten sam folder główny `lexscope-0.1.0-beta.5`. Nie ma pliku `.sha256`, więc sprawdza go dopiero krok E. Wynik `same_tree: true` przy `same_bytes: false` jest wtedy poprawny. Folder starszej wersji zostaje obok, bez zmian.
 
 ### E. Środowisko Pythona i weryfikacja podpisu
 
@@ -261,22 +261,22 @@ PowerShell:
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 powershell -NoProfile -ExecutionPolicy Bypass -File "$C\bootstrap\lexscope-bootstrap.ps1" -Check -Target $D
 powershell -NoProfile -ExecutionPolicy Bypass -File "$C\bootstrap\lexscope-bootstrap.ps1" -Target $D -DevTrustKey $K
-& $P "$C\lexscope.py" package source-verify --release-tag v0.1.0-beta.4 --zip "$L\lexscope-0.1.0-beta.4-source.zip" --dev --dev-trust-key $K --json
+& $P "$C\lexscope.py" package source-verify --release-tag v0.1.0-beta.5 --zip "$L\lexscope-0.1.0-beta.5-source.zip" --dev --dev-trust-key $K --json
 ```
 
 Linux i macOS:
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 sh "$C/bootstrap/lexscope-bootstrap.sh" --check --target "$D"
 sh "$C/bootstrap/lexscope-bootstrap.sh" --target "$D" --dev-trust-key "$K"
-"$P" "$C/lexscope.py" package source-verify --release-tag v0.1.0-beta.4 --zip "$L/lexscope-0.1.0-beta.4-source.zip" --dev --dev-trust-key "$K" --json
+"$P" "$C/lexscope.py" package source-verify --release-tag v0.1.0-beta.5 --zip "$L/lexscope-0.1.0-beta.5-source.zip" --dev --dev-trust-key "$K" --json
 ```
 
 `source-verify` sprawdza podpis manifestu wydania kluczem `K`. Potem porównuje ZIP i rozpakowany kod z wpisem `source` w manifeście. Oczekiwany wynik: `"ok": true`, `zip.same_bytes: true` (albo tylko `same_tree: true` przy ZIP-ie tagu) oraz `code.ok: true`. Inny wynik oznacza, że nie wolno instalować. Bootstrap z kodem 3 i `error.hint` oznacza brak miejsca, nieobsługiwaną platformę albo brak narzędzia. Przekaż użytkownikowi samą wskazówkę.
@@ -289,20 +289,20 @@ PowerShell:
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
-& $P "$C\lexscope.py" setup --dry-run --target $D --profile basic --release-tag v0.1.0-beta.4 --dev --dev-trust-key $K --non-interactive --json
-& $P "$C\lexscope.py" setup --target $D --profile basic --release-tag v0.1.0-beta.4 --release-download --dev --dev-trust-key $K --non-interactive --json
+& $P "$C\lexscope.py" setup --dry-run --target $D --profile basic --release-tag v0.1.0-beta.5 --dev --dev-trust-key $K --non-interactive --json
+& $P "$C\lexscope.py" setup --target $D --profile basic --release-tag v0.1.0-beta.5 --release-download --dev --dev-trust-key $K --non-interactive --json
 ```
 
 Linux i macOS:
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
-"$P" "$C/lexscope.py" setup --dry-run --target "$D" --profile basic --release-tag v0.1.0-beta.4 --dev --dev-trust-key "$K" --non-interactive --json
-"$P" "$C/lexscope.py" setup --target "$D" --profile basic --release-tag v0.1.0-beta.4 --release-download --dev --dev-trust-key "$K" --non-interactive --json
+"$P" "$C/lexscope.py" setup --dry-run --target "$D" --profile basic --release-tag v0.1.0-beta.5 --dev --dev-trust-key "$K" --non-interactive --json
+"$P" "$C/lexscope.py" setup --target "$D" --profile basic --release-tag v0.1.0-beta.5 --release-download --dev --dev-trust-key "$K" --non-interactive --json
 ```
 
 Plan to pierwszy z dwóch wierszy z `setup`, instalacja to drugi. Przy aktualizacji ze starszej wersji plan pokaże `keep` dla przepisów i znalezisk, jeśli wydanie ich nie zmienia. Instalacja trwa wtedy ułamek sekundy. Wybór wyszukiwania po znaczeniu zostaje, a setup zapisuje w ustawieniach instalacji nową wersję programu. Przerwanie (kod 6) i błąd sieci: powtórz drugi wiersz. Ponowne uruchomienie po sukcesie niczego nie pobiera.
@@ -311,14 +311,14 @@ Plan to pierwszy z dwóch wierszy z `setup`, instalacja to drugi. Przy aktualiza
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 & $P "$C\lexscope.py" selftest --target $D --json
 ```
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 "$P" "$C/lexscope.py" selftest --target "$D" --json
 ```
@@ -331,7 +331,7 @@ if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 & $P "$C\lexscope.py" clients --target $D --json
 & $P "$C\lexscope.py" mcp-config codex --target $D --json
@@ -340,7 +340,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Pa
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 "$P" "$C/lexscope.py" clients --target "$D" --json
 "$P" "$C/lexscope.py" mcp-config codex --target "$D" --json
@@ -362,20 +362,20 @@ Mów rozdzielnie, co sprawdzono. „Wyszukiwarka działa z terminala” znaczy, 
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 & $P "$C\lexscope.py" doctor --target $D --json
 & $P "$C\lexscope.py" setup --verify --target $D --json
-& $P "$C\lexscope.py" setup --repair --target $D --release-tag v0.1.0-beta.4 --release-download --dev --dev-trust-key $K --non-interactive --json
+& $P "$C\lexscope.py" setup --repair --target $D --release-tag v0.1.0-beta.5 --release-download --dev --dev-trust-key $K --non-interactive --json
 ```
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 "$P" "$C/lexscope.py" doctor --target "$D" --json
 "$P" "$C/lexscope.py" setup --verify --target "$D" --json
-"$P" "$C/lexscope.py" setup --repair --target "$D" --release-tag v0.1.0-beta.4 --release-download --dev --dev-trust-key "$K" --non-interactive --json
+"$P" "$C/lexscope.py" setup --repair --target "$D" --release-tag v0.1.0-beta.5 --release-download --dev --dev-trust-key "$K" --non-interactive --json
 ```
 
 `--verify` niczego nie zmienia. `--repair` pobiera tylko uszkodzone części i zachowuje stare do czasu udanej wymiany. Brak `.venv` albo błąd importu: uruchom ponownie bootstrap z kroku E. Brak `ACTIVE`: powtórz krok F. Uszkodzona synchronizacja nie dotyka wydania bazowego: `sync --rollback` (krok O) wraca do poprzedniej generacji.
@@ -386,7 +386,7 @@ Najpierw `--dry-run`: pokaż `plan.target.remove`, `plan.mcp_entries`, `plan.fin
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 & $P "$C\lexscope.py" uninstall --target $D --dry-run --json
 $R = & $P "$C\lexscope.py" uninstall --target $D --yes --json | Out-String | ConvertFrom-Json; $R.status
@@ -395,7 +395,7 @@ if ($R.plan.finish) { Invoke-Expression $R.plan.finish.powershell }
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 "$P" "$C/lexscope.py" uninstall --target "$D" --dry-run --json
 "$P" "$C/lexscope.py" uninstall --target "$D" --yes --json > "${TMPDIR:-/tmp}/lexscope-uninstall.json"; cat "${TMPDIR:-/tmp}/lexscope-uninstall.json"
@@ -413,21 +413,21 @@ Tylko na wyraźną prośbę, po udanej instalacji podstawowej. Wektory korpusu s
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 powershell -NoProfile -ExecutionPolicy Bypass -File "$C\bootstrap\lexscope-bootstrap.ps1" -Target $D -DevTrustKey $K -Semantic
-& $P "$C\lexscope.py" setup --dry-run --target $D --semantic small --release-tag v0.1.0-beta.4 --dev --dev-trust-key $K --non-interactive --json
-& $P "$C\lexscope.py" setup --target $D --semantic small --release-tag v0.1.0-beta.4 --release-download --ollama-pull --dev --dev-trust-key $K --non-interactive --json
+& $P "$C\lexscope.py" setup --dry-run --target $D --semantic small --release-tag v0.1.0-beta.5 --dev --dev-trust-key $K --non-interactive --json
+& $P "$C\lexscope.py" setup --target $D --semantic small --release-tag v0.1.0-beta.5 --release-download --ollama-pull --dev --dev-trust-key $K --non-interactive --json
 & $P "$C\lexscope.py" --target $D find "ochrona życia prywatnego" --mode semantic --limit 3
 ```
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 sh "$C/bootstrap/lexscope-bootstrap.sh" --target "$D" --dev-trust-key "$K" --semantic
-"$P" "$C/lexscope.py" setup --dry-run --target "$D" --semantic small --release-tag v0.1.0-beta.4 --dev --dev-trust-key "$K" --non-interactive --json
-"$P" "$C/lexscope.py" setup --target "$D" --semantic small --release-tag v0.1.0-beta.4 --release-download --ollama-pull --dev --dev-trust-key "$K" --non-interactive --json
+"$P" "$C/lexscope.py" setup --dry-run --target "$D" --semantic small --release-tag v0.1.0-beta.5 --dev --dev-trust-key "$K" --non-interactive --json
+"$P" "$C/lexscope.py" setup --target "$D" --semantic small --release-tag v0.1.0-beta.5 --release-download --ollama-pull --dev --dev-trust-key "$K" --non-interactive --json
 "$P" "$C/lexscope.py" --target "$D" find "ochrona życia prywatnego" --mode semantic --limit 3
 ```
 
@@ -457,11 +457,11 @@ Jeśli w rozmowie masz narzędzia LexScope (aplikacja z dodanym serwerem MCP), m
 
 ### N. Aktualizacja programu (beta.3 i nowsze)
 
-Dla instalacji od beta.3 (krok C). Jeśli jest w niej beta.3, wpisz w `C` folder `lexscope-0.1.0-beta.3`. Starsze wersje nie mają polecenia `update`: aktualizuj je krokami D, E, F, H, G.
+Dla instalacji od beta.3 (krok C). Jeśli jest w niej beta.4 albo beta.3, wpisz w `C` folder `lexscope-0.1.0-beta.4` albo `lexscope-0.1.0-beta.3`, nowszy z obecnych. Starsze wersje nie mają polecenia `update`: aktualizuj je krokami D, E, F, H, G.
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 & $P "$C\lexscope.py" update --check --target $D --json
 & $P "$C\lexscope.py" update --target $D --json
@@ -470,7 +470,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Pa
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 "$P" "$C/lexscope.py" update --check --target "$D" --json
 "$P" "$C/lexscope.py" update --target "$D" --json
@@ -479,7 +479,7 @@ if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]
 
 Pierwszy wiersz pyta GitHub o najnowsze wydanie, także testowe (prerelease), i niczego nie zmienia. Pola: `status` (`up_to_date`, `update_available`, `update_incomplete`, `newer_installed`, `no_release`), `installed.version`, `latest.version`, `latest.prerelease`, `summary`, `ask_user` i `download_estimate.total_bytes`. Przy `up_to_date` niczego nie pobieraj. Uruchom wtedy drugi wiersz (plan, bez zmian): jego `warnings` i `mcp_fix` pokazują wpis w aplikacji, który wskazuje inny folder programu. Takie polecenie naprawy wykonaj po zgodzie. Potem test z kroku G.
 
-Przy `update_available` albo `update_incomplete` zapytaj o zgodę słowami z `ask_user`. Przy przejściu z beta.3 podaj jednak ok. 250 MB (ta wersja ma poprawioną bazę przepisów), a z wyszukiwaniem po znaczeniu dodatkowo ok. 1,43 GB. Dodaj, którą aplikację trzeba będzie uruchomić ponownie. Po zgodzie trzeci wiersz robi wszystko sam: pobiera ZIP do `L`, porównuje SHA-256 z podpisanym manifestem (klucz wbudowany w program) przed rozpakowaniem, tworzy obok folder `L/lexscope-WERSJA`, uruchamia jego bootstrap (z numpy, jeśli instalacja używa wyszukiwania po znaczeniu), `source-verify`, `setup` z nowym tagiem (dane bez zmian zostają, zmienione pobiera), zapisuje ponownie każdy wpis LexScope w aplikacjach (z kopią, bez duplikatów) i uruchamia `selftest`.
+Przy `update_available` albo `update_incomplete` zapytaj o zgodę słowami z `ask_user`. Przy przejściu z beta.4 pobranie to ok. 60 MB (baza bez zmian). Przy przejściu z beta.3 podaj ok. 250 MB (poprawiona baza przepisów), a z wyszukiwaniem po znaczeniu dodatkowo ok. 1,43 GB. Dodaj, którą aplikację trzeba będzie uruchomić ponownie. Po zgodzie trzeci wiersz robi wszystko sam: pobiera ZIP do `L`, porównuje SHA-256 z podpisanym manifestem (klucz wbudowany w program) przed rozpakowaniem, tworzy obok folder `L/lexscope-WERSJA`, uruchamia jego bootstrap (z numpy, jeśli instalacja używa wyszukiwania po znaczeniu), `source-verify`, `setup` z nowym tagiem (dane bez zmian zostają, zmienione pobiera), zapisuje ponownie każdy wpis LexScope w aplikacjach (z kopią, bez duplikatów) i uruchamia `selftest`.
 
 Wynik: `status: updated`, `old_version`, `new_version`, `steps.selftest.ok`, `steps.mcp` (aplikacje i pliki), `kept` (dane, ustawienia, wybór semantyczny, stary folder), `restart` i `cleanup`. Przekaż `restart` użytkownikowi. Dalsze polecenia wykonuj nowym Pythonem z `program.python` i kodem z `program.code`. Stary folder zostaje. Jego usunięcie (`cleanup`) zaproponuj dopiero, gdy nowa wersja działa w aplikacji. Nie używaj do tego `uninstall`. Kod 6 albo przerwanie: powtórz trzeci wiersz, aktualizacja wznowi się (`update_incomplete`). Kod 5: zatrzymaj się. `rate_limited`: GitHub przyjmuje 60 zapytań na godzinę bez logowania, spróbuj później. `git_checkout`: kod z Gita aktualizuje się przez `git pull --ff-only`.
 
@@ -489,7 +489,7 @@ Lokalna baza to wydanie z określonego dnia. `sync` dokłada do niej zmiany opub
 
 ```powershell
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
-$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.4'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
+$L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-0.1.0-beta.5'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) { $D = Join-Path $HOME 'lexscope\data' }
 & $P "$C\lexscope.py" sync --status --target $D --json
 & $P "$C\lexscope.py" sync --check --target $D --json
@@ -499,7 +499,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Pa
 
 ```sh
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${XDG_DATA_HOME:-$HOME/.local/share}/lexscope" ;; esac
-C="$L/lexscope-0.1.0-beta.4"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
+C="$L/lexscope-0.1.0-beta.5"; D="$L/data"; P="$C/.venv/bin/python"; K=18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
 "$P" "$C/lexscope.py" sync --status --target "$D" --json
 "$P" "$C/lexscope.py" sync --check --target "$D" --json

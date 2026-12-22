@@ -37,6 +37,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
+from tools import winfs
+
 ROOT = Path(__file__).resolve().parent.parent
 HF = "https://huggingface.co"
 HF_SUFFIXES = (".huggingface.co", ".hf.co")  # CDN hosts of Hugging Face downloads
@@ -254,7 +256,7 @@ def fetch_file(url, final, spec, revision, opener, seen, log):
         raise ModelRefused(
             f"{final.name}: SHA-256 nie zgadza się z manifestem. Plik usunięto."
         )
-    os.replace(part, final)
+    winfs.replace(part, final)
     log(f"  {url.rsplit('/resolve/', 1)[-1]}: {size} B, SHA-256 zgodne")
     return how
 
@@ -479,9 +481,9 @@ def install(
     )
     if dest.exists():
         aside = dest.with_name(f".mmlw.previous-{datetime.now(UTC):%Y%m%dT%H%M%S%f}")
-        dest.rename(aside)
+        winfs.replace(dest, aside)
         report["previous_moved_to"] = str(aside)
-    os.replace(staging, dest)
+    winfs.replace(staging, dest)
     report["placed"] = "installed"
     return report
 

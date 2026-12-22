@@ -48,6 +48,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from tools import setup_plan as sp
+from tools import winfs
 from tools.progress import heartbeat
 
 STATE_FILE = "lexscope-setup-state.json"
@@ -485,7 +486,7 @@ def save_state(path, state):
     state["updated"] = now()
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
-    os.replace(tmp, path)
+    winfs.replace(tmp, path)
 
 
 def plan_id(choices):
@@ -1243,7 +1244,7 @@ def recompose(target, when):
             raise
         kept = current.with_name(f"{base}.damaged-{when}")
         pipeline.write_marker(marker, new, "setup-repair", kept)
-        os.replace(current, kept)
+        winfs.replace(current, kept)
     return {"active": str(new), "previous_kept": str(kept)}
 
 
@@ -1288,7 +1289,7 @@ def repair(target, given, trust, before):
                 if problems:  # never reused for linking, kept for inspection
                     dest = store / ".previous" / cid / f"{key}-{when}"
                     dest.parent.mkdir(parents=True, exist_ok=True)
-                    os.replace(rec["dir"], dest)
+                    winfs.replace(rec["dir"], dest)
                     moved.append(str(dest))
             actions[cid]["moved_aside"] = moved
     for cid in todo:

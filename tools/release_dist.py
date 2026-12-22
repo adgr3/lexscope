@@ -67,7 +67,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import quote, urlsplit
 
 from tools import packages as pk
-from tools import pipeline, project
+from tools import pipeline, project, winfs
 
 SCHEMA = "lexscope-release-1"
 FORMAT = 1
@@ -546,7 +546,7 @@ def download_file(url, final, size, sha, log=print):
             f"{final.name}: SHA-256 differs from the release manifest; the download "
             "was deleted and nothing is installed"
         )
-    os.replace(part, final)
+    winfs.replace(part, final)
     log(f"  {final.name}: {size} B, SHA-256 zgodne z manifestem wydania")
     return how
 
@@ -712,7 +712,7 @@ def build_source_zip(src, version, out):
             info.external_attr = (stat.S_IFREG | mode) << 16
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, p.read_bytes())
-    os.replace(tmp, out)
+    winfs.replace(tmp, out)
     entry = source_entry(out)
     # sidecar for a check before any code runs: `sha256sum -c`, Get-FileHash
     side = out.with_name(out.name + ".sha256")

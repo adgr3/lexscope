@@ -70,6 +70,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from tools import eli_changes as ec
+from tools import winfs
 from tools.identity import content, content_sha, match, revision_id, slug, unit_id
 from tools.units import SEGMENTER, split_text
 
@@ -687,7 +688,7 @@ def obtain(task, store, client, base, rows, prev_dir, today, stats):
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_name(path.name + f".{os.getpid()}.part")
         tmp.write_bytes(raw)
-        os.replace(tmp, path)
+        winfs.replace(tmp, path)
         stats["downloaded_documents"] += 1
         stats["downloaded_bytes"] += len(raw)
     pdf_sha = ec.sha_file(path)
@@ -1079,7 +1080,7 @@ def build_generation(store, prev_name, name, apply, meta, report, log):
         fsync_path(f)
     fsync_path(tmp)
     final = store.dir / name
-    os.replace(tmp, final)
+    winfs.replace(tmp, final)
     fsync_path(store.dir)
     return final
 

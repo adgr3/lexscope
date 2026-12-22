@@ -36,7 +36,6 @@ Measured on fictitious, generated data only; says nothing about real corpora.
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import sqlite3
@@ -48,6 +47,7 @@ from contextlib import closing
 from datetime import UTC, date, datetime
 from pathlib import Path
 
+from tools import winfs
 from tools.ids import PATTERNS, judgment_id
 from tools.judgment_identity import split_signatures
 from tools.judgment_sources import Refused, check_target, load_registry
@@ -121,7 +121,7 @@ def _write_json(path, data):
     tmp.write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    os.replace(tmp, path)
+    winfs.replace(tmp, path)
 
 
 def _read_json(path):
@@ -994,7 +994,7 @@ def _compact(journal_path, space, keep):
             np.frombuffer(b"".join(kept), dtype=np.uint8).reshape(-1, KEY_BYTES),
             vec[[old.index[k] for k in kept]],
         )
-    os.replace(tmp, journal_path)
+    winfs.replace(tmp, journal_path)
     return len(drop)
 
 

@@ -1,6 +1,6 @@
 """The program version of this code folder (U07): the one place for the version string.
 
-VERSION is what a user and an agent see ("LexScope 0.1.0-beta.4"), TAG the GitHub
+VERSION is what a user and an agent see ("LexScope 0.1.0-beta.5"), TAG the GitHub
 release tag of this code. pyproject.toml keeps the plain "0.1.0" (PEP 440 and uv.lock;
 packages and release manifests compare that numeric core as code.min_version), so the
 numeric core of VERSION must equal it (test_update checks).
@@ -14,7 +14,7 @@ by this key, or the production key.
 
 import re
 
-VERSION = "0.1.0-beta.4"
+VERSION = "0.1.0-beta.5"
 TAG = f"v{VERSION}"
 UPDATE_DEV_KEY = "18aa47981b268659e156d13a1e7d4d16eca80fa1e1527be69d696835a5732ce5"
 
@@ -40,7 +40,7 @@ def parse(version):
 
 
 def numeric(version):
-    """MAJOR.MINOR.PATCH of a version, e.g. 0.1.0 for 0.1.0-beta.4."""
+    """MAJOR.MINOR.PATCH of a version, e.g. 0.1.0 for 0.1.0-beta.5."""
     key = parse(version)
     return None if key is None else ".".join(str(x) for x in key[:3])
 

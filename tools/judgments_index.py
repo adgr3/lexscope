@@ -41,6 +41,8 @@ from contextlib import closing
 from datetime import date
 from pathlib import Path
 
+from tools import winfs
+
 try:
     from tools.judgment_identity import (
         court_key,
@@ -469,7 +471,7 @@ def _publish(tmp, dest):
     with closing(sqlite3.connect(tmp)) as db:
         if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
             raise ValueError(f"quick_check failed for {tmp}")
-    os.replace(tmp, dest)
+    winfs.replace(tmp, dest)
 
 
 def segment_name(path):
@@ -860,7 +862,7 @@ def _write_json(path, data):
     tmp.write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    os.replace(tmp, path)
+    winfs.replace(tmp, path)
 
 
 def status(out, found=None):

@@ -2,7 +2,7 @@
 
 Lokalna wyszukiwarka polskiego prawa dla ludzi i asystentów AI. Udostępnia wiersz poleceń (CLI) i serwer MCP tylko do odczytu. Działa na Twoim komputerze, na CPU, bez kluczy API i bez kont. Po instalacji wyszukiwanie działa offline.
 
-**Wersja 0.1.0-beta.4.** Beta do testów. Program aktualizuje się na prośbę tym samym adresem co instalacja, a lokalną bazę można na żądanie dosynchronizować z ELI. Kod i paczki danych są podpisane kluczem testowym (`signing: dev`), dopóki właściciel nie opublikuje klucza produkcyjnego ([INSTALL.md](INSTALL.md#podpis-wydania)). Przeglądarka WWW (`web`) jest eksperymentalnym prototypem i nie jest rozwijana w tej wersji.
+**Wersja 0.1.0-beta.5.** Beta do testów. Program aktualizuje się na prośbę tym samym adresem co instalacja, a lokalną bazę można na żądanie dosynchronizować z ELI. Kod i paczki danych są podpisane kluczem testowym (`signing: dev`), dopóki właściciel nie opublikuje klucza produkcyjnego ([INSTALL.md](INSTALL.md#podpis-wydania)). Przeglądarka WWW (`web`) jest eksperymentalnym prototypem i nie jest rozwijana w tej wersji.
 
 W kopii tekstów DU/2015/2044 i DU/2015/2297 usunęliśmy dane kontaktowe z formularzy. Miejsca zmian są oznaczone. Oryginały są dostępne w [ELI 2044](https://eli.gov.pl/eli/DU/2015/2044/ogl) i [ELI 2297](https://eli.gov.pl/eli/DU/2015/2297/ogl).
 
@@ -11,8 +11,8 @@ Opcjonalnie możesz dołączyć wyszukiwanie po znaczeniu: gotowy, podpisany ind
 ## Instalacja, aktualizacja i nowe przepisy
 
 <!-- project:install -->
-**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydanie testowe 0.1.0-beta.4:
-https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.4.
+**Repozytorium:** https://github.com/mateuszkardas/lexscope (LexScope, kod na MIT). Wydanie testowe 0.1.0-beta.5:
+https://github.com/mateuszkardas/lexscope/releases/tag/v0.1.0-beta.5.
 
 Otwórz pusty folder na komputerze w ChatGPT Desktop (Codex), Claude Desktop (Code) lub Google Antigravity i wklej do rozmowy jedno zdanie. Nie musisz znać wersji, folderów ani poleceń.
 
@@ -42,7 +42,7 @@ Zsynchronizuj mi prawo. Pobierz najnowsze ustawy i rozporządzenia.
 
 Dwa ostatnie zdania działają w aplikacji, do której dodano LexScope. Jeśli asystent nie wie, o co chodzi, dopisz „według https://mkardas.com/prawo.md”.
 
-Pod tym adresem jest ta sama instrukcja co https://github.com/mateuszkardas/lexscope/blob/v0.1.0-beta.4/agents/install.md.
+Pod tym adresem jest ta sama instrukcja co https://github.com/mateuszkardas/lexscope/blob/v0.1.0-beta.5/agents/install.md.
 <!-- /project:install -->
 
 Asystent pobiera ZIP wydania, sprawdza sumę SHA-256 i podpis, przygotowuje prywatnego Pythona bez zmian w systemie, pokazuje plan i po jednej zgodzie instaluje przepisy w katalogu użytkownika (Windows `%LOCALAPPDATA%\LexScope`, macOS `~/Library/Application Support/LexScope`, Linux `~/.local/share/lexscope`). Potem sprawdza art. 1 Konstytucji i wyszukiwanie „czas pracy”, a po osobnej zgodzie dopisuje LexScope do ustawień aplikacji (Codex, Claude Desktop, Antigravity, Claude Code) z kopią zapasową.
