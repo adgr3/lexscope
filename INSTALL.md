@@ -68,7 +68,21 @@ Pobierz ze strony wydania `v0.1.0-beta.4` plik `lexscope-0.1.0-beta.4-source.zip
 
 Git też działa: `git clone` i `git checkout v0.1.0-beta.4`, w dowolnym katalogu.
 
-## 2. Środowisko (bootstrap)
+## 2. Podpis kodu i środowisko (bootstrap)
+
+Sprawdź podpis kodu, zanim uruchomisz bootstrap. Polecenie potrzebuje tylko Pythona 3.11+ z pakietem `cryptography`, nie całego środowiska LexScope. Na Linuksie to zwykle `python3`, na Windowsie `python` albo `py -3`, jeśli są zainstalowane:
+
+```sh
+python3 "$C/lexscope.py" package source-verify --release-tag v0.1.0-beta.4 --zip PLIK_ZIP --dev --dev-trust-key KLUCZ_TESTOWY
+```
+
+```powershell
+python "$C\lexscope.py" package source-verify --release-tag v0.1.0-beta.4 --zip PLIK_ZIP --dev --dev-trust-key KLUCZ_TESTOWY
+```
+
+Polecenie porównuje ZIP i rozpakowany kod z podpisanym manifestem wydania. Wynik musi być `ok`. Gdy nie ma Pythona albo brakuje `cryptography`, pomiń je teraz: bootstrap przygotuje środowisko, a sprawdzenie powtórzysz po nim.
+
+Bootstrap uruchom tylko wtedy, gdy nie ma Pythona z `cryptography`. Tworzy `C/.venv` i `C/data/bootstrap`:
 
 ```sh
 sh "$C/bootstrap/lexscope-bootstrap.sh" --check --target "$D"     # plan, nic nie zmienia
@@ -82,7 +96,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$C\bootstrap\lexscope-boots
 
 Bootstrap tworzy wyłącznie `C/.venv` i `C/data/bootstrap`. Nie zmienia PATH, profili, rejestru ani ExecutionPolicy (Bypass dotyczy tylko tego procesu). Na stdout wypisuje jeden obiekt JSON (`lexscope-bootstrap-1`), etapy idą na stderr. Opcje opisuje nagłówek każdego skryptu w katalogu `bootstrap/`.
 
-Sprawdzenie podpisu kodu: `$P "$C/lexscope.py" package source-verify --release-tag v0.1.0-beta.4 --zip PLIK_ZIP --dev --dev-trust-key KLUCZ_TESTOWY`. Polecenie porównuje ZIP i rozpakowany kod z podpisanym manifestem wydania.
+Po bootstrapie powtórz sprawdzenie podpisu Pythonem `$P`: `$P "$C/lexscope.py" package source-verify --release-tag v0.1.0-beta.4 --zip PLIK_ZIP --dev --dev-trust-key KLUCZ_TESTOWY`. Wynik musi być `ok` przed krokiem 3.
 
 ### Podpis wydania
 

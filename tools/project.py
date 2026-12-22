@@ -283,9 +283,9 @@ unzip -q -o "$Z" -d "$L" || python3 -m zipfile -e "$Z" "$L"
 
 Jeśli nie ma `curl`, użyj `wget -O "$Z" "$U/lexscope-{version}-source.zip"` (i tak samo dla `.sha256`). Rozbieżna suma oznacza, że plik jest uszkodzony albo podmieniony. Usuń go, pobierz jeszcze raz, a przy drugiej rozbieżności przerwij. Plan awaryjny, gdy zasobu ZIP brakuje: ZIP tagu z GitHuba {url}/archive/refs/tags/{tag}.zip zapisany jako `L/lexscope-{version}-github.zip`. Ma ten sam folder główny `lexscope-{version}`. Nie ma pliku `.sha256`, więc sprawdza go dopiero krok E. Wynik `same_tree: true` przy `same_bytes: false` jest wtedy poprawny. Folder starszej wersji zostaje obok, bez zmian.
 
-### E. Środowisko Pythona i weryfikacja podpisu
+### E. Weryfikacja podpisu i środowisko Pythona
 
-Bootstrap z ZIP-a pobiera przypięte uv 0.13.7 (SHA-256 sprawdzane przed rozpakowaniem) i, jeśli trzeba, prywatnego Pythona 3.12. Tworzy `C/.venv`. Nie zmienia PATH ani systemu. Gdy instalacja w `D` używa wyszukiwania po znaczeniu, bootstrap sam dołącza numpy (`semantic_source` w wyniku). Najpierw `--check`/`-Check`, które nic nie zmienia. Sprawdź w wyniku `sizes` i `actions`, potem uruchom właściwy krok. Stdout to JSON `lexscope-bootstrap-1` z polami `status`, `exit_code` i `error.hint`.
+Najpierw sprawdź podpis i sumę, potem uruchamiaj bootstrap. `source-verify` potrzebuje tylko Pythona 3.11+ z pakietem `cryptography`, nie całego środowiska LexScope. Jeśli masz takiego Pythona (na Linuksie zwykle `python3`, na Windowsie `python` albo `py -3`, jeśli są zainstalowane), pierwszy wiersz bloku sprawdzi podpis manifestu wydania, sumę ZIP-a i rozpakowany kod. Bootstrap uruchom tylko wtedy, gdy tego Pythona nie ma albo brakuje `cryptography`: pobiera przypięte uv 0.13.7 (SHA-256 sprawdzane przed rozpakowaniem) i, jeśli trzeba, prywatnego Pythona 3.12, i tworzy `C/.venv`. Nie zmienia PATH ani systemu. Gdy instalacja w `D` używa wyszukiwania po znaczeniu, bootstrap sam dołącza numpy (`semantic_source` w wyniku). Najpierw `--check`/`-Check`, które nic nie zmienia. Sprawdź w wyniku `sizes` i `actions`, potem uruchom właściwy krok. Stdout to JSON `lexscope-bootstrap-1` z polami `status`, `exit_code` i `error.hint`. Po bootstrapie powtórz sprawdzenie podpisu Pythonem `$P` - ostatni wiersz bloku.
 
 PowerShell:
 
@@ -293,6 +293,7 @@ PowerShell:
 $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072; [Console]::OutputEncoding = [Text.Encoding]::UTF8; $env:PYTHONUTF8 = '1'
 $L = Join-Path $env:LOCALAPPDATA 'LexScope'; $C = Join-Path $L 'lexscope-{version}'; $D = Join-Path $L 'data'; $P = Join-Path $C '.venv\Scripts\python.exe'; $K = '{dev_key}'
 if (-not (Test-Path -LiteralPath (Join-Path $D 'releases\ACTIVE')) -and (Test-Path -LiteralPath (Join-Path $HOME 'lexscope\data\releases\ACTIVE'))) {{ $D = Join-Path $HOME 'lexscope\data' }}
+python "$C\lexscope.py" package source-verify --release-tag {tag} --zip "$L\lexscope-{version}-source.zip" --dev --dev-trust-key $K --json
 powershell -NoProfile -ExecutionPolicy Bypass -File "$C\bootstrap\lexscope-bootstrap.ps1" -Check -Target $D
 powershell -NoProfile -ExecutionPolicy Bypass -File "$C\bootstrap\lexscope-bootstrap.ps1" -Target $D -DevTrustKey $K
 & $P "$C\lexscope.py" package source-verify --release-tag {tag} --zip "$L\lexscope-{version}-source.zip" --dev --dev-trust-key $K --json
@@ -304,12 +305,13 @@ Linux i macOS:
 case "$(uname -s)" in Darwin) L="$HOME/Library/Application Support/LexScope" ;; *) L="${{XDG_DATA_HOME:-$HOME/.local/share}}/lexscope" ;; esac
 C="$L/lexscope-{version}"; D="$L/data"; P="$C/.venv/bin/python"; K={dev_key}
 if [ ! -f "$D/releases/ACTIVE" ] && [ -f "$HOME/lexscope/data/releases/ACTIVE" ]; then D="$HOME/lexscope/data"; fi
+python3 "$C/lexscope.py" package source-verify --release-tag {tag} --zip "$L/lexscope-{version}-source.zip" --dev --dev-trust-key "$K" --json
 sh "$C/bootstrap/lexscope-bootstrap.sh" --check --target "$D"
 sh "$C/bootstrap/lexscope-bootstrap.sh" --target "$D" --dev-trust-key "$K"
 "$P" "$C/lexscope.py" package source-verify --release-tag {tag} --zip "$L/lexscope-{version}-source.zip" --dev --dev-trust-key "$K" --json
 ```
 
-`source-verify` sprawdza podpis manifestu wydania kluczem `K`. Potem porównuje ZIP i rozpakowany kod z wpisem `source` w manifeście. Oczekiwany wynik: `"ok": true`, `zip.same_bytes: true` (albo tylko `same_tree: true` przy ZIP-ie tagu) oraz `code.ok: true`. Inny wynik oznacza, że nie wolno instalować. Bootstrap z kodem 3 i `error.hint` oznacza brak miejsca, nieobsługiwaną platformę albo brak narzędzia. Przekaż użytkownikowi samą wskazówkę.
+`source-verify` sprawdza podpis manifestu wydania kluczem `K`. Potem porównuje ZIP i rozpakowany kod z wpisem `source` w manifeście. Oczekiwany wynik: `"ok": true`, `zip.same_bytes: true` (albo tylko `same_tree: true` przy ZIP-ie tagu) oraz `code.ok: true`. Inny wynik oznacza, że nie wolno instalować. Pierwsze uruchomienie przed bootstrapem może się nie udać wyłącznie dlatego, że nie ma Pythona albo pakietu `cryptography`; wtedy rozstrzyga powtórzone sprawdzenie po bootstrapie. Bootstrap z kodem 3 i `error.hint` oznacza brak miejsca, nieobsługiwaną platformę albo brak narzędzia. Przekaż użytkownikowi samą wskazówkę.
 
 ### F. Plan i instalacja przepisów
 

@@ -296,6 +296,25 @@ class InstallDoc(unittest.TestCase):
                     self.assertIn("-ExecutionPolicy", words)
         self.assertGreaterEqual(seen, 6)
 
+    def test_signature_is_checked_before_the_bootstrap(self):
+        """The signed release is verified before the bootstrap runs uv sync."""
+
+        def first(text, needle):
+            i = text.find(needle)
+            self.assertNotEqual(i, -1, needle)
+            return i
+
+        for lang, code in self.blocks:
+            if lang == "text":
+                continue
+            verify = code.find("source-verify")
+            boot = code.find("lexscope-bootstrap")
+            if verify == -1 or boot == -1:
+                continue
+            self.assertLess(verify, boot, code[:300])
+        doc = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+        self.assertLess(first(doc, "source-verify"), first(doc, "lexscope-bootstrap"))
+
     def test_generated_blocks_are_current(self):
         self.assertEqual(
             [p for p in project.check() if p["path"] == "agents/install.md"], []
